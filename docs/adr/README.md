@@ -17,3 +17,4 @@
 | [0006](0006-voice-livekit.md) | Голос: self-hosted LiveKit + порты STT/TTS | Предложено |
 | [0007](0007-action-policy-approvals.md) | Политика действий и подтверждения в коде ядра | Принято |
 | [0008](0008-connectors-mcp.md) | Коннекторы — наши MCP-серверы; WhatsApp — только Business API | Принято |
+| [0009](0009-personal-first-byo-everything.md) | Сначала для себя: всё BYO, монетизация каркасом, бесплатный локальный стек | Принято |
