@@ -17,7 +17,13 @@ import { LLM_MODEL, LLM_URL, handleUserTurn } from './core-stub.ts';
 import { attachLatencyProbe } from './latency.ts';
 
 const SPEACHES_URL = process.env.SPEACHES_URL ?? 'http://127.0.0.1:8000/v1';
+// STT_URL=http://127.0.0.1:8010/v1 switches to T-one (stt-bench/tone_server.py).
+const STT_URL = process.env.STT_URL ?? SPEACHES_URL;
 const STT_MODEL = process.env.STT_MODEL ?? 'Systran/faster-whisper-small';
+// Silence the VAD waits before it closes the turn (Silero default 0.55 s).
+const VAD_MIN_SILENCE = Number(process.env.VAD_MIN_SILENCE ?? 0.55);
+// With VAD turn detection the turn closes after max(VAD silence, minDelay); default 500 ms.
+const ENDPOINT_MIN_DELAY_MS = Number(process.env.ENDPOINT_MIN_DELAY_MS ?? 500);
 const TTS_MODEL = process.env.TTS_MODEL ?? 'speaches-ai/piper-ru_RU-irina-medium';
 const TTS_VOICE = process.env.TTS_VOICE ?? 'irina';
 const TTS_SAMPLE_RATE = Number(process.env.TTS_SAMPLE_RATE ?? 24000);
@@ -56,13 +62,19 @@ class CoreBackedAgent extends voice.Agent {
 
 export default defineAgent({
   prewarm: async (proc: JobProcess) => {
-    proc.userData.vad = await silero.VAD.load();
+    proc.userData.vad = await silero.VAD.load({ minSilenceDuration: VAD_MIN_SILENCE });
   },
   entry: async (ctx: JobContext) => {
     const speaches = { baseURL: SPEACHES_URL, apiKey: 'speaches' };
     const session = new voice.AgentSession({
       vad: ctx.proc.userData.vad as silero.VAD,
-      stt: new openai.STT({ ...speaches, model: STT_MODEL, language: 'ru', useRealtime: false }),
+      stt: new openai.STT({
+        baseURL: STT_URL,
+        apiKey: 'local',
+        model: STT_MODEL,
+        language: 'ru',
+        useRealtime: false,
+      }),
       tts: new openai.TTS({
         ...speaches,
         model: TTS_MODEL,
@@ -74,7 +86,11 @@ export default defineAgent({
       // Left unset, both the turn detector and 'adaptive' interruption call LiveKit Cloud
       // inference with the user's audio. Self-hosted only (ADR 0001, 0009): end of turn
       // and barge-in are decided locally by VAD.
-      turnHandling: { turnDetection: 'vad', interruption: { mode: 'vad' } },
+      turnHandling: {
+        turnDetection: 'vad',
+        interruption: { mode: 'vad' },
+        endpointing: { minDelay: ENDPOINT_MIN_DELAY_MS },
+      },
     });
     attachLatencyProbe(session);
     await session.start({ agent: new CoreBackedAgent(), room: ctx.room });
