@@ -325,7 +325,7 @@
 | AS-D5 | deferred | | | | отложено владельцем (ADR 0009); блокирует только AS-R5 |
 | AS-D6 | deferred | | | | отложено владельцем (ADR 0009); для серверных приложений — только партнёрство |
 | AS-D7 | todo | | | | длинные сроки |
-| AS-F1 | in review | Claude | `assistant/F1-skeleton` | AM1=0, AM5=0, AM6=0 | скелет, границы слоёв, `check.ps1 -Only assistant`, job CI; Docker-образ — см. отчёт PR |
+| AS-F1 | in review | Claude | `assistant/F1-skeleton` | AM1=0, AM5=0, AM6=0 | скелет, границы слоёв, `check.ps1 -Only assistant`, job CI; Docker-образ собран и проверен локально (`/healthz`, `/readyz`); CI на GitHub не запускался |
 | AS-F2 | todo | | | | после A1 |
 | AS-F3 | todo | | | | Risk H |
 | AS-F4 | todo | | | | меняет sync-сервер |
