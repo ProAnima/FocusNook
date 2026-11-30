@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>FocusNook voice spike</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; }
+    button { font: inherit; padding: 8px 16px; }
+    #log { white-space: pre-wrap; background: #f4f4f4; padding: 12px; min-height: 160px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Голосовой спайк (AS-D4)</h1>
+  <p>Нажмите «Подключиться», разрешите микрофон и говорите. Агент отвечает голосом.</p>
+  <button id="connect" type="button">Подключиться</button>
+  <button id="disconnect" type="button" disabled>Отключиться</button>
+  <h2>Журнал</h2>
+  <div id="log" role="log" aria-live="polite"></div>
+  <script src="/livekit-client.umd.js"></script>
+  <script>
+    const { Room, RoomEvent, Track } = LivekitClient;
+    const logEl = document.getElementById('log');
+    const log = (msg) => { logEl.textContent += `${new Date().toISOString().slice(11, 23)} ${msg}\n`; };
+    let room;
+
+    document.getElementById('connect').addEventListener('click', async () => {
+      const res = await fetch(`/token?identity=user-${Date.now()}`);
+      const { url, token } = await res.json();
+      room = new Room({ audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true } });
+      room.on(RoomEvent.TrackSubscribed, (track) => {
+        if (track.kind === Track.Kind.Audio) {
+          document.body.appendChild(track.attach());
+          log('аудио агента подключено');
+        }
+      });
+      room.on(RoomEvent.Disconnected, () => log('отключено'));
+      room.on(RoomEvent.Reconnecting, () => log('переподключение…'));
+      room.on(RoomEvent.Reconnected, () => log('переподключено'));
+      room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
+        for (const s of segments) if (s.final) log(`${participant?.identity ?? '?'}: ${s.text}`);
+      });
+      await room.connect(url, token);
+      await room.localParticipant.setMicrophoneEnabled(true);
+      log(`подключено к комнате ${room.name}`);
+      document.getElementById('connect').disabled = true;
+      document.getElementById('disconnect').disabled = false;
+    });
+
+    document.getElementById('disconnect').addEventListener('click', async () => {
+      await room?.disconnect();
+      document.getElementById('connect').disabled = false;
+      document.getElementById('disconnect').disabled = true;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# AS-D4 voice transport spike: free self-hosted stack (ADR 0009). Not for production.
+# VDS profile: the production VDS has no GPU, so speech runs on CPU and is capped
+# to the VDS core count (SPIKE_CPUS). The LLM is BYO over an API, not hosted here;
+# the spike uses the core stub (CORE_MODE=stub) or any OpenAI-compatible URL.
+name: focusnook-voice-spike
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+  speaches:
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf-hub-cache:/home/ubuntu/.cache/huggingface/hub
+    cpus: ${SPIKE_CPUS:-4}
+    mem_limit: ${SPIKE_MEM:-4g}
+volumes:
+  hf-hub-cache:
