@@ -129,3 +129,48 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `legal.rs` | Тексты политики конфиденциальности и соглашения. |
 | `sync_events.rs` | Шина событий пробуждения устройств. |
 | `migrations/` | SQL-миграции PostgreSQL. |
+
+## Ассистент (трек v2, планируется — кода ещё нет)
+
+Архитектура — [assistant-architecture.md](assistant-architecture.md), решения —
+[adr/](adr/README.md), план — [assistant-roadmap.md](assistant-roadmap.md).
+Каталоги ниже появляются карточками роадмапа (AS-F1, AS-F2, AS-F6); при создании
+рецепты из этого раздела переносятся в `apps/assistant/AGENTS.md`.
+
+```text
+apps/assistant/           TypeScript (Node.js LTS): ядро ассистента
+  src/domain/             чистые правила без I/O (политика, подтверждения, автономия, triage, квоты)
+  src/app/                сценарии (handleUserTurn, resolveApproval, executeApproved, …)
+  src/ports/              интерфейсы (LlmProvider, SpeechToText, TextToSpeech, ToolHost, *Store, Notifier)
+  src/adapters/           реализации портов (llm/, speech/, store/postgres/, tools/, notify/, crypto/)
+  src/api/ workers/ voice/  тонкие входы: вызывают только app/
+  connectors/<name>/      MCP-серверы коннекторов
+  migrations/  test/
+crates/planner-bridge/    Rust: sync-устройство ассистента + MCP-инструменты планировщика
+contracts/assistant/      JSON Schema и фикстуры API ассистента и инструментов bridge
+```
+
+Границы слоёв (проверяются ESLint): `domain` ничего не импортирует; `app` —
+только `domain` и `ports`; `adapters` реализуют `ports`; входы (`api`,
+`workers`, `voice`) вызывают только `app`; SDK провайдеров импортируются только
+в своём адаптере; SQL — только в `adapters/store/postgres/`.
+
+### Где что лежит при добавлении
+
+1. **Инструмент:** MCP-инструмент в коннекторе (или в `planner-bridge`) → схема в
+   `contracts/assistant` → запись в `adapters/tools/registry.ts` с классом риска →
+   тест реестра. Без класса риска инструмент считается `outbound`.
+2. **Провайдер модели/речи:** новый адаптер в `adapters/llm/` или
+   `adapters/speech/`, реализующий порт; контрактный тест на записанных
+   фикстурах; ядро и сценарии не меняются.
+3. **Коннектор:** каталог `connectors/<name>/` по шаблону AS-K0 — инструменты,
+   подключение (OAuth/секреты), ingest, фикстуры, тест изоляции арендаторов,
+   случаи для набора атак.
+4. **Таблица:** миграция → репозиторий в `adapters/store/postgres/`, методы
+   принимают `TenantId` → тест изоляции A/B; пользовательское содержимое —
+   только зашифрованным ключом арендатора.
+5. **Правило поведения** (подтверждения, автономия, triage): чистая функция в
+   `domain/` + unit-тест; никогда — только текстом в системном промпте.
+6. **Клиент:** Rust `assistant_client/` + `commands/assistant.rs` →
+   `shared/commands/assistant.ts` → хуки `shared/useAssistant*.ts` →
+   `components/assistant/`; голосовой транспорт — только в `shared/voice/`.

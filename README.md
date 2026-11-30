@@ -68,7 +68,11 @@ an Android Keystore-backed key.
 Deferred past v1 — code may exist in the tree, but none of it ships:
 
 - Google Drive and Yandex Disk direct-cloud sync adapters.
-- OpenClaw / OpenClawe AI adapter.
+- Per-user AI assistant on the VDS (real-time voice, mail and messenger
+  connectors, approvals before anything is sent, bring-your-own model). It
+  replaces the earlier OpenClaw adapter plan; see
+  [docs/assistant-architecture.md](docs/assistant-architecture.md) and
+  [docs/assistant-roadmap.md](docs/assistant-roadmap.md).
 - iOS.
 
 ## Why FocusNook
@@ -350,8 +354,9 @@ Open items (details and evidence in
 
 - Google Drive and Yandex Disk direct sync adapters — OAuth and journal code
   exist in the tree but are parked, not wired into the shipped UI.
-- OpenClaw / OpenClawe AI adapter, voice-to-text, universal quick capture,
-  AI intent confirmation.
+- Per-user AI assistant (v2 track): voice, connectors, approvals,
+  bring-your-own model — [docs/assistant-roadmap.md](docs/assistant-roadmap.md).
+  Universal quick capture.
 - iOS.
 - `planner-core` / `planner-sync` / `planner-storage` crate extraction.
 

@@ -86,8 +86,10 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   neither is reachable in v1.
 - Yandex Disk OAuth (connect/disconnect work; no direct-sync adapter was ever
   built for it, unlike the Google Drive journal path).
-- OpenClaw / OpenClawe AI adapter, voice-to-text, universal quick capture, AI
-  intent confirmation.
+- AI assistant (v2 track, replaces the OpenClaw/OpenClawe adapter plan):
+  voice, connectors, approvals, bring-your-own model. Planned in
+  `docs/assistant-architecture.md` and `docs/assistant-roadmap.md`; nothing
+  from it ships in v1. Universal quick capture.
 - iOS (icon assets exist under `apps/desktop/src-tauri/icons/ios`; no
   generated Xcode project).
 - `planner-core` / `planner-sync` / `planner-storage` crate extraction from
