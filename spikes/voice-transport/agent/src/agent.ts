@@ -20,7 +20,7 @@ const SPEACHES_URL = process.env.SPEACHES_URL ?? 'http://127.0.0.1:8000/v1';
 const STT_MODEL = process.env.STT_MODEL ?? 'Systran/faster-whisper-small';
 const TTS_MODEL = process.env.TTS_MODEL ?? 'speaches-ai/piper-ru_RU-irina-medium';
 const TTS_VOICE = process.env.TTS_VOICE ?? 'irina';
-const TTS_SAMPLE_RATE = Number(process.env.TTS_SAMPLE_RATE ?? 22050);
+const TTS_SAMPLE_RATE = Number(process.env.TTS_SAMPLE_RATE ?? 24000);
 
 function lastUserText(chatCtx: llm.ChatContext): string {
   for (let i = chatCtx.items.length - 1; i >= 0; i -= 1) {
@@ -71,6 +71,10 @@ export default defineAgent({
       }),
       // Placeholder so the pipeline runs; the reply itself comes from CoreBackedAgent.llmNode.
       llm: new openai.LLM({ baseURL: LLM_URL, apiKey: 'unused', model: LLM_MODEL }),
+      // Left unset, both the turn detector and 'adaptive' interruption call LiveKit Cloud
+      // inference with the user's audio. Self-hosted only (ADR 0001, 0009): end of turn
+      // and barge-in are decided locally by VAD.
+      turnHandling: { turnDetection: 'vad', interruption: { mode: 'vad' } },
     });
     attachLatencyProbe(session);
     await session.start({ agent: new CoreBackedAgent(), room: ctx.room });

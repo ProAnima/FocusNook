@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "agent": "node --experimental-strip-types src/agent.ts dev",
-    "token": "node --experimental-strip-types src/token-server.ts"
+    "token": "node --experimental-strip-types src/token-server.ts",
+    "caller": "node --experimental-strip-types src/caller.ts"
   },
   "dependencies": {
     "@livekit/agents": "^1.11.0",

@@ -9,7 +9,9 @@ const PORT = 7890;
 const LIVEKIT_URL = process.env.LIVEKIT_URL ?? 'ws://127.0.0.1:7880';
 const API_KEY = process.env.LIVEKIT_API_KEY ?? 'devkey';
 const API_SECRET = process.env.LIVEKIT_API_SECRET ?? 'secret';
-const ROOM = 'voice-spike';
+// A fresh room per connection: LiveKit dispatches the agent when a room is created,
+// so reusing a room that is still alive would leave the new session without an agent.
+const roomName = (): string => `voice-spike-${Date.now()}`;
 
 const clientDir = fileURLToPath(new URL('../../client/', import.meta.url));
 const umdPath = fileURLToPath(
@@ -18,7 +20,7 @@ const umdPath = fileURLToPath(
 
 async function issueToken(identity: string): Promise<string> {
   const token = new AccessToken(API_KEY, API_SECRET, { identity, ttl: '1h' });
-  token.addGrant({ roomJoin: true, room: ROOM, canPublish: true, canSubscribe: true });
+  token.addGrant({ roomJoin: true, room: roomName(), canPublish: true, canSubscribe: true });
   return token.toJwt();
 }
 
