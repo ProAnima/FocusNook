@@ -18,6 +18,9 @@ FRONTEND = os.path.join(ROOT, "apps", "desktop", "src")
 DESKTOP_RS = os.path.join(ROOT, "apps", "desktop", "src-tauri", "src")
 SERVER_RS = os.path.join(ROOT, "apps", "server", "src")
 TRANSLATIONS = os.path.join(FRONTEND, "shared", "translations")
+ASSISTANT_SRC = os.path.join(ROOT, "apps", "assistant", "src")
+PLANNER_BRIDGE_RS = os.path.join(ROOT, "crates", "planner-bridge", "src")
+ASSISTANT_STORE = "apps/assistant/src/adapters/store/"
 FILE_BUDGET = 300
 EXPECTED_MARKER = "// expected:"
 
@@ -95,6 +98,30 @@ def registered_commands():
     return len([item for item in match.group(1).split(",") if item.strip() and not item.strip().startswith("//")])
 
 
+def assistant_metrics():
+    """AM1/AM5/AM6 from docs/assistant-roadmap.md (text heuristics, like the rest)."""
+    ts = {p: read(p) for p in files(ASSISTANT_SRC, (".ts",)) if not is_test(p)}
+    rs = {p: rust_production(read(p)) for p in files(PLANNER_BRIDGE_RS, (".rs",)) if not is_test(p)}
+    oversized = sorted(
+        ((len(code_lines(t)), rel(p)) for p, t in {**ts, **rs}.items() if len(code_lines(t)) > FILE_BUDGET),
+        reverse=True,
+    )
+    # AM5: SQL issued outside the repositories in adapters/store/.
+    sql_call = re.compile(r"\.query\s*[(<]|\bsql`|\bsql\.unsafe\(")
+    sql_outside = sorted(
+        rel(p) for p, t in ts.items() if not rel(p).startswith(ASSISTANT_STORE) and sql_call.search(strip_comments(t))
+    )
+    # AM6: values interpolated into a log message bypass field redaction.
+    log_interp = re.compile(r"\b(?:log|logger)\.(?:fatal|error|warn|info|debug|trace)\(\s*[^)]*?`[^`]*\$\{", re.S)
+    leaky_logs = sum(len(log_interp.findall(strip_comments(t))) for t in ts.values())
+    metrics = {
+        "AM1_assistant_files_over_budget": len(oversized),
+        "AM5_sql_outside_store_adapters": len(sql_outside),
+        "AM6_log_calls_interpolating_values": leaky_logs,
+    }
+    return metrics, {"assistant_oversized_files": oversized, "assistant_sql_outside_store": sql_outside}
+
+
 def collect():
     fe_paths = [p for p in files(FRONTEND, (".ts", ".tsx")) if not is_test(p)]
     fe = {p: read(p) for p in fe_paths}
@@ -138,7 +165,10 @@ def collect():
         + count(r"#!?\[(?:cfg_attr\([^\]]*)?allow\((?!clippy::(?:unwrap_used|expect_used))", rs_code + [strip_comments(t) for t in srv.values()]),
         "M12_untranslated_keys_total": sum(gaps.values()),
     }
+    am, am_details = assistant_metrics()
+    metrics.update(am)
     details = {
+        **am_details,
         "oversized_files": oversized,
         "components_with_6plus_useState": many_state,
         "domain_imports_commands": domain_to_commands,
@@ -158,6 +188,12 @@ def main():
     print(f"\nOversized (production lines > {FILE_BUDGET}):")
     for n, path in details["oversized_files"]:
         print(f"  {n:5}  {path}")
+    if details["assistant_oversized_files"] or details["assistant_sql_outside_store"]:
+        print("\nAssistant:")
+        for n, path in details["assistant_oversized_files"]:
+            print(f"  {n:5}  {path}")
+        for path in details["assistant_sql_outside_store"]:
+            print(f"  SQL outside store adapters: {path}")
     if details["components_with_6plus_useState"]:
         print("\nComponents with >= 6 useState calls:")
         for n, path in details["components_with_6plus_useState"]:

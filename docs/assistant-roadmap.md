@@ -320,12 +320,12 @@
 |---|---|---|---|---|---|
 | AS-D1 | in review | | | | ADR 0001–0004, 0007, 0008 приняты 2026-11-30; 0005, 0006 — предложены |
 | AS-D2 | done | | | | вариант A (всё BYO), монетизация каркасом — ADR 0009 |
-| AS-D3 | in progress | | | | сначала бесплатный стек (faster-whisper + Piper, ADR 0009); облачные — позже как BYO-адаптеры |
-| AS-D4 | in progress | | | | локальный прогон на бесплатном стеке; VDS и Android — следующий шаг |
+| AS-D3 | in progress | | | | бесплатный стек на CPU (на VDS нет GPU): faster-whisper int8, T-one, Vosk + Piper (ADR 0009); облачные — позже как BYO-адаптеры |
+| AS-D4 | in progress | | `spike/voice-transport` | | код спайка готов, CPU-профиль; замеров нет — образы и модели качаются медленно (только через прокси) |
 | AS-D5 | deferred | | | | отложено владельцем (ADR 0009); блокирует только AS-R5 |
 | AS-D6 | deferred | | | | отложено владельцем (ADR 0009); для серверных приложений — только партнёрство |
 | AS-D7 | todo | | | | длинные сроки |
-| AS-F1 | todo | | | | |
+| AS-F1 | in review | Claude | `assistant/F1-skeleton` | AM1=0, AM5=0, AM6=0 | скелет, границы слоёв, `check.ps1 -Only assistant`, job CI; Docker-образ — см. отчёт PR |
 | AS-F2 | todo | | | | после A1 |
 | AS-F3 | todo | | | | Risk H |
 | AS-F4 | todo | | | | меняет sync-сервер |

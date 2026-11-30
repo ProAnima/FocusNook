@@ -45,6 +45,16 @@ cargo test
 
 - Компоненты: `rustup component add clippy rustfmt`.
 - Первая сборка desktop-crate занимает 10+ минут (компиляция OpenSSL); не делай `cargo clean` без необходимости.
+Ядро ассистента (`apps/assistant`), если менял его (правила слоя — в `apps/assistant/AGENTS.md`):
+
+```
+cd apps/assistant
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build
+```
+
 - На Windows `rusqlite` собирает SQLCipher с vendored OpenSSL, которому нужен **полноценный Perl** (например, Strawberry Perl) в `PATH`. Perl из Git for Windows (MSYS) не подходит — не хватает модулей (`IPC::Cmd`). Сервер (`apps/server`) Perl не требует.
 - Если проверку нельзя запустить из-за окружения — прямо скажи об этом в отчёте/коммите, не выдавай непроверенное за проверенное.
 

@@ -3,13 +3,14 @@
   Runs every quality gate from AGENTS.md in one command.
 
 .DESCRIPTION
-  Stages: frontend (tsc, eslint, vitest), desktop-rust (fmt, clippy, test), server (fmt, clippy, test).
+  Stages: frontend (tsc, eslint, vitest), desktop-rust (fmt, clippy, test), server (fmt, clippy, test),
+  assistant (tsc, eslint, vitest, build).
   The desktop crate compiles SQLCipher with vendored OpenSSL, which needs a full Perl
   (Strawberry Perl). The script looks for one automatically (see Find-Perl); Git for
   Windows' MSYS Perl is not sufficient. Works in Windows PowerShell 5.1 and PowerShell 7.
 
 .PARAMETER Only
-  Run just the named stages: frontend, desktop-rust, server. Accepts several values,
+  Run just the named stages: frontend, desktop-rust, server, assistant. Accepts several values,
   either as an array or as one comma-separated string (needed with `powershell -File`).
 
 .PARAMETER KeepGoing
@@ -21,6 +22,7 @@
 .EXAMPLE
   scripts/check.ps1
   scripts/check.ps1 -Only frontend
+  scripts/check.ps1 -Only assistant
   powershell -File scripts/check.ps1 -Only desktop-rust,server -KeepGoing
 
 .NOTES
@@ -29,13 +31,13 @@
 #>
 [CmdletBinding()]
 param(
-  [string[]]$Only = @("frontend", "desktop-rust", "server"),
+  [string[]]$Only = @("frontend", "desktop-rust", "server", "assistant"),
   [switch]$KeepGoing,
   [switch]$Build
 )
 
 $ErrorActionPreference = "Stop"
-$validStages = @("frontend", "desktop-rust", "server")
+$validStages = @("frontend", "desktop-rust", "server", "assistant")
 $Only = @($Only | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $unknown = @($Only | Where-Object { $validStages -notcontains $_ })
 if ($unknown.Count -gt 0) {
@@ -137,6 +139,17 @@ if ($Only -contains "desktop-rust") {
 
 if ($Only -contains "server") {
   Invoke-RustStage "server" (Join-Path $root "apps\server")
+}
+
+if ($Only -contains "assistant") {
+  $app = Join-Path $root "apps\assistant"
+  if (-not (Test-Path (Join-Path $app "node_modules"))) {
+    Invoke-Step "assistant" "npm ci" $app { npm ci }
+  }
+  Invoke-Step "assistant" "tsc --noEmit" $app { npx tsc --noEmit }
+  Invoke-Step "assistant" "eslint" $app { npm run lint }
+  Invoke-Step "assistant" "vitest" $app { npm test }
+  Invoke-Step "assistant" "build" $app { npm run build }
 }
 
 Show-Summary
