@@ -10,6 +10,8 @@ const SECRETS = {
   body: 'Тело письма с подробностями',
   apiKey: 'sk-test-abcdef',
   authorization: 'Bearer eyJhbGciOi',
+  databaseUrl: 'postgres://assistant:hunter2@db/assistant',
+  masterKeys: 'k1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=',
 };
 
 function capture(): { lines: string[]; stream: { write(chunk: string): void } } {

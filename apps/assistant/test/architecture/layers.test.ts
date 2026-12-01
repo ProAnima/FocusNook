@@ -33,6 +33,8 @@ describe('layer boundaries', () => {
     ['src/workers/probe.ts', "import { route } from '../api/server.ts';"],
     ['src/adapters/store/probe.ts', "import OpenAI from 'openai';"],
     ['src/adapters/llm/probe.ts', "import { run } from '../../app/turn.ts';"],
+    ['src/app/probe.ts', "import pg from 'pg';"],
+    ['src/adapters/store/postgres/probe.ts', "import { PGlite } from '@electric-sql/pglite';"],
   ])('%s rejects %s', async (filePath, source) => {
     expect(await boundaryErrors(filePath, source)).toBeGreaterThan(0);
   });

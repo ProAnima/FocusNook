@@ -35,6 +35,8 @@ const PACKAGE_HOMES = {
   'livekit-server-sdk': ['adapters/voice', 'voice'],
   fastify: ['api'],
   pino: ['log'],
+  // Test-only in-memory PostgreSQL (test/support/database.ts): never in src/.
+  '@electric-sql/pglite': [],
 };
 
 // Sub-directories with their own package allowances, most specific last.
@@ -62,7 +64,10 @@ function packagePatterns(dir, layer) {
     .filter(([, homes]) => !homes.includes(dir))
     .map(([name, homes]) => ({
       group: [name, `${name}/*`],
-      message: `${name} is allowed only in src/${homes.join(', src/')}.`,
+      message:
+        homes.length === 0
+          ? `${name} is for tests only (test/support).`
+          : `${name} is allowed only in src/${homes.join(', src/')}.`,
     }));
 }
 

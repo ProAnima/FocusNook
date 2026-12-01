@@ -1,15 +1,36 @@
 // Composition root: the only module that wires adapters into the application layer.
+//   node dist/main.js                    — serve (applies pending migrations first)
+//   node dist/main.js rotate-master-key  — re-wrap tenant keys with the active master key
+import type { Logger } from 'pino';
+import { createKeyring } from './adapters/crypto/masterKeys.ts';
+import {
+  createPgDatabase,
+  createPostgresStore,
+  loadMigrations,
+  migrate,
+  postgresReadiness,
+  rewrapTenantKeys,
+  type Database,
+} from './adapters/store/postgres/index.ts';
 import { buildServer } from './api/server.ts';
 import { checkReadiness } from './app/readiness.ts';
-import { ConfigError, loadConfig } from './config/config.ts';
+import { ConfigError, loadConfig, type AssistantConfig } from './config/config.ts';
 import { createLogger } from './log/logger.ts';
-import type { ReadinessCheck } from './ports/readiness.ts';
 
-async function main(): Promise<void> {
-  const config = loadConfig(process.env);
-  const logger = createLogger(config.logLevel);
-  // AS-F3 adds the PostgreSQL check here.
-  const checks: ReadinessCheck[] = [];
+const MIGRATIONS_DIR = new URL('../migrations/', import.meta.url);
+
+async function openDatabase(config: AssistantConfig, logger: Logger): Promise<Database> {
+  // The logger's `err` serializer reduces the error to type and code (no message).
+  const db = createPgDatabase(config.databaseUrl, (err) => logger.warn({ err }, 'postgres connection dropped'));
+  const applied = await migrate(db, await loadMigrations(MIGRATIONS_DIR));
+  logger.info({ applied }, 'migrations checked');
+  return db;
+}
+
+async function serve(config: AssistantConfig, logger: Logger, db: Database): Promise<void> {
+  // The store is wired here for the use cases that arrive with AS-C3 and later.
+  createPostgresStore(db, createKeyring(config.masterKeys, config.masterKeyId));
+  const checks = [postgresReadiness(db)];
   const server = buildServer({
     logger,
     readiness: () => checkReadiness(checks, config.readyTimeoutMs),
@@ -17,18 +38,45 @@ async function main(): Promise<void> {
 
   const stop = (signal: NodeJS.Signals): void => {
     logger.info({ signal }, 'shutting down');
-    server.close().then(
-      () => logger.info('stopped'),
-      (err: unknown) => {
-        logger.error({ err }, 'shutdown failed');
-        process.exitCode = 1;
-      },
-    );
+    server
+      .close()
+      .then(() => db.close())
+      .then(
+        () => logger.info('stopped'),
+        (err: unknown) => {
+          logger.error({ err }, 'shutdown failed');
+          process.exitCode = 1;
+        },
+      );
   };
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
 
   await server.listen({ host: config.host, port: config.port });
+}
+
+async function rotateMasterKey(config: AssistantConfig, logger: Logger, db: Database): Promise<void> {
+  try {
+    const keyring = createKeyring(config.masterKeys, config.masterKeyId);
+    const rewrapped = await rewrapTenantKeys(db, keyring);
+    logger.info({ rewrapped, activeKeyId: keyring.activeId }, 'tenant keys re-wrapped');
+  } finally {
+    await db.close();
+  }
+}
+
+async function main(): Promise<void> {
+  const config = loadConfig(process.env);
+  const logger = createLogger(config.logLevel);
+  const command = process.argv[2] ?? 'serve';
+  if (command !== 'serve' && command !== 'rotate-master-key') {
+    logger.fatal({ command }, 'unknown command');
+    process.exitCode = 2;
+    return;
+  }
+  const db = await openDatabase(config, logger);
+  if (command === 'rotate-master-key') await rotateMasterKey(config, logger, db);
+  else await serve(config, logger, db);
 }
 
 main().catch((err: unknown) => {

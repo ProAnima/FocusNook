@@ -327,7 +327,7 @@
 | AS-D7 | todo | | | | длинные сроки |
 | AS-F1 | in review | Claude | `assistant/F1-skeleton` | AM1=0, AM5=0, AM6=0 | скелет, границы слоёв, `check.ps1 -Only assistant`, job CI; Docker-образ собран и проверен локально (`/healthz`, `/readyz`); CI на GitHub не запускался |
 | AS-F2 | todo | | | | после A1 |
-| AS-F3 | todo | | | | Risk H |
+| AS-F3 | in review | Claude | `assistant/F3-store` | AM1=0, AM5=0, AM6=0 | Risk H. PostgreSQL + миграции с checksum, `TenantId`, RLS (роль `assistant_tenant`), ключ арендатора под мастер-ключом (AES-256-GCM), `tenants`/`tenant_keys`/`audit_log`/`usage_ledger`, ротация `rotate-master-key`. Тесты изоляции A/B, дампа и ротации — на PGlite и на PostgreSQL 18; compose проверен вживую. Ревью криптографии вторым ревьюером не проводилось |
 | AS-F4 | todo | | | | меняет sync-сервер |
 | AS-F5 | todo | | | | после X1, Risk H |
 | AS-F6 | todo | | | | после P1, Risk H |

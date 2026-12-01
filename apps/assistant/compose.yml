@@ -1,16 +1,41 @@
 # Assistant stack on the VDS — a Compose project of its own, separate from the sync
-# server (apps/server). AS-F1: the core only; AS-F3 adds PostgreSQL, AS-V2 the voice
+# server (apps/server). AS-F3: the core and its PostgreSQL; AS-V2 adds the voice
 # worker and LiveKit. The VDS has no GPU: nothing here may require one (ADR 0009).
-# Secrets come from .env next to this file (never committed).
+# Secrets come from .env next to this file (never committed; template: .env.example).
 name: focusnook-assistant
 services:
   assistant:
     build: .
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       ASSISTANT_HOST: 0.0.0.0
       ASSISTANT_PORT: 8787
       ASSISTANT_LOG_LEVEL: ${ASSISTANT_LOG_LEVEL:-info}
+      ASSISTANT_DATABASE_URL: postgres://assistant:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/assistant
+      ASSISTANT_MASTER_KEYS: ${ASSISTANT_MASTER_KEYS:?set in .env}
+      ASSISTANT_MASTER_KEY_ID: ${ASSISTANT_MASTER_KEY_ID:?set in .env}
     # Loopback only: the public entry point is the reverse proxy in front of the VDS.
     ports:
       - "127.0.0.1:8787:8787"
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_DB: assistant
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "assistant", "-d", "assistant"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # No published port: only the assistant reaches it, over the Compose network.
+
+volumes:
+  postgres-data:

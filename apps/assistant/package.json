@@ -15,12 +15,15 @@
   },
   "dependencies": {
     "fastify": "^5.12.8",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "typescript": "~6.0.3",
