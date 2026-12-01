@@ -7,5 +7,8 @@
     Referrer-Policy "no-referrer"
   }
 
+  # Internal endpoints (AS-F4) are for services on the operator's network only.
+  respond /internal/* 404
+
   reverse_proxy server:8080
 }

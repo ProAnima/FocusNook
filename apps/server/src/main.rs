@@ -8,6 +8,8 @@ mod legal;
 mod routes;
 mod state;
 mod sync_events;
+#[cfg(test)]
+mod test_support;
 
 use crate::config::Config;
 use crate::error::AppResult;

@@ -56,6 +56,24 @@ pub fn require_admin(headers: &HeaderMap, state: &AppState) -> AppResult<()> {
     }
 }
 
+/// Internal services (AS-F4) present `FOCUSNOOK_INTERNAL_SECRET` as a bearer token.
+/// Without a configured secret the internal endpoints do not exist (404).
+pub fn require_internal(headers: &HeaderMap, state: &AppState) -> AppResult<()> {
+    let secret = state
+        .config
+        .internal_secret
+        .as_ref()
+        .ok_or(AppError::NotFound)?;
+    let token = bearer_token(headers)?;
+    let provided = hash_token(&token, &state.config.token_pepper)?;
+    let expected = hash_token(secret, &state.config.token_pepper)?;
+    if provided.as_bytes().ct_eq(expected.as_bytes()).into() {
+        Ok(())
+    } else {
+        Err(AppError::Unauthorized)
+    }
+}
+
 pub async fn require_user(headers: &HeaderMap, state: &AppState) -> AppResult<UserAuth> {
     let token_hash = hash_token(&bearer_token(headers)?, &state.config.token_pepper)?;
     let user_id = sqlx::query_scalar::<_, Uuid>(
