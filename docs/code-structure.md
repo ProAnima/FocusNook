@@ -138,7 +138,9 @@ ResizeObserver: если вместе не помещаются, кнопки с
 редактированием, `/healthz` и `/readyz`, гейты. AS-F3 добавил хранилище:
 PostgreSQL с миграциями (`apps/assistant/migrations/`), `TenantId`,
 row-level security, ключи арендаторов под мастер-ключом и ротацию
-(`docs/assistant-architecture.md`, §11). Правила слоя и рецепты —
+(`docs/assistant-architecture.md`, §11). AS-C1 — порт `LlmProvider`, адаптер
+Anthropic на официальном SDK и фейковая модель для тестов (`src/adapters/llm/`).
+Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет
 GPU: ничто в ассистенте не должно его требовать (ADR 0009).
