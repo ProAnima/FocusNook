@@ -28,10 +28,11 @@ async fn post(
     let request = request
         .body(Body::from(body))
         .map_err(|err| AppError::Internal(err.to_string()))?;
+    // The router never fails (its error type is Infallible): the response is the result.
     let response = router(state.clone())
         .oneshot(request)
         .await
-        .map_err(|err| AppError::Internal(err.to_string()))?;
+        .unwrap_or_else(|never| match never {});
     let status = response.status();
     let bytes = response.into_body().collect().await?.to_bytes();
     let json = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
