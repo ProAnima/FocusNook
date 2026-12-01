@@ -1,0 +1,14 @@
+{
+  "notes": [
+    {
+      "id": "note-1",
+      "title": "Отпуск",
+      "snippet": "Билеты на 12-е"
+    },
+    {
+      "id": "note-2",
+      "title": null,
+      "snippet": "отпуск в мае"
+    }
+  ]
+}

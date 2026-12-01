@@ -8,9 +8,10 @@
 //   adapters— implement ports; never app or the entry layers
 //   api, workers, voice — entry layers; call app only
 //   config, log — infrastructure helpers used by the composition root (src/main.ts)
+//   contracts — types generated from contracts/assistant (ADR 0010); import nothing
 // Provider SDKs are allowed only in their own adapter (or entry layer for transports).
 
-const ALL_LAYERS = ['domain', 'ports', 'app', 'adapters', 'api', 'workers', 'voice', 'config', 'log'];
+const ALL_LAYERS = ['domain', 'ports', 'app', 'adapters', 'api', 'workers', 'voice', 'config', 'log', 'contracts'];
 
 const FORBIDDEN_LAYERS = {
   domain: ALL_LAYERS.filter((layer) => layer !== 'domain'),
@@ -22,6 +23,7 @@ const FORBIDDEN_LAYERS = {
   voice: ['domain', 'ports', 'adapters', 'api', 'workers', 'config'],
   config: ALL_LAYERS.filter((layer) => layer !== 'config'),
   log: ALL_LAYERS.filter((layer) => !['log', 'config'].includes(layer)),
+  contracts: ALL_LAYERS.filter((layer) => layer !== 'contracts'),
 };
 
 // Package → the only directories (under src/) allowed to import it.

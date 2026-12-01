@@ -11,7 +11,8 @@
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "contracts:generate": "node scripts/generate-contracts.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
@@ -27,8 +28,11 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
+    "json-schema-to-typescript": "^16.0.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"

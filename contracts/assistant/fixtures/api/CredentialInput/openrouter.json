@@ -1,0 +1,5 @@
+{
+  "kind": "openai_compatible",
+  "apiKey": "sk-or-v1-example",
+  "baseUrl": "https://openrouter.ai/api/v1"
+}

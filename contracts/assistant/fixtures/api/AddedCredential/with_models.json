@@ -1,0 +1,15 @@
+{
+  "credential": {
+    "id": "0193a7c2-5b1e-7c3d-9f00-1234567890ab",
+    "kind": "openai_compatible",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "hint": "…cdef",
+    "status": "valid",
+    "verifiedAt": "2026-12-01T09:30:00Z",
+    "createdAt": "2026-12-01T09:30:00Z"
+  },
+  "models": [
+    "openai/gpt-5.1",
+    "anthropic/claude-opus-5-5"
+  ]
+}

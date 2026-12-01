@@ -1,0 +1,5 @@
+{
+  "type": "turn_failed",
+  "turnId": "0193a7c2-5b1e-7c3d-9f00-00000000a001",
+  "error": "model_auth"
+}

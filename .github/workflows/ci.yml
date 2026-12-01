@@ -94,6 +94,25 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
 
+  contracts:
+    # Rust side of contracts/assistant (ADR 0010): types generated from the JSON Schemas
+    # at build time, checked against the shared fixtures. The TS side runs in `assistant`.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/assistant/rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts/assistant/rust
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
   desktop-rust:
     # Windows-раннер: у desktop-crate vendored OpenSSL для SQLCipher, а на
     # windows-latest установлен Strawberry Perl, нужный для его сборки.
