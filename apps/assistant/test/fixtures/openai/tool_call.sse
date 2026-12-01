@@ -1,0 +1,21 @@
+event: response.created
+data: {"type": "response.created", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "in_progress", "model": "gpt-5.1", "output": [], "usage": null, "incomplete_details": null, "error": null, "store": false}, "sequence_number": 0}
+
+event: response.output_item.added
+data: {"type": "response.output_item.added", "output_index": 0, "item": {"id": "rs_fixture", "type": "reasoning", "summary": [], "encrypted_content": "gAAAAB-opaque-reasoning-blob"}, "sequence_number": 1}
+
+event: response.output_item.done
+data: {"type": "response.output_item.done", "output_index": 0, "item": {"id": "rs_fixture", "type": "reasoning", "summary": [], "encrypted_content": "gAAAAB-opaque-reasoning-blob"}, "sequence_number": 2}
+
+event: response.output_item.added
+data: {"type": "response.output_item.added", "output_index": 1, "item": {"id": "fc_fixture", "type": "function_call", "call_id": "call_fixture", "name": "planner_move_item", "arguments": "", "status": "in_progress"}, "sequence_number": 3}
+
+event: response.function_call_arguments.delta
+data: {"type": "response.function_call_arguments.delta", "item_id": "fc_fixture", "output_index": 1, "delta": "{\"item_id\":\"a1\",", "sequence_number": 4}
+
+event: response.function_call_arguments.delta
+data: {"type": "response.function_call_arguments.delta", "item_id": "fc_fixture", "output_index": 1, "delta": "\"date\":\"2026-12-02\"}", "sequence_number": 5}
+
+event: response.completed
+data: {"type": "response.completed", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "completed", "model": "gpt-5.1", "output": [{"id": "rs_fixture", "type": "reasoning", "summary": [], "encrypted_content": "gAAAAB-opaque-reasoning-blob"}, {"id": "fc_fixture", "type": "function_call", "call_id": "call_fixture", "name": "planner_move_item", "arguments": "{\"item_id\":\"a1\",\"date\":\"2026-12-02\"}", "status": "completed"}], "usage": {"input_tokens": 1200, "input_tokens_details": {"cached_tokens": 1000, "cache_write_tokens": 150}, "output_tokens": 12, "output_tokens_details": {"reasoning_tokens": 4}, "total_tokens": 1212}, "incomplete_details": null, "error": null, "store": false}, "sequence_number": 6}
+

@@ -333,7 +333,7 @@
 | AS-F6 | todo | | | | после P1, Risk H |
 | AS-H1 | todo | | | | опционально, 2 недели |
 | AS-C1 | done | Claude | `assistant/C1-llm-port` | AM1=0, AM5=0, AM6=0 | порт `LlmProvider` (поток, инструменты, отмена, токены, флаги, `native` для повторной отправки рассуждений), адаптер на `@anthropic-ai/sdk` 1.x (автокэш, `eager_input_streaming`, refusal с категорией, ошибки по классу/статусу/типу), `FakeLlm`. Контрактные тесты — на SSE-фикстурах, написанных вручную по формату API: живого ключа не было, перезаписать живыми ответами в AS-C7 |
-| AS-C2 | todo | | | | |
+| AS-C2 | done | Claude | `assistant/C2-openai-credentials` | AM1=0, AM5=0, AM6=0 | адаптер OpenAI на `openai` 7.x (Responses API, `store: false`, зашифрованные рассуждения через `native`, `insufficient_quota` → `billing`), OpenAI-совместимый адаптер (Chat Completions), фабрика провайдеров по ключу. Защита от SSRF на `undici` с проверкой адреса внутри DNS-запроса сокета: приватные сети, метаданные облака, IPv6 со встроенным IPv4, редиректы, DNS rebinding — тесты на локальном сервере, мутационная проверка ловит обход. `provider_credentials` (ключ под ключом арендатора, подсказка из 4 символов) и `model_profiles` (составной FK на свой ключ), `SecretValue`, сценарии с проверкой ключа при сохранении и аудитом. Фикстуры OpenAI и Chat Completions написаны вручную — перезаписать живыми в AS-C7. HTTP-маршрутов для ключей нет: нужна аутентификация устройств |
 | AS-C3 | todo | | | | Risk H |
 | AS-C4 | todo | | | | Risk H |
 | AS-C5 | todo | | | | |

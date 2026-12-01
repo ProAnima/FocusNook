@@ -140,6 +140,10 @@ PostgreSQL с миграциями (`apps/assistant/migrations/`), `TenantId`,
 row-level security, ключи арендаторов под мастер-ключом и ротацию
 (`docs/assistant-architecture.md`, §11). AS-C1 — порт `LlmProvider`, адаптер
 Anthropic на официальном SDK и фейковая модель для тестов (`src/adapters/llm/`).
+AS-C2 — адаптеры OpenAI (Responses API) и OpenAI-совместимых адресов (Chat
+Completions), фабрика провайдеров по ключу пользователя, защита от SSRF для
+адресов, введённых пользователем (`src/adapters/net/`), таблицы
+`provider_credentials` и `model_profiles` и сценарии `src/app/credentials.ts`.
 Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет
@@ -150,7 +154,8 @@ apps/assistant/           TypeScript (Node.js LTS): ядро ассистент�
   src/domain/             чистые правила без I/O (политика, подтверждения, автономия, triage, квоты)
   src/app/                сценарии (handleUserTurn, resolveApproval, executeApproved, …)
   src/ports/              интерфейсы (LlmProvider, SpeechToText, TextToSpeech, ToolHost, *Store, Notifier)
-  src/adapters/           реализации портов (llm/, speech/, store/postgres/, tools/, notify/, crypto/)
+  src/adapters/           реализации портов (llm/, speech/, store/postgres/, tools/, notify/, crypto/,
+                          net/ — исходящий HTTP на адреса пользователя через защиту от SSRF)
   src/api/ workers/ voice/  тонкие входы: вызывают только app/
   connectors/<name>/      MCP-серверы коннекторов
   migrations/  test/
@@ -172,7 +177,8 @@ contracts/assistant/      JSON Schema и фикстуры API ассистент
    тест реестра. Без класса риска инструмент считается `outbound`.
 2. **Провайдер модели/речи:** новый адаптер в `adapters/llm/` или
    `adapters/speech/`, реализующий порт; контрактный тест на записанных
-   фикстурах; ядро и сценарии не меняются.
+   фикстурах; ядро и сценарии не меняются. Адрес, который вводит пользователь,
+   ходит только через `createGuardedFetch(USER_ENDPOINT)` из `adapters/net/`.
 3. **Коннектор:** каталог `connectors/<name>/` по шаблону AS-K0 — инструменты,
    подключение (OAuth/секреты), ingest, фикстуры, тест изоляции арендаторов,
    случаи для набора атак.

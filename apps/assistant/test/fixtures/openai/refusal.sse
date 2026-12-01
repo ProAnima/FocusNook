@@ -1,0 +1,6 @@
+event: response.refusal.delta
+data: {"type": "response.refusal.delta", "item_id": "msg_fixture", "output_index": 0, "content_index": 0, "delta": "I can't help with that.", "sequence_number": 0}
+
+event: response.completed
+data: {"type": "response.completed", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "completed", "model": "gpt-5.1", "output": [{"id": "msg_fixture", "type": "message", "role": "assistant", "status": "completed", "content": [{"type": "refusal", "refusal": "I can't help with that."}]}], "usage": {"input_tokens": 1200, "input_tokens_details": {"cached_tokens": 1000, "cache_write_tokens": 150}, "output_tokens": 12, "output_tokens_details": {"reasoning_tokens": 4}, "total_tokens": 1212}, "incomplete_details": null, "error": null, "store": false}, "sequence_number": 1}
+

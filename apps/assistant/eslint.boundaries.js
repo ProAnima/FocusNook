@@ -35,6 +35,8 @@ const PACKAGE_HOMES = {
   'livekit-server-sdk': ['adapters/voice', 'voice'],
   fastify: ['api'],
   pino: ['log'],
+  // HTTP with a pinned, checked DNS lookup: the SSRF guard (adapters/net/guardedFetch.ts).
+  undici: ['adapters/net'],
   // Test-only in-memory PostgreSQL (test/support/database.ts): never in src/.
   '@electric-sql/pglite': [],
 };
@@ -47,6 +49,7 @@ const ZONES = [
   { dir: 'adapters/queue', layer: 'adapters' },
   { dir: 'adapters/tools', layer: 'adapters' },
   { dir: 'adapters/voice', layer: 'adapters' },
+  { dir: 'adapters/net', layer: 'adapters' },
 ];
 
 function layerPattern(layers) {

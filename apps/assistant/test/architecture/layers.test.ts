@@ -35,6 +35,8 @@ describe('layer boundaries', () => {
     ['src/adapters/llm/probe.ts', "import { run } from '../../app/turn.ts';"],
     ['src/app/probe.ts', "import pg from 'pg';"],
     ['src/adapters/store/postgres/probe.ts', "import { PGlite } from '@electric-sql/pglite';"],
+    ['src/adapters/llm/probe.ts', "import { Agent } from 'undici';"],
+    ['src/app/probe.ts', "import { fetch } from 'undici';"],
   ])('%s rejects %s', async (filePath, source) => {
     expect(await boundaryErrors(filePath, source)).toBeGreaterThan(0);
   });
@@ -46,6 +48,9 @@ describe('layer boundaries', () => {
     ['src/adapters/llm/probe.ts', "import Anthropic from '@anthropic-ai/sdk';"],
     ['src/adapters/llm/probe.ts', "import type { ReadinessCheck } from '../../ports/readiness.ts';"],
     ['src/adapters/store/probe.ts', "import pg from 'pg';"],
+    ['src/adapters/net/probe.ts', "import { Agent } from 'undici';"],
+    ['src/adapters/llm/probe.ts', "import OpenAI from 'openai';"],
+    ['src/adapters/llm/probe.ts', "import { createGuardedFetch } from '../net/guardedFetch.ts';"],
     ['src/api/probe.ts', "import Fastify from 'fastify';"],
     ['src/api/probe.ts', "import { checkReadiness } from '../app/readiness.ts';"],
     ['src/main.ts', "import { repo } from './adapters/store/postgres/tenants.ts';"],

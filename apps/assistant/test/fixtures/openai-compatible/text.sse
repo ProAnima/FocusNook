@@ -1,0 +1,12 @@
+data: {"id": "chatcmpl-fixture", "object": "chat.completion.chunk", "created": 1764000000, "model": "openai/gpt-5.1", "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-fixture", "object": "chat.completion.chunk", "created": 1764000000, "model": "openai/gpt-5.1", "choices": [{"index": 0, "delta": {"content": "Перенёс "}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-fixture", "object": "chat.completion.chunk", "created": 1764000000, "model": "openai/gpt-5.1", "choices": [{"index": 0, "delta": {"content": "на завтра."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-fixture", "object": "chat.completion.chunk", "created": 1764000000, "model": "openai/gpt-5.1", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}
+
+data: {"id": "chatcmpl-fixture", "object": "chat.completion.chunk", "created": 1764000000, "model": "openai/gpt-5.1", "choices": [], "usage": {"prompt_tokens": 900, "completion_tokens": 20, "total_tokens": 920, "prompt_tokens_details": {"cached_tokens": 600}}}
+
+data: [DONE]
+

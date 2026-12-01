@@ -73,6 +73,7 @@ export const LLM_STOP_REASONS = [
 ] as const;
 export type LlmStopReason = (typeof LLM_STOP_REASONS)[number];
 
+/** Disjoint counts: `inputTokens` excludes the cache reads and writes, whatever the provider reports. */
 export type LlmUsage = {
   readonly inputTokens: number;
   readonly outputTokens: number;
@@ -126,6 +127,9 @@ export const LLM_ERROR_KINDS = [
   // input JSON). SDKs do not tell these apart by type; either way, re-issue the turn.
   'malformed_output',
   'cancelled',
+  // The user's endpoint resolves to a private or service network, redirects, or is not
+  // https (SSRF guard, ADR 0004). Not retryable: the endpoint itself must change.
+  'endpoint_blocked',
 ] as const;
 export type LlmErrorKind = (typeof LLM_ERROR_KINDS)[number];
 
