@@ -36,7 +36,13 @@ npm run build      # tsc → dist/
 | `src/config/`, `src/log/` | конфигурация, логгер | `log` → `config` (типы) |
 | `src/main.ts` | композиционный корень | всё: здесь адаптеры подключаются к сценариям |
 
-Правила — в [eslint.boundaries.js](eslint.boundaries.js), проверка — [test/architecture/layers.test.ts](test/architecture/layers.test.ts). Пакеты провайдеров разрешены только в своём каталоге (`PACKAGE_HOMES` там же): `@anthropic-ai/sdk`, `openai` — `adapters/llm`; `pg` — `adapters/store`; `fastify` — `api`; `pino` — `log`. Новый тяжёлый SDK добавляется туда же вместе с его каталогом.
+Правила — в [eslint.boundaries.js](eslint.boundaries.js), проверка — [test/architecture/layers.test.ts](test/architecture/layers.test.ts). Пакеты провайдеров разрешены только в своём каталоге (`PACKAGE_HOMES` там же): `@anthropic-ai/sdk`, `openai` — `adapters/llm`; `undici` — `adapters/net`; `pg` — `adapters/store`; `fastify` — `api`; `pino` — `log`. Новый тяжёлый SDK добавляется туда же вместе с его каталогом.
+
+## Ключи пользователя
+
+- Ключ провайдера в памяти — только `SecretValue` (`src/domain/credentials.ts`): JSON, строка и `inspect` печатают `[secret]`, значение даёт только `reveal()` в момент вызова SDK.
+- В базе — `provider_credentials.secret`, зашифрован ключом арендатора; наружу — `CredentialSummary` с подсказкой из последних четырёх символов.
+- Ключ сохраняется только после проверки дешёвым запросом (список моделей); отказ — `CredentialRejectedError` с `reason` из `LlmErrorKind`.
 
 ## Логи
 
@@ -48,7 +54,7 @@ npm run build      # tsc → dist/
 ## Рецепты
 
 1. **Инструмент:** MCP-инструмент в коннекторе (или в `planner-bridge`) → схема в `contracts/assistant` → запись в `src/adapters/tools/registry.ts` с классом риска → тест реестра. Без класса риска инструмент считается `outbound`.
-2. **Провайдер модели/речи:** адаптер в `src/adapters/llm/` или `src/adapters/speech/`, реализующий порт (`src/ports/llm.ts`); контрактный тест на записанных ответах API, проигранных через официальный SDK (пример: `anthropic.test.ts` + `test/fixtures/anthropic/`); ошибки — в `LlmError` по классу/статусу/типу, без текста провайдера; ядро и сценарии не меняются. Для тестов сценариев — `FakeLlm` (`src/adapters/llm/fake.ts`): шаги со вызовами инструментов, отказом, обрывом потока, задержкой для отмены.
+2. **Провайдер модели/речи:** адаптер в `src/adapters/llm/` или `src/adapters/speech/`, реализующий порт (`src/ports/llm.ts`); контрактный тест на записанных ответах API, проигранных через официальный SDK (пример: `anthropic.test.ts` + `test/fixtures/anthropic/`); ошибки — в `LlmError` по классу/статусу/типу/коду, без текста провайдера; ядро и сценарии не меняются. Новый вид ключа — запись в `src/adapters/llm/providers.ts` и в `PROVIDER_KINDS` (`src/domain/credentials.ts`) вместе с миграцией CHECK-ограничения. SDK клиента создаётся с явным `baseURL` (не из окружения) и `logLevel: 'off'`. Адрес, который вводит пользователь, ходит только через `createGuardedFetch(USER_ENDPOINT)` (`src/adapters/net/guardedFetch.ts`): https, публичные адреса, проверка DNS при каждом соединении, без редиректов. Адреса оператора (self-hosted сервисы в его сети, ADR 0009) — `OPERATOR_ENDPOINT`. Для тестов сценариев — `FakeLlm` (`src/adapters/llm/fake.ts`): шаги со вызовами инструментов, отказом, обрывом потока, задержкой для отмены.
 3. **Коннектор:** каталог `connectors/<name>/` по шаблону AS-K0 — инструменты, подключение, ingest, фикстуры, тест изоляции арендаторов, случаи для набора атак.
 4. **Таблица:** миграция в `migrations/` (новый файл `NNNN_name.sql`, применённые не правятся — проверяется checksum) → у таблицы с `tenant_id` — `ENABLE ROW LEVEL SECURITY`, политика `tenant_isolation` и `GRANT` роли `assistant_tenant` (иначе падает `test/architecture/tenantIsolation.test.ts`) → репозиторий в `src/adapters/store/postgres/`: каждый метод принимает `TenantId`, работает через `withTenant` и всё равно фильтрует по `tenant_id` → тест изоляции A/B; пользовательское содержимое — только через `FieldCipher` (ключ арендатора, associated data `таблица.колонка`).
 5. **Правило поведения** (подтверждения, автономия, triage): чистая функция в `src/domain/` + unit-тест; никогда — только текстом в системном промпте.

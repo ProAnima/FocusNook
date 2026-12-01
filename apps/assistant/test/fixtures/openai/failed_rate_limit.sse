@@ -1,0 +1,6 @@
+event: response.created
+data: {"type": "response.created", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "in_progress", "model": "gpt-5.1", "output": [], "usage": null, "incomplete_details": null, "error": null, "store": false}, "sequence_number": 0}
+
+event: response.failed
+data: {"type": "response.failed", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "failed", "model": "gpt-5.1", "output": [], "usage": null, "incomplete_details": null, "error": {"code": "rate_limit_exceeded", "message": "fixture message with user text"}, "store": false}, "sequence_number": 1}
+

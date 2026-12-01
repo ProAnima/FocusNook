@@ -1,0 +1,6 @@
+event: response.output_text.delta
+data: {"type": "response.output_text.delta", "item_id": "msg_fixture", "output_index": 0, "content_index": 0, "delta": "Пере", "logprobs": [], "sequence_number": 0}
+
+event: error
+data: {"type": "error", "code": "server_error", "message": "fixture message with user text", "param": null, "sequence_number": 1}
+

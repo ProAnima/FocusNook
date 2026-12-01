@@ -1,0 +1,2 @@
+data: {"id": "chatcmpl-fixture", "object": "chat.completion.chunk", "created": 1764000000, "model": "openai/gpt-5.1", "choices": [{"index": 0, "delta": {"content": "Перен"}, "finish_reason": null}]}
+

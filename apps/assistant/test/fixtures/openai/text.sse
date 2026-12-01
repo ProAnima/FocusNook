@@ -1,0 +1,15 @@
+event: response.created
+data: {"type": "response.created", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "in_progress", "model": "gpt-5.1", "output": [], "usage": null, "incomplete_details": null, "error": null, "store": false}, "sequence_number": 0}
+
+event: response.output_item.added
+data: {"type": "response.output_item.added", "output_index": 0, "item": {"id": "msg_fixture", "type": "message", "role": "assistant", "status": "in_progress", "content": []}, "sequence_number": 1}
+
+event: response.output_text.delta
+data: {"type": "response.output_text.delta", "item_id": "msg_fixture", "output_index": 0, "content_index": 0, "delta": "Перенёс ", "logprobs": [], "sequence_number": 2}
+
+event: response.output_text.delta
+data: {"type": "response.output_text.delta", "item_id": "msg_fixture", "output_index": 0, "content_index": 0, "delta": "на завтра.", "logprobs": [], "sequence_number": 3}
+
+event: response.completed
+data: {"type": "response.completed", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "completed", "model": "gpt-5.1", "output": [{"id": "msg_fixture", "type": "message", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": "Перенёс на завтра.", "annotations": []}]}], "usage": {"input_tokens": 1200, "input_tokens_details": {"cached_tokens": 1000, "cache_write_tokens": 150}, "output_tokens": 12, "output_tokens_details": {"reasoning_tokens": 4}, "total_tokens": 1212}, "incomplete_details": null, "error": null, "store": false}, "sequence_number": 4}
+

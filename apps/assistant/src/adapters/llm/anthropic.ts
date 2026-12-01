@@ -14,14 +14,21 @@ export type AnthropicProviderOptions = {
   readonly fetch?: typeof fetch;
 };
 
-export function createAnthropicProvider(options: AnthropicProviderOptions): LlmProvider {
-  const client = new Anthropic({
+function anthropicClient(options: AnthropicProviderOptions): Anthropic {
+  return new Anthropic({
     apiKey: options.apiKey,
-    ...(options.baseURL === undefined ? {} : { baseURL: options.baseURL }),
+    // Explicit: never ANTHROPIC_BASE_URL from the environment.
+    baseURL: options.baseURL ?? 'https://api.anthropic.com',
     maxRetries: options.maxRetries ?? 2,
     timeout: options.timeoutMs ?? 120_000,
     ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+    // The SDK's own logger may print response fragments: our logger is the only one.
+    logLevel: 'off',
   });
+}
+
+export function createAnthropicProvider(options: AnthropicProviderOptions): LlmProvider {
+  const client = anthropicClient(options);
   return {
     id: ANTHROPIC_PROVIDER_ID,
     capabilities: { tools: true, promptCaching: true, reasoning: true },
@@ -51,3 +58,20 @@ async function* streamTurn(client: Anthropic, request: LlmRequest): AsyncGenerat
     if (!completed) stream.abort();
   }
 }
+
+/** A cheap authenticated call for checking a key: the ids of the models it can use. */
+export async function listAnthropicModels(options: AnthropicProviderOptions, signal?: AbortSignal): Promise<string[]> {
+  const client = anthropicClient({ ...options, maxRetries: 0 });
+  try {
+    const ids: string[] = [];
+    for await (const model of client.models.list({ limit: 100 }, signal === undefined ? {} : { signal })) {
+      ids.push(model.id);
+      if (ids.length >= MAX_MODELS) break;
+    }
+    return ids;
+  } catch (err) {
+    throw toLlmError(err, signal);
+  }
+}
+
+const MAX_MODELS = 500;

@@ -1,0 +1,3 @@
+event: response.failed
+data: {"type": "response.failed", "response": {"id": "resp_fixture", "object": "response", "created_at": 1764000000, "status": "failed", "model": "gpt-5.1", "output": [], "usage": {"input_tokens": 1200, "input_tokens_details": {"cached_tokens": 1000, "cache_write_tokens": 150}, "output_tokens": 12, "output_tokens_details": {"reasoning_tokens": 4}, "total_tokens": 1212}, "incomplete_details": null, "error": {"code": "bio_policy", "message": "fixture message with user text"}, "store": false}, "sequence_number": 0}
+
