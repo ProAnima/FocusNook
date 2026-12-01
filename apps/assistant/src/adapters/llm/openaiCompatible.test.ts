@@ -111,3 +111,23 @@ describe('OpenAI-compatible adapter: responses', () => {
     }
   });
 });
+
+describe('OpenAI-compatible adapter: streams recorded live from DeepSeek (AS-C7)', () => {
+  it('a text answer: deltas make the text, reasoning_content stays out of it', async () => {
+    const { deltas, turn } = await collectTurn(provider(sseReply('openai-compatible/live/deepseek-flash-text.sse')).provider, REQUEST);
+    const text = deltas.join('');
+    expect(text.trim().length).toBeGreaterThan(0);
+    expect(turn.stopReason).toBe('end_turn');
+    expect(turn.message.parts).toEqual([{ type: 'text', text }]);
+    expect(turn.usage.inputTokens + turn.usage.cacheReadTokens).toBeGreaterThan(0);
+    expect(turn.usage.outputTokens).toBeGreaterThan(0);
+  });
+
+  it('a tool call after reasoning: one plan_items_move with the requested input', async () => {
+    const { turn } = await collectTurn(provider(sseReply('openai-compatible/live/deepseek-flash-tool-call.sse')).provider, REQUEST);
+    expect(turn.stopReason).toBe('tool_use');
+    const calls = turn.message.parts.filter((part) => part.type === 'tool_call');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ name: 'plan_items_move', input: { itemId: 'item-1', planDate: '2026-12-02' } });
+  });
+});
