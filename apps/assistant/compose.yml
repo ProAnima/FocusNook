@@ -1,0 +1,16 @@
+# Assistant stack on the VDS — a Compose project of its own, separate from the sync
+# server (apps/server). AS-F1: the core only; AS-F3 adds PostgreSQL, AS-V2 the voice
+# worker and LiveKit. The VDS has no GPU: nothing here may require one (ADR 0009).
+# Secrets come from .env next to this file (never committed).
+name: focusnook-assistant
+services:
+  assistant:
+    build: .
+    restart: unless-stopped
+    environment:
+      ASSISTANT_HOST: 0.0.0.0
+      ASSISTANT_PORT: 8787
+      ASSISTANT_LOG_LEVEL: ${ASSISTANT_LOG_LEVEL:-info}
+    # Loopback only: the public entry point is the reverse proxy in front of the VDS.
+    ports:
+      - "127.0.0.1:8787:8787"

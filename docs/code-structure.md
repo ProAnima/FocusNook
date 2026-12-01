@@ -130,12 +130,15 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `sync_events.rs` | Шина событий пробуждения устройств. |
 | `migrations/` | SQL-миграции PostgreSQL. |
 
-## Ассистент (трек v2, планируется — кода ещё нет)
+## Ассистент (трек v2)
 
 Архитектура — [assistant-architecture.md](assistant-architecture.md), решения —
 [adr/](adr/README.md), план — [assistant-roadmap.md](assistant-roadmap.md).
-Каталоги ниже появляются карточками роадмапа (AS-F1, AS-F2, AS-F6); при создании
-рецепты из этого раздела переносятся в `apps/assistant/AGENTS.md`.
+Скелет `apps/assistant` заведён карточкой AS-F1: слои, конфигурация, логгер с
+редактированием, `/healthz` и `/readyz`, гейты. Правила слоя и рецепты —
+[apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
+ниже появляются следующими карточками (AS-F2, AS-F3, AS-F6 и далее). На VDS нет
+GPU: ничто в ассистенте не должно его требовать (ADR 0009).
 
 ```text
 apps/assistant/           TypeScript (Node.js LTS): ядро ассистента
@@ -153,7 +156,9 @@ contracts/assistant/      JSON Schema и фикстуры API ассистент
 Границы слоёв (проверяются ESLint): `domain` ничего не импортирует; `app` —
 только `domain` и `ports`; `adapters` реализуют `ports`; входы (`api`,
 `workers`, `voice`) вызывают только `app`; SDK провайдеров импортируются только
-в своём адаптере; SQL — только в `adapters/store/postgres/`.
+в своём адаптере; SQL — только в `adapters/store/postgres/`. Правила — в
+`apps/assistant/eslint.boundaries.js`, проверка — архитектурный тест
+`apps/assistant/test/architecture/layers.test.ts`.
 
 ### Где что лежит при добавлении
 

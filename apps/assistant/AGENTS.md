@@ -1,0 +1,58 @@
+# AGENTS.md — ядро ассистента (`apps/assistant`)
+
+Дополняет корневой [AGENTS.md](../../AGENTS.md): общие правила (логи без содержимого, решения по типу ошибки, тесты, Conventional Commits) действуют и здесь. Архитектура — [docs/assistant-architecture.md](../../docs/assistant-architecture.md), решения — [docs/adr/](../../docs/adr/README.md), карточки — [docs/assistant-roadmap.md](../../docs/assistant-roadmap.md).
+
+## Проверки
+
+```
+cd apps/assistant
+npx tsc --noEmit   # типы (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)
+npm run lint       # ESLint: границы слоёв (error), бюджеты (warn), no-console, no-floating-promises
+npm test           # Vitest, включая архитектурный тест границ и тест редактирования логов
+npm run build      # tsc → dist/
+```
+
+То же одной командой из корня: `scripts/check.ps1 -Only assistant`. CI гоняет job `assistant`.
+
+Живые вызовы LLM, STT и TTS в тестах запрещены: только фейковые адаптеры и записанные фикстуры. Живой smoke — вручную, за переменной окружения, со стоимостью в отчёте.
+
+## Окружение выполнения
+
+- Node.js 24 LTS, ESM, TypeScript без нестираемого синтаксиса (`erasableSyntaxOnly`): никаких `enum`/`namespace`, вместо них `as const`-объекты и union-типы. Локально можно запускать исходники напрямую (`npm run dev`), в проде — собранный `dist/`.
+- Относительные импорты пишутся с расширением `.ts`; `tsc` переписывает их в `.js` при сборке.
+- **На VDS нет видеокарты** (ADR 0009). Ничто в ядре и его compose не должно требовать GPU: модели — по API пользователя (BYO), речь — CPU-профиль или BYO-провайдер.
+
+## Слои
+
+| Слой | Что лежит | Может импортировать |
+|---|---|---|
+| `src/domain/` | чистые правила без I/O | только `domain` (ни пакетов, ни `node:*`) |
+| `src/ports/` | интерфейсы зависимостей | `domain` |
+| `src/app/` | сценарии | `domain`, `ports` |
+| `src/adapters/<область>/` | реализации портов | `ports`, `domain`, SDK своей области |
+| `src/api/`, `src/workers/`, `src/voice/` | тонкие входы | только `app` (типы — через реэкспорт из `app`) |
+| `src/config/`, `src/log/` | конфигурация, логгер | `log` → `config` (типы) |
+| `src/main.ts` | композиционный корень | всё: здесь адаптеры подключаются к сценариям |
+
+Правила — в [eslint.boundaries.js](eslint.boundaries.js), проверка — [test/architecture/layers.test.ts](test/architecture/layers.test.ts). Пакеты провайдеров разрешены только в своём каталоге (`PACKAGE_HOMES` там же): `@anthropic-ai/sdk`, `openai` — `adapters/llm`; `pg` — `adapters/store`; `fastify` — `api`; `pino` — `log`. Новый тяжёлый SDK добавляется туда же вместе с его каталогом.
+
+## Логи
+
+- Только через логгер из `src/log/logger.ts` (`no-console` = error). В поля — идентификаторы, счётчики, длительности.
+- Поля из `REDACTED_FIELDS` (текст, тема, тело, e-mail, токены, ключи…) вырезаются автоматически на трёх уровнях вложенности; ошибки сериализуются как `{ type, code }` без сообщения.
+- Не интерполируй значения в текст сообщения (`log.info(\`…${x}\`)`): сообщение не редактируется. Метрика AM6 считает такие вызовы.
+- Новое поле с пользовательским содержимым → его имя в `REDACTED_FIELDS` и случай в `logger.test.ts`.
+
+## Рецепты
+
+1. **Инструмент:** MCP-инструмент в коннекторе (или в `planner-bridge`) → схема в `contracts/assistant` → запись в `src/adapters/tools/registry.ts` с классом риска → тест реестра. Без класса риска инструмент считается `outbound`.
+2. **Провайдер модели/речи:** адаптер в `src/adapters/llm/` или `src/adapters/speech/`, реализующий порт; контрактный тест на записанных фикстурах; ядро и сценарии не меняются.
+3. **Коннектор:** каталог `connectors/<name>/` по шаблону AS-K0 — инструменты, подключение, ingest, фикстуры, тест изоляции арендаторов, случаи для набора атак.
+4. **Таблица:** миграция в `migrations/` → репозиторий в `src/adapters/store/postgres/`, каждый метод принимает `TenantId` → тест изоляции A/B; пользовательское содержимое — только зашифрованным ключом арендатора.
+5. **Правило поведения** (подтверждения, автономия, triage): чистая функция в `src/domain/` + unit-тест; никогда — только текстом в системном промпте.
+6. **Проверка готовности зависимости:** адаптер реализует `ReadinessCheck` (`src/ports/readiness.ts`) и подключается в `src/main.ts`; `/readyz` вернёт 503 с её именем, пока она падает.
+7. **Настройка:** ключ в схеме `src/config/config.ts` (Zod, с дефолтом или обязательный) + тест; ошибка конфигурации называет ключ, но не значение.
+
+## Горячие файлы
+
+Одна карточка за раз: `package.json` и lock-файл, `compose.yml`, `migrations/**`, `src/adapters/tools/registry.ts`, `eslint.boundaries.js`.
