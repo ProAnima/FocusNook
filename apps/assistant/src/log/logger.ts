@@ -8,7 +8,7 @@ import type { LogLevel } from '../config/config.ts';
 export const REDACTED_FIELDS = [
   'text', 'content', 'body', 'subject', 'snippet', 'transcript', 'prompt', 'reply',
   'email', 'phone', 'password', 'token', 'accessToken', 'refreshToken', 'apiKey',
-  'api_key', 'secret', 'authorization', 'cookie',
+  'api_key', 'secret', 'authorization', 'cookie', 'databaseUrl', 'masterKeys',
 ] as const;
 
 const REDACT_PATHS = REDACTED_FIELDS.flatMap((field) => [field, `*.${field}`, `*.*.${field}`]);

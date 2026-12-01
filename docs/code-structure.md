@@ -135,9 +135,12 @@ ResizeObserver: если вместе не помещаются, кнопки с
 Архитектура — [assistant-architecture.md](assistant-architecture.md), решения —
 [adr/](adr/README.md), план — [assistant-roadmap.md](assistant-roadmap.md).
 Скелет `apps/assistant` заведён карточкой AS-F1: слои, конфигурация, логгер с
-редактированием, `/healthz` и `/readyz`, гейты. Правила слоя и рецепты —
+редактированием, `/healthz` и `/readyz`, гейты. AS-F3 добавил хранилище:
+PostgreSQL с миграциями (`apps/assistant/migrations/`), `TenantId`,
+row-level security, ключи арендаторов под мастер-ключом и ротацию
+(`docs/assistant-architecture.md`, §11). Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
-ниже появляются следующими карточками (AS-F2, AS-F3, AS-F6 и далее). На VDS нет
+ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет
 GPU: ничто в ассистенте не должно его требовать (ADR 0009).
 
 ```text
