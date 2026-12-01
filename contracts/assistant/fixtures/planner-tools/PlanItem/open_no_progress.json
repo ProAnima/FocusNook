@@ -1,0 +1,8 @@
+{
+  "id": "item-1",
+  "title": "Подготовить отчёт",
+  "status": "open",
+  "progressPercent": null,
+  "planDate": "2026-12-02",
+  "isLongRunning": false
+}

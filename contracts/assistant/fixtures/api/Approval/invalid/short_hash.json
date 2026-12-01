@@ -1,0 +1,11 @@
+{
+  "id": "0193a7c2-5b1e-7c3d-9f00-0000000000aa",
+  "tool": "mail_send",
+  "riskClass": "outbound",
+  "origin": "inbound",
+  "preview": "Отправить письмо: «Встреча переносится на четверг»",
+  "payloadHash": "abc",
+  "state": "proposed",
+  "createdAt": "2026-12-01T09:30:00Z",
+  "expiresAt": "2026-12-01T10:30:00Z"
+}

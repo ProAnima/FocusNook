@@ -36,6 +36,8 @@ describe('layer boundaries', () => {
     ['src/app/probe.ts', "import pg from 'pg';"],
     ['src/adapters/store/postgres/probe.ts', "import { PGlite } from '@electric-sql/pglite';"],
     ['src/adapters/llm/probe.ts', "import { Agent } from 'undici';"],
+    ['src/domain/probe.ts', "import type { Me } from '../contracts/assistantApi.ts';"],
+    ['src/contracts/probe.ts', "import type { TenantId } from '../domain/tenant.ts';"],
     ['src/app/probe.ts', "import { fetch } from 'undici';"],
   ])('%s rejects %s', async (filePath, source) => {
     expect(await boundaryErrors(filePath, source)).toBeGreaterThan(0);
@@ -49,6 +51,8 @@ describe('layer boundaries', () => {
     ['src/adapters/llm/probe.ts', "import type { ReadinessCheck } from '../../ports/readiness.ts';"],
     ['src/adapters/store/probe.ts', "import pg from 'pg';"],
     ['src/adapters/net/probe.ts', "import { Agent } from 'undici';"],
+    ['src/api/probe.ts', "import type { Me } from '../contracts/assistantApi.ts';"],
+    ['src/app/probe.ts', "import type { PlanItem } from '../contracts/plannerTools.ts';"],
     ['src/adapters/llm/probe.ts', "import OpenAI from 'openai';"],
     ['src/adapters/llm/probe.ts', "import { createGuardedFetch } from '../net/guardedFetch.ts';"],
     ['src/api/probe.ts', "import Fastify from 'fastify';"],

@@ -148,6 +148,9 @@ AS-F4 — аутентификация клиентов токеном устр�
 sync-сервера (`apps/server/src/routes/internal.rs`, клиент —
 `src/adapters/sync/introspection.ts`), кэш не дольше минуты и лимиты частоты
 (`src/app/deviceAccess.ts`), защищённые маршруты — `src/api/deviceAuth.ts`.
+AS-F2 — контракты `contracts/assistant` (JSON Schema, фикстуры, Rust-крейт
+`focusnook-assistant-contracts`) и сгенерированные типы TS в
+`apps/assistant/src/contracts/` (ADR 0010; как менять — `contracts/assistant/README.md`).
 Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет
@@ -164,7 +167,7 @@ apps/assistant/           TypeScript (Node.js LTS): ядро ассистент�
   connectors/<name>/      MCP-серверы коннекторов
   migrations/  test/
 crates/planner-bridge/    Rust: sync-устройство ассистента + MCP-инструменты планировщика
-contracts/assistant/      JSON Schema и фикстуры API ассистента и инструментов bridge
+contracts/assistant/      JSON Schema, фикстуры и Rust-типы (rust/) API ассистента и инструментов bridge
 ```
 
 Границы слоёв (проверяются ESLint): `domain` ничего не импортирует; `app` —

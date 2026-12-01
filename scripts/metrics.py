@@ -100,7 +100,9 @@ def registered_commands():
 
 def assistant_metrics():
     """AM1/AM5/AM6 from docs/assistant-roadmap.md (text heuristics, like the rest)."""
-    ts = {p: read(p) for p in files(ASSISTANT_SRC, (".ts",)) if not is_test(p)}
+    # Generated contract types (src/contracts, ADR 0010) carry a GENERATED banner: not budgeted.
+    ts = {p: t for p, t in ((p, read(p)) for p in files(ASSISTANT_SRC, (".ts",)) if not is_test(p))
+          if not t.startswith("// GENERATED")}
     rs = {p: rust_production(read(p)) for p in files(PLANNER_BRIDGE_RS, (".rs",)) if not is_test(p)}
     oversized = sorted(
         ((len(code_lines(t)), rel(p)) for p, t in {**ts, **rs}.items() if len(code_lines(t)) > FILE_BUDGET),

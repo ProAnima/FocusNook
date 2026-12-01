@@ -12,7 +12,7 @@ npm test           # Vitest, включая архитектурный тест 
 npm run build      # tsc → dist/
 ```
 
-То же одной командой из корня: `scripts/check.ps1 -Only assistant`. CI гоняет job `assistant`.
+То же одной командой из корня: `scripts/check.ps1 -Only assistant`. CI гоняет job `assistant`. Rust-сторона контрактов — `scripts/check.ps1 -Only contracts` (job `contracts`).
 
 Тесты хранилища по умолчанию идут на PGlite (PostgreSQL в WASM, в памяти; Docker не нужен). С `ASSISTANT_TEST_DATABASE_URL=postgres://user:pass@host:port/postgres` каждый тестовый набор создаёт и удаляет свою базу на настоящем сервере; CI так и делает (сервис `postgres:18-alpine`).
 
@@ -60,7 +60,8 @@ npm run build      # tsc → dist/
 5. **Правило поведения** (подтверждения, автономия, triage): чистая функция в `src/domain/` + unit-тест; никогда — только текстом в системном промпте.
 6. **Маршрут API для клиента:** регистрируется внутри `registerDeviceRoutes` (`src/api/deviceAuth.ts`): хук уже проверил токен устройства и лимиты, арендатор — `request.deviceSession.tenantId`. Маршрут вне этой области открыт всем — так допустимо только для `/healthz` и `/readyz`.
 7. **Проверка готовности зависимости:** адаптер реализует `ReadinessCheck` (`src/ports/readiness.ts`) и подключается в `src/main.ts`; `/readyz` вернёт 503 с её именем, пока она падает.
-8. **Настройка:** ключ в схеме `src/config/config.ts` (Zod, с дефолтом или обязательный) + тест; ошибка конфигурации называет ключ, но не значение.
+8. **Контракт API или инструмента:** схема в `contracts/assistant/` → фикстуры → `npm run contracts:generate` → регистрация типа в `contracts/assistant/rust/tests/fixtures.rs`; порядок — `contracts/assistant/README.md`. Сгенерированные файлы `src/contracts/*.ts` руками не правятся (тест сверяет их со схемой).
+9. **Настройка:** ключ в схеме `src/config/config.ts` (Zod, с дефолтом или обязательный) + тест; ошибка конфигурации называет ключ, но не значение.
 
 ## Горячие файлы
 

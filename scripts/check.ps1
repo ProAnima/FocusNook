@@ -10,7 +10,7 @@
   Windows' MSYS Perl is not sufficient. Works in Windows PowerShell 5.1 and PowerShell 7.
 
 .PARAMETER Only
-  Run just the named stages: frontend, desktop-rust, server, assistant. Accepts several values,
+  Run just the named stages: frontend, desktop-rust, server, assistant, contracts. Accepts several values,
   either as an array or as one comma-separated string (needed with `powershell -File`).
 
 .PARAMETER KeepGoing
@@ -31,13 +31,13 @@
 #>
 [CmdletBinding()]
 param(
-  [string[]]$Only = @("frontend", "desktop-rust", "server", "assistant"),
+  [string[]]$Only = @("frontend", "desktop-rust", "server", "assistant", "contracts"),
   [switch]$KeepGoing,
   [switch]$Build
 )
 
 $ErrorActionPreference = "Stop"
-$validStages = @("frontend", "desktop-rust", "server", "assistant")
+$validStages = @("frontend", "desktop-rust", "server", "assistant", "contracts")
 $Only = @($Only | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $unknown = @($Only | Where-Object { $validStages -notcontains $_ })
 if ($unknown.Count -gt 0) {
@@ -139,6 +139,10 @@ if ($Only -contains "desktop-rust") {
 
 if ($Only -contains "server") {
   Invoke-RustStage "server" (Join-Path $root "apps\server")
+}
+
+if ($Only -contains "contracts") {
+  Invoke-RustStage "contracts" (Join-Path $root "contracts\assistant\rust")
 }
 
 if ($Only -contains "assistant") {
