@@ -8,6 +8,8 @@ const REQUIRED = {
   ASSISTANT_DATABASE_URL: 'postgres://assistant:pw@127.0.0.1:5432/assistant',
   ASSISTANT_MASTER_KEYS: `k1:${KEY_A}`,
   ASSISTANT_MASTER_KEY_ID: 'k1',
+  ASSISTANT_SYNC_INTERNAL_URL: 'http://focusnook-sync:8080',
+  ASSISTANT_SYNC_INTERNAL_SECRET: 'internal-secret-for-tests-0123456789abcdef',
 };
 
 function invalidKeys(env: Record<string, string>): readonly string[] {
@@ -36,7 +38,22 @@ describe('loadConfig', () => {
   });
 
   it('requires the database and the master keys', () => {
-    expect(invalidKeys({})).toEqual(['ASSISTANT_DATABASE_URL', 'ASSISTANT_MASTER_KEYS', 'ASSISTANT_MASTER_KEY_ID']);
+    expect(invalidKeys({})).toEqual([
+      'ASSISTANT_DATABASE_URL',
+      'ASSISTANT_MASTER_KEYS',
+      'ASSISTANT_MASTER_KEY_ID',
+      'ASSISTANT_SYNC_INTERNAL_URL',
+      'ASSISTANT_SYNC_INTERNAL_SECRET',
+    ]);
+  });
+
+  it('device auth: defaults, a TTL of at most a minute, a long secret, http(s) only', () => {
+    const config = loadConfig(REQUIRED);
+    expect(config).toMatchObject({ authCacheTtlMs: 30_000, rateLimitPerMinute: 120, authChecksPerMinute: 30, trustedProxies: [] });
+    expect(loadConfig({ ...REQUIRED, ASSISTANT_TRUSTED_PROXIES: '127.0.0.1, 10.0.0.0/8' }).trustedProxies).toEqual(['127.0.0.1', '10.0.0.0/8']);
+    expect(invalidKeys({ ...REQUIRED, ASSISTANT_AUTH_CACHE_TTL_MS: '60001' })).toEqual(['ASSISTANT_AUTH_CACHE_TTL_MS']);
+    expect(invalidKeys({ ...REQUIRED, ASSISTANT_SYNC_INTERNAL_SECRET: 'short' })).toEqual(['ASSISTANT_SYNC_INTERNAL_SECRET']);
+    expect(invalidKeys({ ...REQUIRED, ASSISTANT_SYNC_INTERNAL_URL: 'file:///etc/passwd' })).toEqual(['ASSISTANT_SYNC_INTERNAL_URL']);
   });
 
   it('loads several master keys during rotation', () => {

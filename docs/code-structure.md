@@ -144,6 +144,10 @@ AS-C2 — адаптеры OpenAI (Responses API) и OpenAI-совместимы
 Completions), фабрика провайдеров по ключу пользователя, защита от SSRF для
 адресов, введённых пользователем (`src/adapters/net/`), таблицы
 `provider_credentials` и `model_profiles` и сценарии `src/app/credentials.ts`.
+AS-F4 — аутентификация клиентов токеном устройства через внутренний endpoint
+sync-сервера (`apps/server/src/routes/internal.rs`, клиент —
+`src/adapters/sync/introspection.ts`), кэш не дольше минуты и лимиты частоты
+(`src/app/deviceAccess.ts`), защищённые маршруты — `src/api/deviceAuth.ts`.
 Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет
