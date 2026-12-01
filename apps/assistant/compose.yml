@@ -17,6 +17,10 @@ services:
       ASSISTANT_DATABASE_URL: postgres://assistant:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/assistant
       ASSISTANT_MASTER_KEYS: ${ASSISTANT_MASTER_KEYS:?set in .env}
       ASSISTANT_MASTER_KEY_ID: ${ASSISTANT_MASTER_KEY_ID:?set in .env}
+      # Device tokens are checked with the sync server over the operator's network (AS-F4).
+      ASSISTANT_SYNC_INTERNAL_URL: ${ASSISTANT_SYNC_INTERNAL_URL:?set in .env}
+      ASSISTANT_SYNC_INTERNAL_SECRET: ${ASSISTANT_SYNC_INTERNAL_SECRET:?set in .env}
+      ASSISTANT_TRUSTED_PROXIES: ${ASSISTANT_TRUSTED_PROXIES:-}
     # Loopback only: the public entry point is the reverse proxy in front of the VDS.
     ports:
       - "127.0.0.1:8787:8787"

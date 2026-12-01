@@ -30,6 +30,18 @@ const envSchema = z.object({
   // `id:base64,id:base64` — 32-byte keys; several only while rotating (docs/assistant-architecture.md).
   ASSISTANT_MASTER_KEYS: z.string().transform(parseMasterKeys).refine((keys) => keys.size > 0),
   ASSISTANT_MASTER_KEY_ID: z.string().regex(MASTER_KEY_ID),
+  // The sync server's internal introspection (AS-F4): operator network, shared secret.
+  ASSISTANT_SYNC_INTERNAL_URL: z.url({ protocol: /^https?$/ }),
+  ASSISTANT_SYNC_INTERNAL_SECRET: z.string().min(32),
+  // A revoked device loses access within this TTL; never more than a minute.
+  ASSISTANT_AUTH_CACHE_TTL_MS: z.coerce.number().int().min(1000).max(60_000).default(30_000),
+  ASSISTANT_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(120),
+  ASSISTANT_AUTH_CHECKS_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(30),
+  // Comma-separated addresses/CIDRs of reverse proxies whose X-Forwarded-For is trusted.
+  ASSISTANT_TRUSTED_PROXIES: z
+    .string()
+    .default('')
+    .transform((value) => value.split(',').map((entry) => entry.trim()).filter((entry) => entry !== '')),
   // Zod runs this even when a field above failed: report the id only if the keys parsed.
 }).refine((env) => env.ASSISTANT_MASTER_KEYS.size === 0 || env.ASSISTANT_MASTER_KEYS.has(env.ASSISTANT_MASTER_KEY_ID), {
   path: ['ASSISTANT_MASTER_KEY_ID'],
@@ -45,6 +57,12 @@ export type AssistantConfig = {
   readonly databaseUrl: string;
   readonly masterKeys: ReadonlyMap<string, Uint8Array>;
   readonly masterKeyId: string;
+  readonly syncInternalUrl: string;
+  readonly syncInternalSecret: string;
+  readonly authCacheTtlMs: number;
+  readonly rateLimitPerMinute: number;
+  readonly authChecksPerMinute: number;
+  readonly trustedProxies: readonly string[];
 };
 
 export class ConfigError extends Error {
@@ -72,5 +90,11 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     databaseUrl: values.ASSISTANT_DATABASE_URL,
     masterKeys: values.ASSISTANT_MASTER_KEYS,
     masterKeyId: values.ASSISTANT_MASTER_KEY_ID,
+    syncInternalUrl: values.ASSISTANT_SYNC_INTERNAL_URL,
+    syncInternalSecret: values.ASSISTANT_SYNC_INTERNAL_SECRET,
+    authCacheTtlMs: values.ASSISTANT_AUTH_CACHE_TTL_MS,
+    rateLimitPerMinute: values.ASSISTANT_RATE_LIMIT_PER_MINUTE,
+    authChecksPerMinute: values.ASSISTANT_AUTH_CHECKS_PER_MINUTE,
+    trustedProxies: values.ASSISTANT_TRUSTED_PROXIES,
   };
 }

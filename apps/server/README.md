@@ -159,6 +159,50 @@ curl -sS https://sync.example.com/v1/admin/stats \
 - `GET /v1/sync/events` - long-poll for a sync wakeup signal, device token required.
 - `POST /v1/blobs` - upload an encrypted blob, device token required.
 - `GET /v1/blobs/:profileId/:blobId` - download an encrypted blob, device token required.
+- `POST /internal/v1/devices/introspect` - internal only, see [Internal API](#internal-api).
+
+## Internal API
+
+Endpoints for FocusNook services on the operator's own network. Today there is one
+consumer: the assistant (`apps/assistant`, card AS-F4), which accepts FocusNook device
+tokens and checks each with the sync server.
+
+- Enabled only when `FOCUSNOOK_INTERNAL_SECRET` is set: at least 32 characters, for
+  example `openssl rand -base64 32`. Without it every `/internal/*` request answers `404`.
+- The caller sends `Authorization: Bearer <FOCUSNOOK_INTERNAL_SECRET>`. The comparison is
+  constant-time over the peppered HMAC, like the admin token. The admin token and device
+  tokens are not accepted here.
+- `/internal/*` must never be reachable from the internet. The bundled `Caddyfile`
+  answers it with `404`, and `nginx/focusnook.conf` does not proxy it (only `/v1/` and
+  named public paths).
+
+`POST /internal/v1/devices/introspect` with `{ "token": "<device token>" }`:
+
+- `200 {"active": true, "userId": "<uuid>", "deviceId": "<client device id>"}` — the
+  token belongs to a device that is not revoked, and its user is not disabled.
+- `200 {"active": false}` — anything else: unknown, rotated by a newer sign-in on the same
+  device, revoked, user disabled or account deleted. The answer does not say which.
+- Only identifiers are returned: no display names, e-mail, platform or sync data. Reading
+  does not update `last_seen_at`. The token travels in the body, never in the URL.
+
+**Revocation.** The assistant caches a positive answer for `ASSISTANT_AUTH_CACHE_TTL_MS`
+(30 s by default, 60 s at most). A device that signs in again, is revoked or belongs to a
+deleted account therefore loses access to the assistant within a minute.
+
+**Network.** The assistant runs as its own Compose project, so the two projects need a
+network they share. On the VDS this is a manual step that has not been run in production
+yet:
+
+```bash
+docker network create focusnook-internal
+docker network connect --alias focusnook-sync focusnook-internal focusnook-server-1
+docker network connect focusnook-internal focusnook-assistant-assistant-1
+```
+
+Then set `ASSISTANT_SYNC_INTERNAL_URL=http://focusnook-sync:8080` and the same secret in
+the assistant's `.env` (`ASSISTANT_SYNC_INTERNAL_SECRET`). Container names depend on the
+Compose project name (`docker ps`). Re-run `docker network connect` after a container is
+recreated, or declare the network in a Compose override.
 
 ## Sync contract
 
@@ -222,6 +266,15 @@ blob, admin, health, and account-deletion APIs, while `/privacy`, `/terms`,
 and self-registration return `404`. Configure the operator name and support
 email together to enable public registration. `FOCUSNOOK_LEGAL_TAX_ID` and
 `FOCUSNOOK_LEGAL_ADDRESS` are optional metadata and can be added later.
+
+## Tests
+
+`cargo test` runs the unit tests and the route tests that need no database. Route tests
+that do need one (for example the internal introspection endpoint) run when
+`FOCUSNOOK_TEST_DATABASE_URL=postgres://user:pass@host:port/postgres` is set. Each test
+creates its own database, runs the migrations and drops the database at the end. Without
+the variable they are skipped. CI sets it, together with `FOCUSNOOK_REQUIRE_DB_TESTS=1`,
+which turns a missing database into a failure.
 
 ## Production Notes
 

@@ -11,10 +11,14 @@ import {
   postgresReadiness,
   rewrapTenantKeys,
   type Database,
+  type PostgresStore,
 } from './adapters/store/postgres/index.ts';
+import { createSyncIntrospection } from './adapters/sync/introspection.ts';
 import { buildServer } from './api/server.ts';
+import { createDeviceAccess } from './app/deviceAccess.ts';
 import { checkReadiness } from './app/readiness.ts';
 import { ConfigError, loadConfig, type AssistantConfig } from './config/config.ts';
+import { SecretValue } from './domain/secret.ts';
 import { createLogger } from './log/logger.ts';
 
 const MIGRATIONS_DIR = new URL('../migrations/', import.meta.url);
@@ -27,13 +31,30 @@ async function openDatabase(config: AssistantConfig, logger: Logger): Promise<Da
   return db;
 }
 
+function deviceAccess(config: AssistantConfig, store: PostgresStore) {
+  const verifier = createSyncIntrospection({
+    baseUrl: config.syncInternalUrl,
+    secret: new SecretValue(config.syncInternalSecret),
+    timeoutMs: config.readyTimeoutMs,
+  });
+  return createDeviceAccess({
+    verifier,
+    tenants: store.tenants,
+    now: Date.now,
+    cacheTtlMs: config.authCacheTtlMs,
+    perClient: { capacity: config.authChecksPerMinute, perMinute: config.authChecksPerMinute },
+    perDevice: { capacity: config.rateLimitPerMinute, perMinute: config.rateLimitPerMinute },
+  });
+}
+
 async function serve(config: AssistantConfig, logger: Logger, db: Database): Promise<void> {
-  // The store is wired here for the use cases that arrive with AS-C3 and later.
-  createPostgresStore(db, createKeyring(config.masterKeys, config.masterKeyId));
+  const store = createPostgresStore(db, createKeyring(config.masterKeys, config.masterKeyId));
   const checks = [postgresReadiness(db)];
   const server = buildServer({
     logger,
     readiness: () => checkReadiness(checks, config.readyTimeoutMs),
+    access: deviceAccess(config, store),
+    trustedProxies: config.trustedProxies,
   });
 
   const stop = (signal: NodeJS.Signals): void => {

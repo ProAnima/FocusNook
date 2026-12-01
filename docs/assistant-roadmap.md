@@ -328,7 +328,7 @@
 | AS-F1 | done | Claude | `assistant/F1-skeleton` (PR #6) | AM1=0, AM5=0, AM6=0 | скелет, границы слоёв, `check.ps1 -Only assistant`, job CI; Docker-образ проверен локально (`/healthz`, `/readyz`); CI на GitHub зелёный |
 | AS-F2 | todo | | | | после A1 |
 | AS-F3 | done | Claude | `assistant/F3-store` | AM1=0, AM5=0, AM6=0 | Risk H. PostgreSQL + миграции с checksum, `TenantId`, RLS (роль `assistant_tenant`), ключ арендатора под мастер-ключом (AES-256-GCM), `tenants`/`tenant_keys`/`audit_log`/`usage_ledger`, ротация `rotate-master-key`. Тесты изоляции A/B, дампа и ротации — на PGlite и на PostgreSQL 18; compose проверен вживую. Ревью криптографии вторым ревьюером не проводилось |
-| AS-F4 | todo | | | | меняет sync-сервер |
+| AS-F4 | done | Claude | `assistant/F4-device-auth` | AM1=0, AM5=0, AM6=0 | sync-сервер: `POST /internal/v1/devices/introspect` (только `userId`/`deviceId` или `active: false`, без обновления `last_seen_at`), `FOCUSNOOK_INTERNAL_SECRET` (без него — 404), Caddy отвечает 404 на `/internal/*`; тесты маршрута на PostgreSQL (`FOCUSNOOK_TEST_DATABASE_URL`, в CI — сервис Postgres, пропуск запрещён). Ассистент: клиент интроспекции, кэш ≤ 60 с (жёсткий потолок в коде), отказ sync-сервера → 503, лимиты частоты на клиента (проверки без кэша) и на устройство, `GET /v1/me`. Проверено вживую: настоящие sync-сервер и ассистент, повторный вход отзывает старый токен — 401 после TTL; токена нет в журналах. Общая Docker-сеть на VDS описана в `apps/server/README.md`, но на VDS не проверена |
 | AS-F5 | todo | | | | после X1, Risk H |
 | AS-F6 | todo | | | | после P1, Risk H |
 | AS-H1 | todo | | | | опционально, 2 недели |

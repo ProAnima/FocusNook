@@ -66,6 +66,22 @@ jobs:
     defaults:
       run:
         working-directory: apps/server
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Route tests that need a database run against this service; in CI they must not skip.
+      FOCUSNOOK_TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+      FOCUSNOOK_REQUIRE_DB_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

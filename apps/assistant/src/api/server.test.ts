@@ -6,6 +6,8 @@ function serverWith(ready: boolean, failing: string[] = []) {
   return buildServer({
     logger: createLogger('silent'),
     readiness: () => Promise.resolve({ ready, failing }),
+    access: { check: () => Promise.resolve({ kind: 'denied', reason: 'unauthenticated' }) },
+    trustedProxies: [],
   });
 }
 

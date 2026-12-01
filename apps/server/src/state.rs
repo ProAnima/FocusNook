@@ -27,6 +27,11 @@ impl AppState {
             .connect(&config.database_url)
             .await?;
         sqlx::migrate!("./migrations").run(&pool).await?;
+        Self::with_pool(config, pool)
+    }
+
+    /// State over an existing pool; `connect` adds the pool and migrations.
+    pub fn with_pool(config: Config, pool: PgPool) -> AppResult<Self> {
         let crypto = CryptoBox::new(&config.encryption_key)?;
         Ok(Self {
             config: Arc::new(config),

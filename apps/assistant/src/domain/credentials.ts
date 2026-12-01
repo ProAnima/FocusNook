@@ -8,36 +8,9 @@ export type ProviderKind = (typeof PROVIDER_KINDS)[number];
 export const MODEL_PURPOSES = ['chat', 'voice', 'triage'] as const;
 export type ModelPurpose = (typeof MODEL_PURPOSES)[number];
 
-const INSPECT = Symbol.for('nodejs.util.inspect.custom');
-const REDACTED = '[secret]';
+import { SecretValue } from './secret.ts';
 
-/**
- * A key that cannot leak by accident: JSON, string conversion and console/log inspection
- * all print `[secret]`. Only `reveal()` returns the value, at the call to the provider.
- */
-export class SecretValue {
-  readonly #value: string;
-
-  constructor(value: string) {
-    this.#value = value;
-  }
-
-  reveal(): string {
-    return this.#value;
-  }
-
-  toString(): string {
-    return REDACTED;
-  }
-
-  toJSON(): string {
-    return REDACTED;
-  }
-
-  [INSPECT](): string {
-    return REDACTED;
-  }
-}
+export { SecretValue };
 
 /** What the user may see of a stored key: its last four characters, if it is long enough to spare them. */
 export function secretHint(secret: SecretValue): string {

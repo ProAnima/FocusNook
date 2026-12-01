@@ -16,6 +16,8 @@ pub struct Config {
     pub bind_addr: SocketAddr,
     pub database_url: String,
     pub encryption_key: Vec<u8>,
+    /// Shared secret of internal services (the assistant, AS-F4). None disables `/internal/*`.
+    pub internal_secret: Option<String>,
     pub max_blob_bytes: usize,
     pub max_operation_payload_bytes: usize,
     pub max_ops_per_exchange: i64,
@@ -44,6 +46,7 @@ impl Config {
             bind_addr: optional("FOCUSNOOK_BIND_ADDR", "0.0.0.0:8080").parse()?,
             database_url: required("FOCUSNOOK_DATABASE_URL")?,
             encryption_key: decode_key("FOCUSNOOK_ENCRYPTION_KEY_B64")?,
+            internal_secret: internal_secret(std::env::var("FOCUSNOOK_INTERNAL_SECRET").ok())?,
             max_blob_bytes,
             max_operation_payload_bytes: bounded_usize(
                 "FOCUSNOOK_MAX_OPERATION_PAYLOAD_BYTES",
@@ -136,6 +139,23 @@ fn legal_identity_from_values(values: [Option<String>; 4]) -> AppResult<Option<L
     }
 }
 
+const MIN_INTERNAL_SECRET_CHARS: usize = 32;
+
+fn internal_secret(raw: Option<String>) -> AppResult<Option<String>> {
+    let Some(value) = raw.map(|text| text.trim().to_string()) else {
+        return Ok(None);
+    };
+    if value.is_empty() {
+        return Ok(None);
+    }
+    if value.chars().count() < MIN_INTERNAL_SECRET_CHARS {
+        return Err(AppError::Config(format!(
+            "FOCUSNOOK_INTERNAL_SECRET must be at least {MIN_INTERNAL_SECRET_CHARS} characters"
+        )));
+    }
+    Ok(Some(value))
+}
+
 fn required(name: &str) -> AppResult<String> {
     std::env::var(name).map_err(|_| AppError::Config(format!("{name} is required")))
 }
@@ -189,6 +209,18 @@ mod tests {
     fn legal_identity_rejects_missing_operator_contact() {
         let result = legal_identity_from_values([Some("address".into()), None, None, None]);
         assert!(matches!(result, Err(AppError::Config(_))));
+    }
+
+    #[test]
+    fn internal_secret_is_optional_but_long_when_set() {
+        assert!(matches!(internal_secret(None), Ok(None)));
+        assert!(matches!(internal_secret(Some("  ".into())), Ok(None)));
+        assert!(matches!(
+            internal_secret(Some("short".into())),
+            Err(AppError::Config(_))
+        ));
+        let long = "x".repeat(MIN_INTERNAL_SECRET_CHARS);
+        assert!(matches!(internal_secret(Some(long)), Ok(Some(_))));
     }
 
     #[test]

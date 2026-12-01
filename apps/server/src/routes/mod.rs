@@ -3,6 +3,7 @@ mod admin;
 mod blobs;
 mod events;
 mod helpers;
+mod internal;
 mod operations;
 mod sync;
 
@@ -38,6 +39,10 @@ pub fn router(state: AppState) -> axum::Router {
         .route("/v1/sync/events", get(events::wait_for_sync_event))
         .route("/v1/blobs", post(blobs::upload_blob))
         .route("/v1/blobs/:profile_id/:blob_id", get(blobs::download_blob))
+        .route(
+            "/internal/v1/devices/introspect",
+            post(internal::introspect_device),
+        )
         .layer(DefaultBodyLimit::disable())
         .layer(RequestBodyLimitLayer::new(max_body))
         .layer(TraceLayer::new_for_http())
