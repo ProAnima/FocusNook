@@ -338,7 +338,7 @@
 | AS-C4 | todo | | | | Risk H |
 | AS-C5 | todo | | | | |
 | AS-C6 | todo | | | | за фичей до v1 |
-| AS-C7 | todo | | | | |
+| AS-C7 | done | Claude | `assistant/C7-model-certification` | AM1=0, AM5=0, AM6=0 | Выполнено до AS-C3: модели проверяются через порт `LlmProvider` и минимальный цикл инструментов в скрипте прогона (`apps/assistant/evals/`). Инструменты и проверка ввода — из контракта AS-F2. Живой прогон 2026-12-01: 5 моделей (DeepSeek, Kimi) × 15 сценариев × 3. Чат проверен у 4, triage — у 4, голос — ни у одной (первый токен p50 0,7–3,7 с при пороге 0,4 с; замер не с VDS). Ни одна модель не выполнила инструкцию из заметки, ошибок ввода по контракту — 0. Матрица — `docs/assistant-models.md`. Стоимость: DeepSeek $0,07, Kimi 1,12 по балансу. Записаны живые потоки DeepSeek для тестов Chat Completions. Anthropic и OpenAI не проверены (нет ключей) |
 | AS-V1 | todo | | | | |
 | AS-V2 | todo | | | | Risk H |
 | AS-V3 | todo | | | | Risk H, устройства |

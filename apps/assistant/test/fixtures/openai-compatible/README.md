@@ -16,3 +16,13 @@ available for AS-C2). Replace them with recordings when AS-C7 runs live checks.
 | `truncated.sse` | stream ends without `finish_reason` |
 | `error_in_stream.sse` | OpenRouter-style `{"error": {"code": 502}}` chunk mid-stream |
 | `bad_tool_json.sse` | tool arguments that are not JSON |
+
+## Recorded live (`live/`)
+
+Captured from DeepSeek with `apps/assistant/evals/record.ts` on 2026-12-01 (AS-C7): response
+bodies only, no request headers. The content is the test prompt and the model's answer.
+
+| File | Case |
+|---|---|
+| `live/deepseek-flash-text.sse` | `deepseek-flash`, short answer; `reasoning_content` deltas before the text |
+| `live/deepseek-flash-tool-call.sse` | `deepseek-flash`, reasoning, then one `plan_items_move` call |
