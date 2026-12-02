@@ -29,7 +29,7 @@ fn preparing_setup_does_not_unlock_or_persist_an_account() {
         Some("existing@example.test")
     );
     assert!(!after.session_locked);
-    profiles::verify_active_password(&state, "ExistingPass123").unwrap();
+    assert!(profiles::active_password_matches(&state, "ExistingPass123").unwrap());
     fs::remove_dir_all(&state.data_dir).unwrap();
 }
 

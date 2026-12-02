@@ -106,7 +106,7 @@ async fn register_creates_a_data_key_and_sends_it_only_wrapped() {
 #[tokio::test]
 async fn a_short_new_password_is_refused_before_any_request() {
     let register = AccountAction::Register { display_name: None };
-    let error = authenticate_account("http://127.0.0.1:1", register, EMAIL, "abcdef", "device")
+    let error = authenticate_account("http://127.0.0.1:1", register, EMAIL, "abcde", "device")
         .await
         .err()
         .unwrap();
@@ -165,4 +165,14 @@ async fn a_wrapped_key_the_password_cannot_open_is_an_invalid_response() {
         .unwrap();
     assert_eq!(error, AuthenticationError::InvalidResponse);
     worker.join().unwrap();
+}
+
+#[test]
+fn login_is_resent_after_any_transport_failure_registration_only_before_connecting() {
+    let register = AccountAction::Register { display_name: None };
+    assert!(should_retry(AccountAction::Login, false, 1));
+    assert!(should_retry(AccountAction::Login, true, 2));
+    assert!(should_retry(register, true, 1));
+    assert!(!should_retry(register, false, 1));
+    assert!(!should_retry(AccountAction::Login, true, 3));
 }

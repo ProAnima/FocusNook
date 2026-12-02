@@ -169,8 +169,8 @@ fn legacy_profile_can_be_upgraded_to_a_password_protected_account() {
         response.profiles[0].email.as_deref(),
         Some("i@example.test")
     );
-    assert!(verify_active_password(&state, "StrongPass123").is_ok());
-    assert!(verify_active_password(&state, "wrong-password").is_err());
+    assert!(active_password_matches(&state, "StrongPass123").unwrap());
+    assert!(!active_password_matches(&state, "wrong-password").unwrap());
     let raw = fs::read_to_string(index_path(&dir)).unwrap();
     assert!(!raw.contains("StrongPass123"));
     fs::remove_dir_all(&dir).unwrap();

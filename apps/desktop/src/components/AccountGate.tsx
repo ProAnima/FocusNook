@@ -113,9 +113,9 @@ export function AccountGate({
               <label>{t("account.email")}<input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" type="email" required /></label>
             </>
           )}
-          <label>{t("account.password")}<input value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={createMode ? "new-password" : "current-password"} type="password" minLength={createMode ? 10 : undefined} required /></label>
+          <label>{t("account.password")}<input value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={createMode ? "new-password" : "current-password"} type="password" minLength={createMode ? 6 : undefined} required /></label>
           {createMode && (
-            <label>{t("account.confirmPassword")}<input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" type="password" minLength={10} required /><small>{t("account.passwordHint")}</small></label>
+            <label>{t("account.confirmPassword")}<input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" type="password" minLength={6} required /><small>{t("account.passwordHint")}</small></label>
           )}
           {error && <span className="account-form-error" role="alert">{error}</span>}
           <button className="account-primary" type="submit" disabled={busy}>

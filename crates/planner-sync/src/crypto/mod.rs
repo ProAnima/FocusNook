@@ -64,7 +64,7 @@ impl std::error::Error for CryptoError {}
 /// Length rule for a new account password, in characters. The server only ever sees
 /// the derived auth key, so this rule lives with the client (it used to be checked on
 /// the server). Existing passwords are not re-checked at sign-in.
-pub const MIN_NEW_PASSWORD_CHARS: usize = 7;
+pub const MIN_NEW_PASSWORD_CHARS: usize = 6;
 pub const MAX_NEW_PASSWORD_CHARS: usize = 256;
 
 pub fn is_acceptable_new_password(password: &str) -> bool {

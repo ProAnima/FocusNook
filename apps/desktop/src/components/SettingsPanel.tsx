@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { useState } from "react";
+import { LifeBuoy, RefreshCw, SlidersHorizontal, X } from "lucide-react";
 import { useTheme } from "../shared/useTheme";
 import { useLocale } from "../shared/useLocale";
 import type { ShortcutInfo } from "../shared/useLayerToggle";
@@ -14,7 +15,49 @@ import {
 import { SyncSection } from "./settings/SyncSection";
 import { FeedbackSection } from "./settings/FeedbackSection";
 import { UpdateSection } from "./settings/UpdateSection";
+import { TabBar, type TabDefinition } from "./TabBar";
 import { useAppUpdates } from "../shared/useAppUpdates";
+
+export type SettingsSectionKey = "general" | "sync" | "support";
+
+function useSettingsTabs(): readonly TabDefinition<SettingsSectionKey>[] {
+  const { t } = useLocale();
+  return [
+    { key: "general", label: t("settings.section.general"), icon: SlidersHorizontal },
+    { key: "sync", label: t("settings.section.sync"), icon: RefreshCw },
+    { key: "support", label: t("settings.section.support"), icon: LifeBuoy },
+  ];
+}
+
+type SectionProps = { section: SettingsSectionKey; shortcutInfo: ShortcutInfo | null; isDesktop: boolean };
+
+// One screen per concern: everyday preferences, the account's sync, and help/updates.
+function SettingsSectionContent({ section, shortcutInfo, isDesktop }: SectionProps) {
+  const { mode, setMode } = useTheme();
+  const { t } = useLocale();
+  const updates = useAppUpdates();
+  if (section === "sync") return <SyncSection />;
+  if (section === "support") {
+    return (
+      <>
+        <UpdateSection {...updates} t={t} />
+        <FeedbackSection t={t} />
+        <DiagnosticsSection />
+      </>
+    );
+  }
+  return (
+    <>
+      <AppearanceSection mode={mode} setMode={setMode} />
+      <LanguageSection />
+      <NoteFoldersSection />
+      <MicrophoneSection />
+      {/* "Запускать вместе с Windows" не имеет смысла на телефоне. */}
+      {isDesktop && <AutostartSection />}
+      {shortcutInfo && <ShortcutSection info={shortcutInfo} />}
+    </>
+  );
+}
 
 export function SettingsPanel({
   shortcutInfo,
@@ -25,9 +68,9 @@ export function SettingsPanel({
   onClose: () => void;
   isDesktop: boolean;
 }) {
-  const { mode, setMode } = useTheme();
   const { t } = useLocale();
-  const updates = useAppUpdates();
+  const tabs = useSettingsTabs();
+  const [section, setSection] = useState<SettingsSectionKey>("general");
 
   return (
     <div className="settings-panel">
@@ -39,18 +82,10 @@ export function SettingsPanel({
           </button>
         </div>
       )}
-
-      <AppearanceSection mode={mode} setMode={setMode} />
-      <LanguageSection />
-      <NoteFoldersSection />
-      <MicrophoneSection />
-      {/* "Запускать вместе с Windows" не имеет смысла на телефоне. */}
-      {isDesktop && <AutostartSection />}
-      {shortcutInfo && <ShortcutSection info={shortcutInfo} />}
-      <SyncSection />
-      <FeedbackSection t={t} />
-      <UpdateSection {...updates} t={t} />
-      <DiagnosticsSection />
+      <TabBar tabs={tabs} active={section} onSelect={setSection} className="settings-tabs" />
+      <div className="settings-section-body" key={section}>
+        <SettingsSectionContent section={section} shortcutInfo={shortcutInfo} isDesktop={isDesktop} />
+      </div>
     </div>
   );
 }
