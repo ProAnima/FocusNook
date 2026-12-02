@@ -22,7 +22,7 @@ const deAccount = {
   "account.name": "Name",
   "account.email": "E-Mail",
   "account.password": "Passwort",
-  "account.passwordHint": "Mindestens 10 Zeichen",
+  "account.passwordHint": "Mindestens 6 Zeichen",
   "account.confirmPassword": "Passwort bestätigen",
   "account.create": "Konto erstellen",
   "account.add": "Konto hinzufügen",

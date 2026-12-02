@@ -22,7 +22,7 @@ const ptAccount = {
   "account.name": "Nome",
   "account.email": "E-mail",
   "account.password": "Senha",
-  "account.passwordHint": "Pelo menos 10 caracteres",
+  "account.passwordHint": "Pelo menos 6 caracteres",
   "account.confirmPassword": "Confirme a senha",
   "account.create": "Criar conta",
   "account.add": "Adicionar conta",

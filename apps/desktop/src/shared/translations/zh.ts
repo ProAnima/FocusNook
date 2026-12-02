@@ -22,7 +22,7 @@ const zhAccount = {
   "account.name": "姓名",
   "account.email": "电子邮箱",
   "account.password": "密码",
-  "account.passwordHint": "至少 10 个字符",
+  "account.passwordHint": "至少 6 个字符",
   "account.confirmPassword": "确认密码",
   "account.create": "创建账户",
   "account.add": "添加账户",

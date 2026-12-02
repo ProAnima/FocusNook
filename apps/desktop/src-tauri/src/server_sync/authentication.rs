@@ -32,7 +32,7 @@ impl std::fmt::Display for AuthenticationError {
                 formatter.write_str("this sync account must be re-created")
             }
             Self::PasswordRejected => {
-                formatter.write_str("password must be longer than 6 characters")
+                formatter.write_str("password must contain 6 to 256 characters")
             }
             Self::KeyDerivation => formatter.write_str("account keys could not be derived"),
             Self::HttpStatus(status) => write!(formatter, "sync server returned HTTP {status}"),
@@ -152,6 +152,17 @@ fn account_request(
     }
 }
 
+const SEND_ATTEMPTS: u32 = 3;
+const RETRY_BACKOFF: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// Unstable links drop TLS handshakes now and then. Login is safe to resend after any
+/// transport failure. Registration is resent only when the connection never opened:
+/// a request that may have reached the server is not repeated (the caller falls back
+/// to logging in instead).
+pub(super) fn should_retry(action: AccountAction<'_>, connect_failed: bool, attempt: u32) -> bool {
+    attempt < SEND_ATTEMPTS && (connect_failed || matches!(action, AccountAction::Login))
+}
+
 async fn send(
     endpoint: &str,
     action: AccountAction<'_>,
@@ -161,13 +172,20 @@ async fn send(
         AccountAction::Login => "/v1/accounts/login",
         AccountAction::Register { .. } => "/v1/accounts/register",
     };
-    let response = http_client(HTTP_REQUEST_TIMEOUT)
-        .map_err(|_| AuthenticationError::Unavailable)?
-        .post(format!("{endpoint}{path}"))
-        .json(request)
-        .send()
-        .await
-        .map_err(|_| AuthenticationError::Unavailable)?;
+    let client = http_client(HTTP_REQUEST_TIMEOUT).map_err(|_| AuthenticationError::Unavailable)?;
+    let url = format!("{endpoint}{path}");
+    let mut attempt = 1;
+    let response = loop {
+        match client.post(&url).json(request).send().await {
+            Ok(response) => break response,
+            Err(err) if should_retry(action, err.is_connect(), attempt) => {
+                log::debug!("account request attempt {attempt} failed to connect; retrying");
+                tokio::time::sleep(RETRY_BACKOFF * attempt).await;
+                attempt += 1;
+            }
+            Err(_) => return Err(AuthenticationError::Unavailable),
+        }
+    };
     let status = response.status();
     if status == reqwest::StatusCode::UNAUTHORIZED {
         return Err(AuthenticationError::Unauthorized);

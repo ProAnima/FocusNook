@@ -22,7 +22,7 @@ const koAccount = {
   "account.name": "이름",
   "account.email": "이메일",
   "account.password": "비밀번호",
-  "account.passwordHint": "10자 이상",
+  "account.passwordHint": "6자 이상",
   "account.confirmPassword": "비밀번호 확인",
   "account.create": "계정 만들기",
   "account.add": "계정 추가",

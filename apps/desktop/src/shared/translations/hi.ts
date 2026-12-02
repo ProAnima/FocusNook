@@ -22,7 +22,7 @@ const hiAccount = {
   "account.name": "नाम",
   "account.email": "ईमेल",
   "account.password": "पासवर्ड",
-  "account.passwordHint": "कम से कम 10 अक्षर",
+  "account.passwordHint": "कम से कम 6 अक्षर",
   "account.confirmPassword": "पासवर्ड की पुष्टि करें",
   "account.create": "खाता बनाएँ",
   "account.add": "खाता जोड़ें",

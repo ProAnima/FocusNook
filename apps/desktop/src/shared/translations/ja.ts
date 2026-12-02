@@ -22,7 +22,7 @@ const jaAccount = {
   "account.name": "名前",
   "account.email": "メールアドレス",
   "account.password": "パスワード",
-  "account.passwordHint": "10文字以上",
+  "account.passwordHint": "6文字以上",
   "account.confirmPassword": "パスワードを確認",
   "account.create": "アカウントを作成",
   "account.add": "アカウントを追加",

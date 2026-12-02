@@ -51,7 +51,7 @@ fn existing_login_connects_before_unlocking_the_local_account() {
         result.profiles[0].email.as_deref(),
         Some("existing@example.test")
     );
-    profiles::verify_active_password(&state, "ExistingPass123").unwrap();
+    assert!(profiles::active_password_matches(&state, "ExistingPass123").unwrap());
     fs::remove_dir_all(dir).unwrap();
 }
 
@@ -178,7 +178,7 @@ fn failed_cleanup_and_restart_cannot_activate_uncommitted_credentials() {
 
 #[test]
 fn authenticated_short_passwords_import_and_unlock_without_weakening_creation() {
-    for password in ["Pass123", "Pass12345"] {
+    for password in ["Pass1", "abc"] {
         let (state, dir, account) = fixture();
         let id = setup_profile_id(&state).unwrap();
         assert!(profiles::prepare_account_setup(&state, "New", &account.email, password).is_err());

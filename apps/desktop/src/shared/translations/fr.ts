@@ -22,7 +22,7 @@ const frAccount = {
   "account.name": "Nom",
   "account.email": "E-mail",
   "account.password": "Mot de passe",
-  "account.passwordHint": "Au moins 10 caractères",
+  "account.passwordHint": "Au moins 6 caractères",
   "account.confirmPassword": "Confirmer le mot de passe",
   "account.create": "Créer le compte",
   "account.add": "Ajouter un compte",

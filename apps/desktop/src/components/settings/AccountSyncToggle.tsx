@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { commands } from "../../shared/commands";
 import { useLocale } from "../../shared/useLocale";
+import type { TranslationKey } from "../../shared/translations";
+import { syncErrorKey } from "./syncErrors";
 import { runWithUpdateDraftGuard, useUpdateDraftGuard } from "../../shared/useUpdateDraftGuard";
 
 type Props = { refreshKey: number; onConnectionChange: () => void };
@@ -35,7 +37,7 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<TranslationKey | null>(null);
   useUpdateDraftGuard(busy);
 
   useEffect(() => {
@@ -50,11 +52,11 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
 
   async function change(task: () => Promise<void>) {
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
       await runWithUpdateDraftGuard(task);
-    } catch {
-      setError(true);
+    } catch (failure) {
+      setError(syncErrorKey(failure));
     } finally {
       setBusy(false);
     }
@@ -84,7 +86,7 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
 
   function cancelConfirmation() {
     setConfirming(false);
-    setError(false);
+    setError(null);
   }
 
   return (
@@ -110,7 +112,7 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
           </button>
         </div>
       )}
-      {error && <p className="note-error">{t("settings.syncServerAuthError")}</p>}
+      {error && <p className="note-error" role="alert">{t(error)}</p>}
     </div>
   );
 }

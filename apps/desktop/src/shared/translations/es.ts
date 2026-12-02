@@ -22,7 +22,7 @@ const esAccount = {
   "account.name": "Nombre",
   "account.email": "Correo electrónico",
   "account.password": "Contraseña",
-  "account.passwordHint": "Al menos 10 caracteres",
+  "account.passwordHint": "Al menos 6 caracteres",
   "account.confirmPassword": "Confirma la contraseña",
   "account.create": "Crear cuenta",
   "account.add": "Añadir cuenta",
