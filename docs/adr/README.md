@@ -19,3 +19,4 @@
 | [0008](0008-connectors-mcp.md) | Коннекторы — наши MCP-серверы; WhatsApp — только Business API | Принято |
 | [0009](0009-personal-first-byo-everything.md) | Сначала для себя: всё BYO, монетизация каркасом, бесплатный локальный стек | Принято |
 | [0010](0010-assistant-contract-codegen.md) | Контракты ассистента: JSON Schema → TypeScript (`json-schema-to-typescript`) и Rust (`typify`) | Принято |
+| [0011](0011-shared-crate-planner-sync.md) | Общий крейт `planner-sync` (HLC, протокол `/v1/*`): path-зависимость без Cargo workspace | Принято |

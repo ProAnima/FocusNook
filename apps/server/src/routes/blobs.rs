@@ -8,7 +8,7 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use axum::Json;
 use base64::Engine;
-use serde::{Deserialize, Serialize};
+use planner_sync::protocol::{DownloadBlobResponse, UploadBlobRequest, UploadBlobResponse};
 use sha2::{Digest, Sha256};
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -164,33 +164,6 @@ fn validate_blob_id(value: &str) -> AppResult<()> {
         return Err(AppError::BadRequest("blobId is invalid".to_string()));
     }
     Ok(())
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct UploadBlobRequest {
-    blob_id: String,
-    bytes_base64: String,
-    content_type: String,
-    profile_id: String,
-    sha256: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct UploadBlobResponse {
-    blob_id: String,
-    size_bytes: i64,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct DownloadBlobResponse {
-    blob_id: String,
-    bytes_base64: String,
-    content_type: String,
-    sha256: String,
-    size_bytes: i64,
 }
 
 #[derive(FromRow)]

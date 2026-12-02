@@ -1,4 +1,4 @@
-use super::helpers::{client_ip, validate_id, validate_label};
+use super::helpers::{client_ip, rfc3339, validate_id, validate_label};
 use super::HealthResponse;
 use crate::account_auth::{hash_password, normalize_email, validate_password, verify_password};
 use crate::auth::{issue_token, require_device, require_user};
@@ -9,7 +9,10 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::Json;
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
+use planner_sync::protocol::{
+    AccountAuthRequest, AccountAuthResponse, DeleteAccountRequest, RegisterDeviceRequest,
+    RegisterDeviceResponse,
+};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -84,7 +87,7 @@ pub(super) async fn register_account(
         device_token,
         email,
         display_name,
-        user_id,
+        user_id: user_id.to_string(),
     }))
 }
 
@@ -171,7 +174,7 @@ pub(super) async fn login_account(
         device_token,
         email,
         display_name: row.display_name,
-        user_id: row.user_id,
+        user_id: row.user_id.to_string(),
     }))
 }
 
@@ -198,8 +201,8 @@ pub(super) async fn register_device(
     tx.commit().await?;
 
     Ok(Json(RegisterDeviceResponse {
-        device_row_id,
-        created_at,
+        device_row_id: device_row_id.to_string(),
+        created_at: rfc3339(created_at),
         device_token,
     }))
 }
@@ -265,51 +268,6 @@ fn is_unique_violation(result: &Result<sqlx::postgres::PgQueryResult, sqlx::Erro
         .and_then(sqlx::Error::as_database_error)
         .and_then(|err| err.code())
         .is_some_and(|code| code == "23505")
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct RegisterDeviceRequest {
-    device_id: String,
-    display_name: String,
-    platform: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct RegisterDeviceResponse {
-    created_at: DateTime<Utc>,
-    device_row_id: Uuid,
-    device_token: String,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct AccountAuthRequest {
-    email: String,
-    password: String,
-    display_name: Option<String>,
-    device_id: String,
-    device_name: String,
-    platform: String,
-    #[serde(default)]
-    privacy_accepted: bool,
-    #[serde(default)]
-    privacy_policy_version: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub(super) struct DeleteAccountRequest {
-    password: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct AccountAuthResponse {
-    device_token: String,
-    email: String,
-    display_name: String,
-    user_id: Uuid,
 }
 
 #[derive(FromRow)]

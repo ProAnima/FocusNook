@@ -18,9 +18,9 @@ pub(super) async fn register_device(
         .post(format!("{endpoint}/v1/devices"))
         .bearer_auth(user_token)
         .json(&RegisterDeviceRequest {
-            device_id,
-            display_name: "FocusNook desktop",
-            platform: std::env::consts::OS,
+            device_id: device_id.to_string(),
+            display_name: "FocusNook desktop".to_string(),
+            platform: std::env::consts::OS.to_string(),
         })
         .send()
         .await
@@ -155,7 +155,7 @@ pub async fn delete_server_account(
         .delete(format!("{}/v1/accounts", credentials.endpoint))
         .bearer_auth(&credentials.token)
         .json(&DeleteAccountRequest {
-            password: &password,
+            password: password.clone(),
         })
         .send()
         .await

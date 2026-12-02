@@ -1,5 +1,6 @@
+use super::helpers::rfc3339;
 use super::helpers::{canonical_profile_id, record_traffic, validate_id};
-use super::operations::{operation_digest, validate_hlc, validate_operation, ClientOperation};
+use super::operations::{operation_digest, validate_hlc, validate_operation};
 use crate::auth::require_device;
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
@@ -7,7 +8,7 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::Json;
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
+use planner_sync::protocol::{RemoteOperation, SyncExchangeRequest, SyncExchangeResponse};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -235,7 +236,7 @@ fn decrypt_operations(state: &AppState, rows: Vec<DbOperation>) -> AppResult<Vec
             let payload_ciphertext = String::from_utf8(bytes)
                 .map_err(|_| AppError::Internal("stored payload is not utf-8".to_string()))?;
             Ok(RemoteOperation {
-                created_at: row.created_at,
+                created_at: Some(rfc3339(row.created_at)),
                 device_id: row.device_id,
                 entity_id: row.entity_id,
                 entity_type: row.entity_type,
@@ -249,40 +250,6 @@ fn decrypt_operations(state: &AppState, rows: Vec<DbOperation>) -> AppResult<Vec
             })
         })
         .collect()
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct SyncExchangeRequest {
-    device_id: String,
-    last_pulled_hlc: Option<String>,
-    operations: Vec<ClientOperation>,
-    profile_id: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct SyncExchangeResponse {
-    accepted_count: i64,
-    duplicate_count: i64,
-    next_pull_hlc: Option<String>,
-    operations: Vec<RemoteOperation>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct RemoteOperation {
-    created_at: DateTime<Utc>,
-    device_id: String,
-    entity_id: String,
-    entity_type: String,
-    hlc: String,
-    op: String,
-    operation_id: String,
-    payload_ciphertext: String,
-    payload_key_id: Option<String>,
-    payload_nonce: Option<String>,
-    schema_version: i32,
 }
 
 #[derive(FromRow)]

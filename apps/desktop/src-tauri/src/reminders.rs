@@ -302,57 +302,17 @@ pub fn audio_filename(conn: &Connection, reminder_id: &str) -> Result<String, St
 // "YYYY-MM-DDTHH:mm:ss.sssZ", поэтому раскладываем по позициям вручную и
 // считаем дни от эпохи алгоритмом Хинанта (days_from_civil), не добавляя
 // отдельный date/time crate ради одной конвертации.
-fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = if y >= 0 { y } else { y - 399 } / 400;
-    let yoe = y - era * 400;
-    let mp = if m > 2 { m - 3 } else { m + 9 };
-    let doy = (153 * mp + 2) / 5 + d - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    era * 146_097 + doe - 719_468
-}
-
-// Обратное к days_from_civil (тот же алгоритм Хинанта) — нужно sync_log.rs
-// для форматирования HLC в ISO8601 (millis -> "YYYY-MM-DD"), не только тестам.
-pub(crate) fn civil_from_days(z: i64) -> (i64, i64, i64) {
-    let z = z + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    (if m <= 2 { y + 1 } else { y }, m, d)
-}
-
+// Дата/время UTC в формате HLC/напоминаний — общий код planner-sync (P1),
+// тот же, что разбирает HLC на сервере.
 pub fn parse_trigger_millis(trigger_at_utc: &str) -> Option<i64> {
-    let bytes = trigger_at_utc.as_bytes();
-    if bytes.len() < 20 || *bytes.last()? != b'Z' {
-        return None;
-    }
-    let year: i64 = trigger_at_utc.get(0..4)?.parse().ok()?;
-    let month: i64 = trigger_at_utc.get(5..7)?.parse().ok()?;
-    let day: i64 = trigger_at_utc.get(8..10)?.parse().ok()?;
-    let hour: i64 = trigger_at_utc.get(11..13)?.parse().ok()?;
-    let minute: i64 = trigger_at_utc.get(14..16)?.parse().ok()?;
-    let second: i64 = trigger_at_utc.get(17..19)?.parse().ok()?;
-    let millis: i64 = if bytes.len() >= 24 && bytes[19] == b'.' {
-        trigger_at_utc.get(20..23)?.parse().ok()?
-    } else {
-        0
-    };
-
-    let days = days_from_civil(year, month, day);
-    let seconds_of_day = hour * 3600 + minute * 60 + second;
-    Some(days * 86_400_000 + seconds_of_day * 1000 + millis)
+    planner_sync::time::parse_utc_millis(trigger_at_utc)
 }
 
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
+    use planner_sync::time::civil_from_days;
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
     const PROFILE: &str = "profile-1";

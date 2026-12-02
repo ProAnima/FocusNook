@@ -25,6 +25,9 @@ fn outgoing(conn: &Connection) -> TestResult<Vec<RemoteOperation>> {
         .map(|operation| {
             let wire = client_operation(operation, Some(MEDIA_KEY))?;
             Ok(RemoteOperation {
+                created_at: None,
+                payload_key_id: None,
+                payload_nonce: None,
                 device_id: wire.device_id,
                 entity_id: wire.entity_id,
                 entity_type: wire.entity_type,
@@ -324,6 +327,9 @@ fn own_audio_note_replay_registers_inbox_and_materializes_readable_audio() -> Te
     );
     let patch = json!({ "kind": "audio", "audioPath": "own-voice.webm", "groupId": null });
     let operation = RemoteOperation {
+        created_at: None,
+        payload_key_id: None,
+        payload_nonce: None,
         device_id: DESKTOP.to_string(),
         entity_id: "own-audio-note".to_string(),
         entity_type: "note".to_string(),
@@ -345,6 +351,7 @@ fn own_audio_note_replay_registers_inbox_and_materializes_readable_audio() -> Te
     );
     let encrypted = crate::blob_crypto::encrypt(MEDIA_KEY, b"synthetic audio bytes")?;
     let response = sync_blobs::DownloadBlobResponse {
+        blob_id: String::new(),
         bytes_base64: STANDARD.encode(&encrypted),
         content_type: "audio/webm".to_string(),
         sha256: crate::blob_crypto::sha256_hex(&encrypted),

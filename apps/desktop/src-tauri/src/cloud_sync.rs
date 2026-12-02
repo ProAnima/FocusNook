@@ -383,6 +383,7 @@ async fn upload_blob_to_google(
         .map(|bytes| bytes.len() as i64)
         .map_err(|e| e.to_string())?;
     let bytes = serde_json::to_vec(&sync_blobs::DownloadBlobResponse {
+        blob_id: request.blob_id.clone(),
         bytes_base64: request.bytes_base64.clone(),
         content_type: request.content_type.clone(),
         sha256: request.sha256.clone(),
@@ -645,6 +646,9 @@ mod tests {
 
     fn remote(id: &str, hlc: &str) -> server_sync::RemoteOperation {
         server_sync::RemoteOperation {
+            created_at: None,
+            payload_key_id: None,
+            payload_nonce: None,
             device_id: "remote-device".to_string(),
             entity_id: id.to_string(),
             entity_type: "note".to_string(),
