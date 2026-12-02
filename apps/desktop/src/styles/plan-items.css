@@ -1,6 +1,6 @@
 /* --- Общий layout вкладок со списком + quick-add (День, Заметки) --- */
 
-@media (max-width: 320px) {
+@media (max-width: 376px) { /* card ≤ 320 px plus the 56 px folder margin */
   .desktop-stage .drag-zone {
     padding-left: 10px;
   }

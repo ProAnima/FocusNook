@@ -80,7 +80,8 @@ export const overlayCommands = {
     const size = await win.innerSize();
     const scale = await win.scaleFactor();
     const logical = size.toLogical(scale);
-    const width = Math.min(520, Math.max(280, logical.width + widthDelta));
+    // Card 280..520 px plus the 56 px folder margin (window_state.rs, desktop-rail.css).
+    const width = Math.min(576, Math.max(336, logical.width + widthDelta));
     const height = Math.min(zenMode ? 180 : 1200, Math.max(zenMode ? 72 : 260, logical.height + heightDelta));
     await win.setSize(new LogicalSize(width, height));
   },

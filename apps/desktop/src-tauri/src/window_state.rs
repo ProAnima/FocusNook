@@ -5,9 +5,14 @@ use tauri::{LogicalSize, Manager, PhysicalPosition};
 
 const WINDOW_STATE_FILENAME: &str = "window-state.json";
 const LOGICAL_SIZE_STATE_VERSION: u8 = 3;
-const MIN_WIDTH: u32 = 280;
+/// Version 4: the window includes the transparent folder margin beside the card.
+const FOLDER_GUTTER_STATE_VERSION: u8 = 4;
+/// Transparent margin for the notes folder rail (`--desktop-folder-gutter` in CSS).
+pub(crate) const FOLDER_GUTTER: u32 = 56;
+/// Card limits 280..520 plus the folder margin.
+pub(crate) const MIN_WIDTH: u32 = 280 + FOLDER_GUTTER;
 const MIN_HEIGHT: u32 = 260;
-const MAX_WIDTH: u32 = 520;
+pub(crate) const MAX_WIDTH: u32 = 520 + FOLDER_GUTTER;
 const MAX_HEIGHT: u32 = 1200;
 const LEGACY_HORIZONTAL_TRANSPARENT_SPACE: u32 = 268;
 const LEGACY_VERTICAL_TRANSPARENT_SPACE: u32 = 28;
@@ -43,8 +48,17 @@ fn usable_scale_factor(scale_factor: f64) -> f64 {
 }
 
 fn restored_size(state: &MainWindowState, scale_factor: f64) -> (u32, u32) {
-    if state.version >= LOGICAL_SIZE_STATE_VERSION {
+    if state.version >= FOLDER_GUTTER_STATE_VERSION {
         return clamp_size(state.width, state.height);
+    }
+    // Older states hold the card width; add the folder margin once so the card keeps it.
+    let (width, height) = card_size(state, scale_factor);
+    clamp_size(width.saturating_add(FOLDER_GUTTER), height)
+}
+
+fn card_size(state: &MainWindowState, scale_factor: f64) -> (u32, u32) {
+    if state.version >= LOGICAL_SIZE_STATE_VERSION {
+        return (state.width, state.height);
     }
 
     let scale = if state.version >= 2 {
@@ -54,7 +68,7 @@ fn restored_size(state: &MainWindowState, scale_factor: f64) -> (u32, u32) {
     };
     let legacy_width = (f64::from(state.width) / scale).round() as u32;
     let legacy_height = (f64::from(state.height) / scale).round() as u32;
-    clamp_size(
+    (
         legacy_width.saturating_sub(LEGACY_HORIZONTAL_TRANSPARENT_SPACE),
         legacy_height.saturating_sub(LEGACY_VERTICAL_TRANSPARENT_SPACE),
     )
@@ -147,7 +161,7 @@ pub fn save(window: &tauri::WebviewWindow, data_dir: &Path) -> Result<(), String
     write_state(
         data_dir,
         &MainWindowState {
-            version: LOGICAL_SIZE_STATE_VERSION,
+            version: FOLDER_GUTTER_STATE_VERSION,
             width: size.width.round() as u32,
             height: size.height.round() as u32,
             x: position.map(|value| value.x),
@@ -189,14 +203,33 @@ mod tests {
             y: Some(200),
         };
 
-        assert_eq!(restored_size(&state, 1.0), (380, 768));
+        assert_eq!(restored_size(&state, 1.0), (380 + FOLDER_GUTTER, 768));
         assert_eq!(restored_position(&state, 1.0), (Some(234), Some(214)));
+    }
+
+    #[test]
+    fn widens_a_card_sized_state_once_by_the_folder_margin() {
+        let state = MainWindowState {
+            version: LOGICAL_SIZE_STATE_VERSION,
+            width: 380,
+            height: 640,
+            x: None,
+            y: None,
+        };
+
+        assert_eq!(restored_size(&state, 2.0), (436, 640));
+        let widened = MainWindowState {
+            version: FOLDER_GUTTER_STATE_VERSION,
+            width: 436,
+            ..state
+        };
+        assert_eq!(restored_size(&widened, 2.0), (436, 640));
     }
 
     #[test]
     fn keeps_current_logical_size_at_scaled_dpi() {
         let state = MainWindowState {
-            version: LOGICAL_SIZE_STATE_VERSION,
+            version: FOLDER_GUTTER_STATE_VERSION,
             width: 480,
             height: 640,
             x: None,
