@@ -1,4 +1,5 @@
 use super::active_account::{active_sync_account, ensure_active_account};
+use super::authentication::derive_auth_key;
 use super::credentials::{
     delete_credentials, endpoint_from_config, load_credentials, normalize_endpoint,
     normalize_token, status_for_sync_profile, store_credentials, ServerSyncStatus,
@@ -147,16 +148,19 @@ pub async fn delete_server_account(
         load_credentials(Some(&conn), &profile_id)?
             .ok_or_else(|| "server account is not connected".to_string())?
     };
-    if credentials.account_user_id.is_none() {
+    let Some(email) = credentials
+        .account_email
+        .as_deref()
+        .filter(|_| credentials.account_user_id.is_some())
+    else {
         return Err("connected credentials do not belong to an account".to_string());
-    }
+    };
+    let auth_key = derive_auth_key(email, &password).await?;
     ensure_active_account(&profiles_state, &profile_id, generation)?;
     let response = http_client(HTTP_REQUEST_TIMEOUT)?
         .delete(format!("{}/v1/accounts", credentials.endpoint))
         .bearer_auth(&credentials.token)
-        .json(&DeleteAccountRequest {
-            password: password.clone(),
-        })
+        .json(&DeleteAccountRequest { auth_key })
         .send()
         .await
         .map_err(|e| e.to_string())?;

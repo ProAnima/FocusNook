@@ -313,8 +313,7 @@ fn merge_operations(
             .any(|existing| existing.operation_id == operation.operation_id)
         {
             merged.push(server_sync::remote_operation_from_local(
-                operation,
-                Some(media_key),
+                operation, media_key,
             )?);
         }
     }
@@ -350,7 +349,7 @@ fn apply_remote_operations(
             profile_id,
             local_device_id,
             operation,
-            Some(media_key),
+            media_key,
         )?;
         if let Some(parsed_hlc) = sync_log::Hlc::parse(&operation.hlc) {
             hlc_state
@@ -361,9 +360,7 @@ fn apply_remote_operations(
                 .map_err(|e| e.to_string())?;
         }
         if operation.device_id != local_device_id {
-            if let Some(blob_id) =
-                server_sync::audio_blob_id_from_operation(operation, Some(media_key))
-            {
+            if let Some(blob_id) = server_sync::audio_blob_id_from_operation(operation, media_key) {
                 missing_blobs.push(blob_id);
             }
         }

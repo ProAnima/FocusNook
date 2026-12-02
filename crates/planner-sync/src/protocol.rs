@@ -9,12 +9,20 @@
 
 use serde::{Deserialize, Serialize};
 
-/// `POST /v1/accounts/register` and `POST /v1/accounts/login`.
+/// `POST /v1/accounts/register` and `POST /v1/accounts/login`. The password never
+/// travels: the client sends the auth key derived from it (ADR 0012, `crypto`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountAuthRequest {
     pub email: String,
-    pub password: String,
+    /// Base64 of `crypto::PasswordKeys::auth_key`.
+    pub auth_key: String,
+    /// Register only: the new account's data key wrapped with the KEK.
+    #[serde(default)]
+    pub wrapped_data_key: Option<String>,
+    /// Register only: `crypto::KDF_VERSION`.
+    #[serde(default)]
+    pub kdf_version: Option<u8>,
     pub display_name: Option<String>,
     pub device_id: String,
     pub device_name: String,
@@ -32,13 +40,29 @@ pub struct AccountAuthResponse {
     pub email: String,
     pub display_name: String,
     pub user_id: String,
+    /// The data key wrapped with the KEK, as stored at registration.
+    pub wrapped_data_key: String,
+    pub kdf_version: u8,
 }
 
-/// `DELETE /v1/accounts`.
+/// `DELETE /v1/accounts`: re-proves knowledge of the password.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DeleteAccountRequest {
-    pub password: String,
+    pub auth_key: String,
 }
+
+/// Body of every error response. Clients branch on `error`, never on `message`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ErrorBody {
+    pub error: String,
+    pub message: String,
+}
+
+/// `error` of a 409 from `/v1/accounts/login`: the account predates ADR 0012 (it has no
+/// wrapped data key) and must be deleted by the operator and registered again.
+pub const ACCOUNT_RESET_REQUIRED: &str = "account_reset_required";
 
 /// `POST /v1/devices` (admin-issued user token).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -206,11 +230,21 @@ mod tests {
     #[test]
     fn auth_request_defaults_consent_fields_when_absent() {
         let request: AccountAuthRequest = serde_json::from_value(json!({
-            "email": "a@example.test", "password": "secret-pass", "displayName": null,
+            "email": "a@example.test", "authKey": "a2V5", "displayName": null,
             "deviceId": "d", "deviceName": "FocusNook desktop", "platform": "windows"
         }))
         .unwrap();
         assert!(!request.privacy_accepted);
         assert_eq!(request.privacy_policy_version, None);
+        assert_eq!(request.wrapped_data_key, None);
+    }
+
+    #[test]
+    fn a_request_carrying_a_password_is_not_an_auth_request() {
+        let old_client = json!({
+            "email": "a@example.test", "password": "secret-pass", "displayName": null,
+            "deviceId": "d", "deviceName": "FocusNook desktop", "platform": "windows"
+        });
+        assert!(serde_json::from_value::<AccountAuthRequest>(old_client).is_err());
     }
 }

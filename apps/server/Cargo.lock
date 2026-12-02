@@ -1193,7 +1193,12 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 name = "planner-sync"
 version = "0.1.0"
 dependencies = [
+ "aes-gcm",
+ "argon2",
+ "base64",
+ "hkdf",
  "serde",
+ "sha2",
 ]
 
 [[package]]

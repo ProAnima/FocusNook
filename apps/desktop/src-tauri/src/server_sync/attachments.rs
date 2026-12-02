@@ -76,10 +76,10 @@ pub async fn ensure_audio_blob_downloaded(
         return Ok(());
     };
     let remote_profile_id = server_profile_id(&credentials, profile_id);
-    let media_key = credentials.media_key.as_deref().ok_or_else(|| {
-        "server sync media key is missing; sign in again to enable encrypted attachments"
-            .to_string()
-    })?;
+    let data_key = credentials
+        .data_key
+        .as_deref()
+        .ok_or_else(|| "sync data key is missing; sign in again".to_string())?;
     let Some(downloaded) = download_blob(&credentials, &remote_profile_id, blob_id).await? else {
         return Err(format!(
             "audio blob {blob_id} is missing on the sync server"
@@ -93,7 +93,7 @@ pub async fn ensure_audio_blob_downloaded(
         profile_id,
         audio_dir,
         audio_key,
-        media_key,
+        data_key,
         blob_id,
         &downloaded,
     )
@@ -117,8 +117,8 @@ pub(super) async fn upload_pending_blobs(
     let mut uploaded = 0;
     for record in pending {
         let path = sync_blobs::audio_file_path(audio_dir, &record.local_path)?;
-        let Some(media_key) = credentials.media_key.as_deref() else {
-            log::debug!("attachment {} is waiting for a media key", record.blob_id);
+        let Some(data_key) = credentials.data_key.as_deref() else {
+            log::debug!("attachment {} is waiting for a data key", record.blob_id);
             blocked += 1;
             continue;
         };
@@ -138,7 +138,7 @@ pub(super) async fn upload_pending_blobs(
                 remote_profile_id,
                 audio_dir,
                 audio_key,
-                media_key,
+                data_key,
                 &record,
             )
         };
@@ -191,8 +191,8 @@ pub(super) async fn download_pending_blobs(
         if sync_blobs::audio_file_path(audio_dir, &blob_id)?.exists() {
             continue;
         }
-        let Some(media_key) = credentials.media_key.as_deref() else {
-            log::debug!("attachment {blob_id} is waiting for a media key");
+        let Some(data_key) = credentials.data_key.as_deref() else {
+            log::debug!("attachment {blob_id} is waiting for a data key");
             unavailable += 1;
             continue;
         };
@@ -217,7 +217,7 @@ pub(super) async fn download_pending_blobs(
             local_profile_id,
             audio_dir,
             audio_key,
-            media_key,
+            data_key,
             &blob_id,
             &downloaded,
         ) {

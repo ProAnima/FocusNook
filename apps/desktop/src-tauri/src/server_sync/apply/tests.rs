@@ -1,7 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use super::*;
-use crate::server_sync::test_support::sync_test_conn;
+use crate::blob_crypto::TEST_DATA_KEY;
+use crate::server_sync::test_support::{sealed, sync_test_conn};
 
 #[path = "note_tests.rs"]
 mod notes;
@@ -39,7 +40,7 @@ fn operation_existence_is_scoped_to_profile() -> Result<(), String> {
 #[test]
 fn applies_remote_plan_item_once_and_marks_operation_synced() -> Result<(), String> {
     let conn = sync_test_conn();
-    let operation = RemoteOperation {
+    let operation = sealed(RemoteOperation {
         created_at: None,
         payload_key_id: None,
         payload_nonce: None,
@@ -58,10 +59,22 @@ fn applies_remote_plan_item_once_and_marks_operation_synced() -> Result<(), Stri
         })
         .to_string(),
         schema_version: 1,
-    };
+    });
 
-    apply_remote_operation(&conn, "profile-1", "desktop-device", &operation, None)?;
-    apply_remote_operation(&conn, "profile-1", "desktop-device", &operation, None)?;
+    apply_remote_operation(
+        &conn,
+        "profile-1",
+        "desktop-device",
+        &operation,
+        TEST_DATA_KEY,
+    )?;
+    apply_remote_operation(
+        &conn,
+        "profile-1",
+        "desktop-device",
+        &operation,
+        TEST_DATA_KEY,
+    )?;
 
     let (title, is_long_running): (String, bool) = conn
         .query_row(
@@ -109,7 +122,7 @@ fn stale_remote_update_does_not_overwrite_newer_local_plan_item() -> Result<(), 
         [],
     )
     .map_err(|e| e.to_string())?;
-    let stale_remote = RemoteOperation {
+    let stale_remote = sealed(RemoteOperation {
         created_at: None,
         payload_key_id: None,
         payload_nonce: None,
@@ -121,9 +134,15 @@ fn stale_remote_update_does_not_overwrite_newer_local_plan_item() -> Result<(), 
         operation_id: "remote-older-op".to_string(),
         payload_ciphertext: serde_json::json!({ "status": "open" }).to_string(),
         schema_version: 1,
-    };
+    });
 
-    apply_remote_operation(&conn, "profile-1", "phone-device", &stale_remote, None)?;
+    apply_remote_operation(
+        &conn,
+        "profile-1",
+        "phone-device",
+        &stale_remote,
+        TEST_DATA_KEY,
+    )?;
 
     let status: String = conn
         .query_row(
@@ -155,7 +174,7 @@ fn remote_title_update_renames_plan_item() -> Result<(), String> {
         [],
     )
     .map_err(|e| e.to_string())?;
-    let rename = RemoteOperation {
+    let rename = sealed(RemoteOperation {
         created_at: None,
         payload_key_id: None,
         payload_nonce: None,
@@ -167,9 +186,9 @@ fn remote_title_update_renames_plan_item() -> Result<(), String> {
         operation_id: "remote-rename-op".to_string(),
         payload_ciphertext: serde_json::json!({ "title": "Call the bank" }).to_string(),
         schema_version: 1,
-    };
+    });
 
-    apply_remote_operation(&conn, "profile-1", "desktop-device", &rename, None)?;
+    apply_remote_operation(&conn, "profile-1", "desktop-device", &rename, TEST_DATA_KEY)?;
 
     let (title, status): (String, String) = conn
         .query_row(
@@ -204,7 +223,7 @@ fn newer_remote_delete_wins_over_older_local_plan_item() -> Result<(), String> {
         [],
     )
     .map_err(|e| e.to_string())?;
-    let newer_delete = RemoteOperation {
+    let newer_delete = sealed(RemoteOperation {
         created_at: None,
         payload_key_id: None,
         payload_nonce: None,
@@ -216,9 +235,15 @@ fn newer_remote_delete_wins_over_older_local_plan_item() -> Result<(), String> {
         operation_id: "remote-newer-delete".to_string(),
         payload_ciphertext: serde_json::json!({}).to_string(),
         schema_version: 1,
-    };
+    });
 
-    apply_remote_operation(&conn, "profile-1", "phone-device", &newer_delete, None)?;
+    apply_remote_operation(
+        &conn,
+        "profile-1",
+        "phone-device",
+        &newer_delete,
+        TEST_DATA_KEY,
+    )?;
 
     let remaining: i64 = conn
         .query_row(

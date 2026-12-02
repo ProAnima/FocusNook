@@ -13,6 +13,7 @@ const deAccount = {
   "account.existingLocalData": "Auf diesem Gerät sind bereits lokale Daten vorhanden. Richte dafür zuerst ein lokales Konto ein und verbinde dann die Synchronisierung in den Einstellungen.",
   "account.existingHint": "Gib E-Mail und Passwort ein. Deine Kontodaten werden automatisch geladen. Bisherige Einträge bleiben separat unter Lokale Daten mit demselben Passwort erhalten.",
   "account.invalidCredentials": "E-Mail-Adresse oder Passwort falsch. Prüfe deine Angaben und versuche es erneut.",
+  "account.resetRequired": "Dieses Sync-Konto wurde vor dem Verschlüsselungs-Update erstellt und muss neu angelegt werden. Wende dich an den Server-Administrator.",
   "account.serverUnavailable": "Keine Verbindung zum Server. Prüfe deine Internetverbindung und versuche es erneut.",
   "account.signingIn": "Anmeldung läuft…",
   "account.backToCreate": "Neues Konto erstellen",

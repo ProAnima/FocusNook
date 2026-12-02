@@ -19,9 +19,14 @@ pub(super) async fn exchange_with_server(
     last_pulled: Option<String>,
     operations: &[LocalOperation],
 ) -> Result<SyncExchangeResponse, String> {
+    // No data key, no sync: operations never leave the device unencrypted (ADR 0012).
+    let data_key = credentials
+        .data_key
+        .as_deref()
+        .ok_or_else(|| "sync data key is missing; sign in again".to_string())?;
     let encrypted_operations = operations
         .iter()
-        .map(|operation| client_operation(operation, credentials.media_key.as_deref()))
+        .map(|operation| client_operation(operation, data_key))
         .collect::<Result<Vec<_>, _>>()?;
     let request = SyncExchangeRequest {
         device_id: credentials.device_id.clone(),

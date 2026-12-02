@@ -1,108 +1,91 @@
-use aes_gcm::aead::Aead;
-use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
-use argon2::Argon2;
+// Шифрование синхронизируемого содержимого — формат v2 из planner-sync (ADR 0012, X1).
+// Ключ данных аккаунта случайный; на устройстве он лежит в защищённом хранилище учётных
+// данных синхронизации в hex (credentials.rs), на сервере — только обёрнутым ключом из
+// пароля. Здесь — тонкий адаптер: hex → DataKey и типизированная ошибка → строка без
+// подробностей (в ней нет ни ключа, ни содержимого).
+use planner_sync::crypto::{self, CryptoError, DataKey};
 use sha2::{Digest, Sha256};
 
-const MAGIC: &[u8; 4] = b"FNSB";
-const NONCE_LEN: usize = 12;
-
-pub fn derive_media_key(email: &str, password: &str) -> String {
-    let normalized_email = email.trim().to_ascii_lowercase();
-    let mut salt_hasher = Sha256::new();
-    salt_hasher.update(b"focusnook-sync-media-key-salt-v1");
-    salt_hasher.update(normalized_email.as_bytes());
-    let salt = salt_hasher.finalize();
-    let mut key = [0_u8; 32];
-    if Argon2::default()
-        .hash_password_into(password.as_bytes(), &salt, &mut key)
-        .is_ok()
-    {
-        return hex_encode(&key);
-    }
-
-    let mut fallback = Sha256::new();
-    fallback.update(b"focusnook-sync-media-key-fallback-v1");
-    fallback.update(normalized_email.as_bytes());
-    fallback.update([0]);
-    fallback.update(password.as_bytes());
-    hex_encode(&fallback.finalize())
+/// Why synced content could not be sealed or opened. Carries no key or content bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ContentError {
+    MalformedKey,
+    Crypto(CryptoError),
+    NotJson,
 }
 
-pub fn encrypt(media_key_hex: &str, plaintext: &[u8]) -> Result<Vec<u8>, String> {
-    let key = key_bytes(media_key_hex);
-    let cipher = Aes256Gcm::new((&key).into());
-    let nonce_source = uuid::Uuid::new_v4();
-    let nonce_bytes = &nonce_source.as_bytes()[..NONCE_LEN];
-    let ciphertext = cipher
-        .encrypt(Nonce::from_slice(nonce_bytes), plaintext)
-        .map_err(|e| format!("failed to encrypt sync blob: {e}"))?;
-    let mut out = Vec::with_capacity(MAGIC.len() + NONCE_LEN + ciphertext.len());
-    out.extend_from_slice(MAGIC);
-    out.extend_from_slice(nonce_bytes);
-    out.extend_from_slice(&ciphertext);
-    Ok(out)
+impl std::fmt::Display for ContentError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::MalformedKey => formatter.write_str("sync data key is malformed"),
+            Self::Crypto(err) => write!(formatter, "sync content: {err}"),
+            Self::NotJson => formatter.write_str("sync operation payload is not json"),
+        }
+    }
 }
 
-pub fn decrypt(media_key_hex: &str, data: &[u8]) -> Result<Vec<u8>, String> {
-    if !data.starts_with(MAGIC) {
-        return Err("sync blob has an unknown encryption format".to_string());
+impl std::error::Error for ContentError {}
+
+impl From<CryptoError> for ContentError {
+    fn from(err: CryptoError) -> Self {
+        Self::Crypto(err)
     }
-    let rest = &data[MAGIC.len()..];
-    if rest.len() < NONCE_LEN {
-        return Err("sync blob is corrupted: missing nonce".to_string());
+}
+
+// Sync modules still report errors as strings (agent-roadmap C1); the conversion lives
+// here once instead of a map_err at every call site.
+impl From<ContentError> for String {
+    fn from(err: ContentError) -> Self {
+        err.to_string()
     }
-    let (nonce_bytes, ciphertext) = rest.split_at(NONCE_LEN);
-    let key = key_bytes(media_key_hex);
-    let cipher = Aes256Gcm::new((&key).into());
-    cipher
-        .decrypt(Nonce::from_slice(nonce_bytes), ciphertext)
-        .map_err(|_| "failed to decrypt sync blob".to_string())
+}
+
+pub(crate) fn data_key(data_key_hex: &str) -> Result<DataKey, ContentError> {
+    DataKey::from_hex(data_key_hex).or(Err(ContentError::MalformedKey))
+}
+
+pub(crate) fn encrypt(data_key_hex: &str, plaintext: &[u8]) -> Result<Vec<u8>, ContentError> {
+    Ok(crypto::seal_blob(&data_key(data_key_hex)?, plaintext)?)
+}
+
+pub(crate) fn decrypt(data_key_hex: &str, data: &[u8]) -> Result<Vec<u8>, ContentError> {
+    Ok(crypto::open_blob(&data_key(data_key_hex)?, data)?)
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    hex_encode(&Sha256::digest(bytes))
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 
-fn key_bytes(media_key_hex: &str) -> [u8; 32] {
-    let mut hasher = Sha256::new();
-    hasher.update(b"focusnook-sync-blob-aes-gcm-v1");
-    hasher.update(media_key_hex.as_bytes());
-    hasher.finalize().into()
-}
-
-fn hex_encode(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
+#[cfg(test)]
+pub(crate) const TEST_DATA_KEY: &str =
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
 
-    #[test]
-    fn media_key_is_stable_for_email_case_and_password() {
-        assert_eq!(
-            derive_media_key("USER@example.com", "secret-pass"),
-            derive_media_key("user@example.com", "secret-pass")
-        );
-        assert_ne!(
-            derive_media_key("user@example.com", "secret-pass"),
-            derive_media_key("user@example.com", "other-pass")
-        );
-    }
+    const OTHER_KEY: &str = "ff0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 
     #[test]
     fn sync_blob_roundtrips_and_is_not_plaintext() {
-        let key = derive_media_key("user@example.com", "secret-pass");
-        let encrypted = encrypt(&key, b"voice bytes").unwrap();
-        assert_ne!(encrypted, b"voice bytes");
-        assert_eq!(decrypt(&key, &encrypted).unwrap(), b"voice bytes");
+        let encrypted = encrypt(TEST_DATA_KEY, b"voice bytes").unwrap();
+        assert!(encrypted.starts_with(b"FNS2"));
+        assert!(!encrypted.windows(11).any(|window| window == b"voice bytes"));
+        assert_eq!(decrypt(TEST_DATA_KEY, &encrypted).unwrap(), b"voice bytes");
     }
 
     #[test]
     fn wrong_key_cannot_decrypt_sync_blob() {
-        let encrypted =
-            encrypt(&derive_media_key("a@example.com", "pass"), b"voice bytes").unwrap();
-        assert!(decrypt(&derive_media_key("b@example.com", "pass"), &encrypted).is_err());
+        let encrypted = encrypt(TEST_DATA_KEY, b"voice bytes").unwrap();
+        assert!(decrypt(OTHER_KEY, &encrypted).is_err());
+    }
+
+    #[test]
+    fn a_malformed_key_is_an_error_not_a_derived_key() {
+        assert!(encrypt("not-a-hex-key", b"voice bytes").is_err());
     }
 }

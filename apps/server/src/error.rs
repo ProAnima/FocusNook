@@ -13,6 +13,9 @@ pub enum AppError {
     Config(String),
     #[error("conflict: {0}")]
     Conflict(String),
+    /// The account predates ADR 0012 and must be re-created (409 `account_reset_required`).
+    #[error("account reset required")]
+    AccountResetRequired,
     #[error("database error: {0}")]
     Database(#[from] sqlx::Error),
     #[error("migration error: {0}")]
@@ -44,6 +47,12 @@ impl IntoResponse for AppError {
             AppError::BadRequest(message) => (StatusCode::BAD_REQUEST, "bad_request", message),
             AppError::Config(message) => (StatusCode::INTERNAL_SERVER_ERROR, "config", message),
             AppError::Conflict(message) => (StatusCode::CONFLICT, "conflict", message),
+            AppError::AccountResetRequired => (
+                StatusCode::CONFLICT,
+                planner_sync::protocol::ACCOUNT_RESET_REQUIRED,
+                "this account was created before client-side keys; it must be re-created"
+                    .to_string(),
+            ),
             AppError::Database(err) => {
                 tracing::error!(%err, "database request failed");
                 (

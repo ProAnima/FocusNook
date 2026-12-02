@@ -1,4 +1,4 @@
-use super::payload::decode_operation_payload;
+use super::payload::decode_remote;
 use super::protocol::RemoteOperation;
 use serde_json::Value;
 
@@ -53,23 +53,23 @@ pub(super) fn attachment_refs_from_patch(patch: &Value) -> Vec<(String, String)>
 #[cfg(feature = "cloud-providers")]
 pub(crate) fn audio_blob_id_from_operation(
     operation: &RemoteOperation,
-    media_key: Option<&str>,
+    data_key: &str,
 ) -> Option<String> {
     if !matches!(operation.entity_type.as_str(), "note" | "reminder") || operation.op == "delete" {
         return None;
     }
-    let patch = decode_operation_payload(media_key, &operation.payload_ciphertext).ok()?;
+    let patch = decode_remote(data_key, operation).ok()?;
     string_field(&patch, "audioPath").map(str::to_string)
 }
 
 pub(super) fn attachment_refs_from_operation(
     operation: &RemoteOperation,
-    media_key: Option<&str>,
+    data_key: &str,
 ) -> Vec<(String, String)> {
     if operation.op == "delete" {
         return Vec::new();
     }
-    decode_operation_payload(media_key, &operation.payload_ciphertext)
+    decode_remote(data_key, operation)
         .map(|patch| attachment_refs_from_patch(&patch))
         .unwrap_or_default()
 }

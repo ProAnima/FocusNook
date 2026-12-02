@@ -13,6 +13,7 @@ const frAccount = {
   "account.existingLocalData": "Cet appareil contient déjà des données locales. Configurez d’abord un compte local pour ces données, puis activez la synchronisation dans les paramètres.",
   "account.existingHint": "Saisissez votre email et votre mot de passe. Vos données seront chargées automatiquement. Les anciennes entrées restent séparément dans Données locales, avec le même mot de passe.",
   "account.invalidCredentials": "Adresse e-mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.",
+  "account.resetRequired": "Ce compte de synchronisation a été créé avant la mise à jour du chiffrement et doit être recréé. Contactez l’administrateur du serveur.",
   "account.serverUnavailable": "Connexion au serveur impossible. Vérifiez votre connexion Internet et réessayez.",
   "account.signingIn": "Connexion en cours…",
   "account.backToCreate": "Créer un nouveau compte",

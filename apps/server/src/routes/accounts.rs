@@ -1,6 +1,6 @@
 use super::helpers::{client_ip, rfc3339, validate_id, validate_label};
 use super::HealthResponse;
-use crate::account_auth::{hash_password, normalize_email, validate_password, verify_password};
+use crate::account_auth::{hash_auth_key, normalize_email, validate_auth_key, verify_auth_key};
 use crate::auth::{issue_token, require_device, require_user};
 use crate::error::{AppError, AppResult};
 use crate::legal::PRIVACY_POLICY_VERSION;
@@ -9,6 +9,7 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::Json;
 use chrono::{DateTime, Utc};
+use planner_sync::crypto::{is_well_formed_wrapped_key, KDF_VERSION};
 use planner_sync::protocol::{
     AccountAuthRequest, AccountAuthResponse, DeleteAccountRequest, RegisterDeviceRequest,
     RegisterDeviceResponse,
@@ -33,7 +34,8 @@ pub(super) async fn register_account(
     }
     let ip = client_ip(&headers);
     let email = normalize_email(&request.email)?;
-    validate_password(&request.password)?;
+    validate_auth_key(&request.auth_key)?;
+    let wrapped_data_key = validate_new_key(&request)?;
     validate_id(&request.device_id, "deviceId", 160)?;
     validate_label(&request.device_name, "deviceName", 120)?;
     validate_label(&request.platform, "platform", 40)?;
@@ -43,10 +45,10 @@ pub(super) async fn register_account(
     // вызов внутри async-хендлера блокирует сам Tokio worker-поток, а не только
     // этот запрос. spawn_blocking уводит его в отдельный блокирующий пул, у
     // которого уже есть свой верхний предел потоков (в отличие от worker-пула).
-    let password = request.password.clone();
-    let password_hash = tokio::task::spawn_blocking(move || hash_password(&password))
+    let auth_key = request.auth_key.clone();
+    let password_hash = tokio::task::spawn_blocking(move || hash_auth_key(&auth_key))
         .await
-        .map_err(|_| AppError::Internal("password hashing task panicked".to_string()))??;
+        .map_err(|_| AppError::Internal("auth key hashing task panicked".to_string()))??;
     let mut tx = state.pool.begin().await?;
     let user_id =
         sqlx::query_scalar::<_, Uuid>("INSERT INTO users (display_name) VALUES ($1) RETURNING id")
@@ -54,12 +56,14 @@ pub(super) async fn register_account(
             .fetch_one(&mut *tx)
             .await?;
     let account_result = sqlx::query(
-        "INSERT INTO user_accounts (user_id, email, password_hash)
-         VALUES ($1, $2, $3)",
+        "INSERT INTO user_accounts (user_id, email, password_hash, kdf_version, wrapped_data_key)
+         VALUES ($1, $2, $3, $4, $5)",
     )
     .bind(user_id)
     .bind(&email)
     .bind(&password_hash)
+    .bind(i16::from(KDF_VERSION))
+    .bind(&wrapped_data_key)
     .execute(&mut *tx)
     .await;
     if is_unique_violation(&account_result) {
@@ -88,6 +92,8 @@ pub(super) async fn register_account(
         email,
         display_name,
         user_id: user_id.to_string(),
+        wrapped_data_key,
+        kdf_version: KDF_VERSION,
     }))
 }
 
@@ -104,10 +110,11 @@ pub(super) async fn delete_account(
     .fetch_optional(&state.pool)
     .await?
     .ok_or(AppError::Unauthorized)?;
-    let password = request.password;
-    let valid = tokio::task::spawn_blocking(move || verify_password(&password, &password_hash))
+    validate_auth_key(&request.auth_key)?;
+    let auth_key = request.auth_key;
+    let valid = tokio::task::spawn_blocking(move || verify_auth_key(&auth_key, &password_hash))
         .await
-        .map_err(|_| AppError::Internal("password verification task panicked".to_string()))??;
+        .map_err(|_| AppError::Internal("auth key verification task panicked".to_string()))??;
     if !valid {
         return Err(AppError::Unauthorized);
     }
@@ -128,9 +135,10 @@ pub(super) async fn login_account(
     validate_id(&request.device_id, "deviceId", 160)?;
     validate_label(&request.device_name, "deviceName", 120)?;
     validate_label(&request.platform, "platform", 40)?;
+    validate_auth_key(&request.auth_key)?;
     state.account_auth.ensure_not_locked(&ip, &email)?;
     let row = sqlx::query_as::<_, AccountLoginRow>(
-        "SELECT u.id AS user_id, u.display_name, a.password_hash
+        "SELECT u.id AS user_id, u.display_name, a.password_hash, a.wrapped_data_key
          FROM user_accounts a
          JOIN users u ON u.id = a.user_id
          WHERE a.email = $1 AND u.disabled_at IS NULL",
@@ -144,13 +152,19 @@ pub(super) async fn login_account(
     };
     // См. комментарий у hash_password в register_account — то же самое для
     // проверки пароля на входе.
-    let password = request.password.clone();
+    // Format-1 account (ADR 0012): its hash is of a password, which clients no longer
+    // send, so no auth key can match. Say so instead of a misleading 401. This reveals
+    // that the email is registered, as `register` already does with its 409.
+    let Some(wrapped_data_key) = row.wrapped_data_key.clone() else {
+        return Err(AppError::AccountResetRequired);
+    };
+    let auth_key = request.auth_key.clone();
     let stored_hash = row.password_hash.clone();
-    let password_is_valid =
-        tokio::task::spawn_blocking(move || verify_password(&password, &stored_hash))
+    let key_is_valid =
+        tokio::task::spawn_blocking(move || verify_auth_key(&auth_key, &stored_hash))
             .await
-            .map_err(|_| AppError::Internal("password verification task panicked".to_string()))??;
-    if !password_is_valid {
+            .map_err(|_| AppError::Internal("auth key verification task panicked".to_string()))??;
+    if !key_is_valid {
         state.account_auth.record_failure(&ip, &email)?;
         return Err(AppError::Unauthorized);
     }
@@ -175,6 +189,8 @@ pub(super) async fn login_account(
         email,
         display_name: row.display_name,
         user_id: row.user_id.to_string(),
+        wrapped_data_key,
+        kdf_version: KDF_VERSION,
     }))
 }
 
@@ -275,4 +291,24 @@ struct AccountLoginRow {
     display_name: String,
     password_hash: String,
     user_id: Uuid,
+    wrapped_data_key: Option<String>,
 }
+
+/// Registration must carry the new account's wrapped data key in the current format.
+fn validate_new_key(request: &AccountAuthRequest) -> AppResult<String> {
+    if request.kdf_version != Some(KDF_VERSION) {
+        return Err(AppError::BadRequest(
+            "kdfVersion is unsupported".to_string(),
+        ));
+    }
+    match request.wrapped_data_key.as_deref() {
+        Some(wrapped) if is_well_formed_wrapped_key(wrapped) => Ok(wrapped.trim().to_string()),
+        _ => Err(AppError::BadRequest(
+            "wrappedDataKey is invalid".to_string(),
+        )),
+    }
+}
+
+#[cfg(test)]
+#[path = "accounts_tests.rs"]
+mod tests;

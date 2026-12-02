@@ -2,7 +2,7 @@ use super::apply_entities::{apply_note, apply_note_group, apply_plan_item, apply
 use super::credentials::ServerSyncCredentials;
 use super::journal::{mark_delivered, mark_synced};
 use super::patch::attachment_refs_from_operation;
-use super::payload::decode_operation_payload;
+use super::payload::decode_remote;
 use super::protocol::{RemoteOperation, SyncExchangeResponse};
 use crate::{sync_blobs, sync_log};
 use rusqlite::{params, Connection, OptionalExtension};
@@ -91,7 +91,7 @@ pub(crate) fn apply_remote_operation(
     // Retained for the parked cloud-providers callers outside this module.
     _local_device_id: &str,
     operation: &RemoteOperation,
-    media_key: Option<&str>,
+    data_key: &str,
 ) -> Result<(), String> {
     // The relay includes our own operations to rebuild a lost local database.
     // Only the journal, not device identity, proves an operation was already applied.
@@ -103,7 +103,7 @@ pub(crate) fn apply_remote_operation(
         return Ok(());
     }
 
-    let patch = decode_operation_payload(media_key, &operation.payload_ciphertext)?;
+    let patch = decode_remote(data_key, operation)?;
     match operation.entity_type.as_str() {
         "plan_item" => apply_plan_item(conn, operation, &patch)?,
         "note_group" => apply_note_group(conn, operation, &patch)?,
@@ -141,6 +141,10 @@ pub(super) fn apply_exchange_response(
         response.duplicate_count,
         sent_operation_ids.len(),
     )?;
+    let data_key = credentials
+        .data_key
+        .as_deref()
+        .ok_or_else(|| "sync data key is missing; sign in again".to_string())?;
     mark_synced(conn, sent_operation_ids)?;
     mark_delivered(conn, remote_profile_id, sent_operation_ids)?;
     let mut missing_blobs = Vec::new();
@@ -151,7 +155,7 @@ pub(super) fn apply_exchange_response(
             profile_id,
             &credentials.device_id,
             operation,
-            credentials.media_key.as_deref(),
+            data_key,
         )?;
         mark_delivered(
             conn,
@@ -168,8 +172,7 @@ pub(super) fn apply_exchange_response(
             .map_err(|e| e.to_string())?;
         confirmed_pull_hlc = Some(operation.hlc.clone());
         if operation.device_id != credentials.device_id {
-            let attachment_refs =
-                attachment_refs_from_operation(operation, credentials.media_key.as_deref());
+            let attachment_refs = attachment_refs_from_operation(operation, data_key);
             for (blob_id, content_type) in &attachment_refs {
                 if let Err(err) =
                     sync_blobs::ensure_downloadable_blob(conn, profile_id, blob_id, content_type)

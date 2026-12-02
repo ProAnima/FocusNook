@@ -113,14 +113,19 @@ curl -sS https://sync.example.com/v1/devices \
 
 The response contains `deviceToken` once. Sync calls use this token.
 
-Product clients should use email/password auth instead of embedding a user token:
+Product clients use account auth instead of embedding a user token. The password never reaches the
+server (ADR 0012): the client derives an `authKey` from it (Argon2id + HKDF, see
+`crates/planner-sync/src/crypto`) and, at registration, sends the account's random data key only
+wrapped with a second key the server never sees:
 
 ```bash
 curl -sS https://sync.example.com/v1/accounts/register \
   -H "Content-Type: application/json" \
   -d '{
     "email":"user@example.com",
-    "password":"StrongPass123",
+    "authKey":"<base64 of 32 bytes>",
+    "wrappedDataKey":"<base64: FNK2 | nonce | AES-GCM(KEK, data key)>",
+    "kdfVersion":2,
     "displayName":"User",
     "deviceId":"desktop-device-id",
     "deviceName":"Windows desktop",
@@ -130,10 +135,14 @@ curl -sS https://sync.example.com/v1/accounts/register \
   }'
 ```
 
-`/v1/accounts/login` accepts the same shape without requiring `displayName`. Both endpoints
-return a one-time `deviceToken`; clients store that device token in the OS credential vault.
-Passwords are stored as Argon2id hashes, and repeated failed logins are locked out per
-IP/email window.
+`/v1/accounts/login` takes `email`, `authKey` and the device fields. Both endpoints return a
+one-time `deviceToken`, plus `wrappedDataKey` and `kdfVersion`; clients keep the device token and
+the unwrapped data key in the OS credential vault. The server stores an Argon2id hash of the auth
+key (column `password_hash`) and the wrapped key; it cannot unwrap it. Repeated failed logins are
+locked out per IP/email window. An account created before ADR 0012 has no wrapped key: its login
+answers `409` with `{"error":"account_reset_required"}`, and the operator has to delete it before
+it can be registered again (nothing is deleted automatically). Errors always carry a stable
+`error` code; clients branch on it, never on `message`.
 
 Check operational counters:
 
@@ -153,7 +162,8 @@ curl -sS https://sync.example.com/v1/admin/stats \
 - `POST /v1/accounts/register` - create a user account and register the current device.
 - `POST /v1/accounts/login` - sign in and rotate/register the current device token.
 - `DELETE /v1/accounts` - permanently delete the authenticated account and its server data;
-  requires a device token and the current password in `{ "password": "..." }`.
+  requires a device token and the auth key derived from the current password in
+  `{ "authKey": "..." }`.
 - `POST /v1/devices` - register or rotate a device token, user token required.
 - `POST /v1/sync/exchange` - push local operations and pull remote operations, device token required.
 - `GET /v1/sync/events` - long-poll for a sync wakeup signal, device token required.

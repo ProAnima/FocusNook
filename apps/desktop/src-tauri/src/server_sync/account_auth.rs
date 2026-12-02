@@ -1,13 +1,13 @@
 use super::account::{ensure_local_device_id, server_sync_status};
 use super::active_account::{active_sync_account, ensure_active_account};
-use super::authentication::{authenticate_account, AuthenticationError};
+use super::authentication::{authenticate_account, AccountAction, AuthenticationError};
 use super::credentials::{
     delete_credentials, endpoint_from_config, status_for_sync_profile, store_credentials,
     ServerSyncStatus,
 };
 use super::engine::spawn_best_effort;
 use super::protocol::ServerAccountRegistration;
-use crate::{blob_crypto, config, profiles};
+use crate::{config, profiles};
 
 #[tauri::command]
 pub async fn set_account_sync_enabled(
@@ -40,29 +40,22 @@ pub async fn set_account_sync_enabled(
     ensure_active_account(&profiles_state, &profile_id, generation)?;
     let login = authenticate_account(
         &endpoint,
-        "/v1/accounts/login",
+        AccountAction::Login,
         &email,
         &password,
-        None,
         &device_id,
-        false,
     )
     .await;
-    let (token, account) = match login {
-        Ok(session) => session,
+    let authenticated = match login {
+        Ok(authenticated) => authenticated,
         Err(AuthenticationError::Unauthorized) if privacy_accepted => {
             ensure_active_account(&profiles_state, &profile_id, generation)?;
-            authenticate_account(
-                &endpoint,
-                "/v1/accounts/register",
-                &email,
-                &password,
-                Some(&display_name),
-                &device_id,
-                true,
-            )
-            .await
-            .map_err(|error| error.to_string())?
+            let register = AccountAction::Register {
+                display_name: Some(&display_name),
+            };
+            authenticate_account(&endpoint, register, &email, &password, &device_id)
+                .await
+                .map_err(|error| error.to_string())?
         }
         Err(error) => return Err(error.to_string()),
     };
@@ -72,10 +65,10 @@ pub async fn set_account_sync_enabled(
         Some(&conn),
         &profile_id,
         &endpoint,
-        &token,
+        &authenticated.token,
         &device_id,
-        Some(&account),
-        Some(blob_crypto::derive_media_key(&account.email, &password)),
+        Some(&authenticated.session),
+        Some(authenticated.data_key),
     )?;
     drop(conn);
     spawn_best_effort(app);
@@ -103,14 +96,15 @@ pub async fn register_server_account(
     let display_name = request.display_name.trim().to_string();
     let display_name_ref = (!display_name.is_empty()).then_some(display_name.as_str());
     ensure_active_account(&profiles_state, &profile_id, generation)?;
-    let (token, account) = authenticate_account(
+    let register = AccountAction::Register {
+        display_name: display_name_ref,
+    };
+    let authenticated = authenticate_account(
         &endpoint,
-        "/v1/accounts/register",
+        register,
         &request.email,
         &request.password,
-        display_name_ref,
         &device_id,
-        true,
     )
     .await
     .map_err(|error| error.to_string())?;
@@ -120,13 +114,10 @@ pub async fn register_server_account(
         Some(&conn),
         &profile_id,
         &endpoint,
-        &token,
+        &authenticated.token,
         &device_id,
-        Some(&account),
-        Some(blob_crypto::derive_media_key(
-            &account.email,
-            &request.password,
-        )),
+        Some(&authenticated.session),
+        Some(authenticated.data_key),
     )?;
     let status = status_for_sync_profile(&profiles_state, Some(&conn), &profile_id, true, None)?;
     drop(conn);
@@ -151,14 +142,12 @@ pub async fn login_server_account(
         ensure_local_device_id(&conn)?
     };
     ensure_active_account(&profiles_state, &profile_id, generation)?;
-    let (token, account) = authenticate_account(
+    let authenticated = authenticate_account(
         &endpoint,
-        "/v1/accounts/login",
+        AccountAction::Login,
         &email,
         &password,
-        None,
         &device_id,
-        false,
     )
     .await
     .map_err(|error| error.to_string())?;
@@ -168,10 +157,10 @@ pub async fn login_server_account(
         Some(&conn),
         &profile_id,
         &endpoint,
-        &token,
+        &authenticated.token,
         &device_id,
-        Some(&account),
-        Some(blob_crypto::derive_media_key(&account.email, &password)),
+        Some(&authenticated.session),
+        Some(authenticated.data_key),
     )?;
     let status = status_for_sync_profile(&profiles_state, Some(&conn), &profile_id, true, None)?;
     drop(conn);

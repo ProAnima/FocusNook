@@ -13,6 +13,7 @@ const koAccount = {
   "account.existingLocalData": "이 기기에는 이미 로컬 데이터가 있습니다. 먼저 해당 데이터의 로컬 계정을 설정한 다음 설정에서 동기화를 연결하세요.",
   "account.existingHint": "이메일과 비밀번호를 입력하세요. 계정 데이터가 자동으로 내려받아집니다. 기존 기록은 로컬 데이터로 따로 보관되며 같은 비밀번호로 열 수 있습니다.",
   "account.invalidCredentials": "이메일 또는 비밀번호가 올바르지 않습니다. 확인 후 다시 시도하세요.",
+  "account.resetRequired": "이 동기화 계정은 암호화 업데이트 이전에 만들어져 다시 만들어야 합니다. 서버 관리자에게 문의하세요.",
   "account.serverUnavailable": "서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
   "account.signingIn": "로그인 중…",
   "account.backToCreate": "새 계정 만들기",

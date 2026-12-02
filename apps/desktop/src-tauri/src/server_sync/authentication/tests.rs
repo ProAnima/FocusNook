@@ -3,6 +3,9 @@ use super::*;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 
+const EMAIL: &str = "existing@example.test";
+const PASSWORD: &str = "SyntheticPass123";
+
 fn response_server(status: &str, body: &str) -> (String, std::thread::JoinHandle<String>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let endpoint = format!("http://{}", listener.local_addr().unwrap());
@@ -37,33 +40,81 @@ fn response_server(status: &str, body: &str) -> (String, std::thread::JoinHandle
     (endpoint, worker)
 }
 
+fn account_body(wrapped: &str) -> String {
+    serde_json::json!({
+        "deviceToken": "synthetic-token", "email": EMAIL, "displayName": "Existing",
+        "userId": "synthetic-user", "wrappedDataKey": wrapped, "kdfVersion": KDF_VERSION
+    })
+    .to_string()
+}
+
+fn sent_json(request: &str) -> serde_json::Value {
+    serde_json::from_str(request.split("\r\n\r\n").nth(1).unwrap()).unwrap()
+}
+
 #[tokio::test]
-async fn login_uses_only_the_existing_account_endpoint() {
-    let body = r#"{"deviceToken":"synthetic-token","email":"existing@example.test","displayName":"Existing","userId":"synthetic-user"}"#;
-    let (endpoint, worker) = response_server("200 OK", body);
-    let (token, session) = authenticate_account(
+async fn login_sends_the_auth_key_not_the_password_and_unwraps_the_data_key() {
+    let keys = PasswordKeys::derive(EMAIL, PASSWORD).unwrap();
+    let data_key = DataKey::generate();
+    let (endpoint, worker) =
+        response_server("200 OK", &account_body(&keys.wrap(&data_key).unwrap()));
+    let account = authenticate_account(
         &endpoint,
-        "/v1/accounts/login",
-        "existing@example.test",
-        "SyntheticPass123",
-        None,
+        AccountAction::Login,
+        EMAIL,
+        PASSWORD,
         "synthetic-device",
-        false,
     )
     .await
     .unwrap();
-    assert_eq!(token, "synthetic-token");
-    assert_eq!(session.display_name, "Existing");
+    assert_eq!(account.token, "synthetic-token");
+    assert_eq!(account.session.display_name, "Existing");
+    assert_eq!(account.data_key, data_key.to_hex());
     let request = worker.join().unwrap();
     assert!(request.starts_with("POST /v1/accounts/login HTTP/1.1"));
-    let payload: serde_json::Value =
-        serde_json::from_str(request.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+    assert!(!request.contains(PASSWORD));
+    let payload = sent_json(&request);
+    assert_eq!(payload["authKey"], keys.auth_key());
+    assert!(payload.get("password").is_none());
+    assert_eq!(payload["wrappedDataKey"], serde_json::Value::Null);
     assert_eq!(payload["privacyAccepted"], false);
     assert_eq!(payload["deviceId"], "synthetic-device");
 }
 
 #[tokio::test]
-async fn auth_decisions_use_http_status_instead_of_response_text() {
+async fn register_creates_a_data_key_and_sends_it_only_wrapped() {
+    let (endpoint, worker) = response_server("200 OK", &account_body("ignored-by-register"));
+    let register = AccountAction::Register {
+        display_name: Some("Existing"),
+    };
+    let account = authenticate_account(&endpoint, register, EMAIL, PASSWORD, "synthetic-device")
+        .await
+        .unwrap();
+    let request = worker.join().unwrap();
+    assert!(request.starts_with("POST /v1/accounts/register HTTP/1.1"));
+    assert!(!request.contains(PASSWORD) && !request.contains(&account.data_key));
+    let payload = sent_json(&request);
+    assert_eq!(payload["kdfVersion"], KDF_VERSION);
+    assert_eq!(payload["privacyAccepted"], true);
+    let keys = PasswordKeys::derive(EMAIL, PASSWORD).unwrap();
+    let unwrapped = keys
+        .unwrap(payload["wrappedDataKey"].as_str().unwrap())
+        .unwrap();
+    assert_eq!(unwrapped.to_hex(), account.data_key);
+}
+
+#[tokio::test]
+async fn a_short_new_password_is_refused_before_any_request() {
+    let register = AccountAction::Register { display_name: None };
+    let error = authenticate_account("http://127.0.0.1:1", register, EMAIL, "abcdef", "device")
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(error, AuthenticationError::PasswordRejected);
+}
+
+#[tokio::test]
+async fn auth_decisions_use_status_and_error_code_instead_of_response_text() {
     for (status, body, expected) in [
         (
             "401 Unauthorized",
@@ -80,22 +131,38 @@ async fn auth_decisions_use_http_status_instead_of_response_text() {
             "sensitive response omitted",
             AuthenticationError::InvalidResponse,
         ),
+        (
+            "409 Conflict",
+            "{\"error\":\"account_reset_required\",\"message\":\"anything\"}",
+            AuthenticationError::AccountResetRequired,
+        ),
+        (
+            "409 Conflict",
+            "{\"error\":\"conflict\",\"message\":\"account_reset_required\"}",
+            AuthenticationError::HttpStatus(409),
+        ),
     ] {
         let (endpoint, worker) = response_server(status, body);
-        let error = authenticate_account(
-            &endpoint,
-            "/v1/accounts/login",
-            "existing@example.test",
-            "SyntheticPass123",
-            None,
-            "synthetic-device",
-            false,
-        )
-        .await
-        .err()
-        .unwrap();
+        let error =
+            authenticate_account(&endpoint, AccountAction::Login, EMAIL, PASSWORD, "device")
+                .await
+                .err()
+                .unwrap();
         assert_eq!(error, expected);
         assert!(!error.to_string().contains(body));
         worker.join().unwrap();
     }
+}
+
+#[tokio::test]
+async fn a_wrapped_key_the_password_cannot_open_is_an_invalid_response() {
+    let other = PasswordKeys::derive(EMAIL, "another password").unwrap();
+    let wrapped = other.wrap(&DataKey::generate()).unwrap();
+    let (endpoint, worker) = response_server("200 OK", &account_body(&wrapped));
+    let error = authenticate_account(&endpoint, AccountAction::Login, EMAIL, PASSWORD, "device")
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(error, AuthenticationError::InvalidResponse);
+    worker.join().unwrap();
 }

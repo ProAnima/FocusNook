@@ -30,6 +30,7 @@ export const en: Dictionary = {
   "account.existingLocalData": "This device already contains local data. Set up a local account for it first, then connect sync in Settings.",
   "account.existingHint": "Enter your email and password. Your account data will download automatically. Existing entries stay separately under Local data, using the same password.",
   "account.invalidCredentials": "Incorrect email or password. Check your details and try again.",
+  "account.resetRequired": "This sync account was created before the encryption update and must be re-created. Contact the server administrator.",
   "account.serverUnavailable": "Could not connect to the server. Check your internet connection and try again.",
   "account.signingIn": "Signing in…",
   "account.backToCreate": "Create a new account",
