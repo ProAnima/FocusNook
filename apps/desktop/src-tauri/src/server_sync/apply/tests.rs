@@ -40,6 +40,9 @@ fn operation_existence_is_scoped_to_profile() -> Result<(), String> {
 fn applies_remote_plan_item_once_and_marks_operation_synced() -> Result<(), String> {
     let conn = sync_test_conn();
     let operation = RemoteOperation {
+        created_at: None,
+        payload_key_id: None,
+        payload_nonce: None,
         device_id: "phone-device".to_string(),
         entity_id: "task-1".to_string(),
         entity_type: "plan_item".to_string(),
@@ -107,6 +110,9 @@ fn stale_remote_update_does_not_overwrite_newer_local_plan_item() -> Result<(), 
     )
     .map_err(|e| e.to_string())?;
     let stale_remote = RemoteOperation {
+        created_at: None,
+        payload_key_id: None,
+        payload_nonce: None,
         device_id: "desktop-device".to_string(),
         entity_id: "task-1".to_string(),
         entity_type: "plan_item".to_string(),
@@ -150,6 +156,9 @@ fn remote_title_update_renames_plan_item() -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     let rename = RemoteOperation {
+        created_at: None,
+        payload_key_id: None,
+        payload_nonce: None,
         device_id: "phone-device".to_string(),
         entity_id: "task-1".to_string(),
         entity_type: "plan_item".to_string(),
@@ -196,6 +205,9 @@ fn newer_remote_delete_wins_over_older_local_plan_item() -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     let newer_delete = RemoteOperation {
+        created_at: None,
+        payload_key_id: None,
+        payload_nonce: None,
         device_id: "desktop-device".to_string(),
         entity_id: "task-1".to_string(),
         entity_type: "plan_item".to_string(),

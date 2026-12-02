@@ -1,7 +1,7 @@
 use crate::{audio_crypto, blob_crypto};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
+pub use planner_sync::protocol::{DownloadBlobResponse, UploadBlobRequest};
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -13,25 +13,6 @@ pub struct BlobRecord {
     pub blob_id: String,
     pub local_path: String,
     pub content_type: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadBlobRequest {
-    pub blob_id: String,
-    pub bytes_base64: String,
-    pub content_type: String,
-    pub profile_id: String,
-    pub sha256: String,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DownloadBlobResponse {
-    pub bytes_base64: String,
-    pub content_type: String,
-    pub sha256: String,
-    pub size_bytes: i64,
 }
 
 pub fn ensure_audio_blob(
@@ -618,6 +599,7 @@ mod tests {
         )
         .unwrap();
         let response = DownloadBlobResponse {
+            blob_id: String::new(),
             size_bytes: STANDARD.decode(&upload.bytes_base64).unwrap().len() as i64,
             bytes_base64: upload.bytes_base64,
             content_type: upload.content_type,
@@ -658,6 +640,7 @@ mod tests {
         let encrypted = blob_crypto::encrypt(media_key, plaintext).unwrap();
         fs::write(dir.join(blob_id), b"corrupt local bytes").unwrap();
         let response = DownloadBlobResponse {
+            blob_id: String::new(),
             bytes_base64: STANDARD.encode(&encrypted),
             content_type: AUDIO_WEBM.to_string(),
             sha256: blob_crypto::sha256_hex(&encrypted),
@@ -688,6 +671,7 @@ mod tests {
         let conn = conn();
         let dir = std::env::temp_dir().join(format!("focusnook-reject-{}", uuid::Uuid::new_v4()));
         let response = DownloadBlobResponse {
+            blob_id: String::new(),
             bytes_base64: STANDARD.encode(b"tampered"),
             content_type: AUDIO_WEBM.to_string(),
             sha256: "0".repeat(64),

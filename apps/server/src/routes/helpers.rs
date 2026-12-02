@@ -1,6 +1,7 @@
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 use axum::http::HeaderMap;
+use chrono::{DateTime, SecondsFormat, Utc};
 use uuid::Uuid;
 
 pub(super) async fn record_traffic(
@@ -31,6 +32,12 @@ pub(super) async fn record_traffic(
 
 pub(super) fn canonical_profile_id(user_id: Uuid) -> String {
     user_id.to_string()
+}
+
+/// Timestamps in planner-sync wire types are strings; this is the exact form chrono's
+/// serde used for `DateTime<Utc>` before those types moved into the shared crate.
+pub(super) fn rfc3339(value: DateTime<Utc>) -> String {
+    value.to_rfc3339_opts(SecondsFormat::AutoSi, true)
 }
 
 pub(super) fn hex_encode(bytes: &[u8]) -> String {
@@ -125,5 +132,18 @@ mod tests {
     #[test]
     fn client_ip_is_unknown_without_either_header() {
         assert_eq!(client_ip(&HeaderMap::new()), "unknown");
+    }
+
+    #[test]
+    fn rfc3339_matches_the_former_chrono_serde_form() {
+        use chrono::TimeZone;
+        for nanos in [0, 120_000_000, 123_456_789] {
+            let value = chrono::Utc
+                .timestamp_opt(1_783_000_000, nanos)
+                .single()
+                .unwrap();
+            let serde_form = serde_json::to_value(value).unwrap();
+            assert_eq!(serde_json::Value::String(rfc3339(value)), serde_form);
+        }
     }
 }

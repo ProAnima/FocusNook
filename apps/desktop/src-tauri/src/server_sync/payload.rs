@@ -52,6 +52,9 @@ pub(crate) fn remote_operation_from_local(
     media_key: Option<&str>,
 ) -> Result<RemoteOperation, String> {
     Ok(RemoteOperation {
+        created_at: None,
+        payload_key_id: None,
+        payload_nonce: None,
         device_id: operation.device_id.clone(),
         entity_id: operation.entity_id.clone(),
         entity_type: operation.entity_type.clone(),

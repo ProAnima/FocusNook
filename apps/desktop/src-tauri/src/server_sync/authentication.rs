@@ -35,18 +35,19 @@ pub(super) async fn authenticate_account(
         .map_err(|_| AuthenticationError::Unavailable)?
         .post(format!("{endpoint}{path}"))
         .json(&AccountAuthRequest {
-            email,
-            password,
-            display_name,
-            device_id,
+            email: email.to_string(),
+            password: password.to_string(),
+            display_name: display_name.map(str::to_string),
+            device_id: device_id.to_string(),
             device_name: if cfg!(target_os = "android") {
                 "FocusNook Android"
             } else {
                 "FocusNook desktop"
-            },
-            platform: std::env::consts::OS,
+            }
+            .to_string(),
+            platform: std::env::consts::OS.to_string(),
             privacy_accepted,
-            privacy_policy_version: privacy_accepted.then_some(PRIVACY_POLICY_VERSION),
+            privacy_policy_version: privacy_accepted.then(|| PRIVACY_POLICY_VERSION.to_string()),
         })
         .send()
         .await

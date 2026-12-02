@@ -1,23 +1,9 @@
 use super::helpers::{hex_encode, validate_id};
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
-use serde::Deserialize;
+use planner_sync::hlc::Hlc;
+use planner_sync::protocol::ClientOperation;
 use sha2::{Digest, Sha256};
-
-#[derive(Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct ClientOperation {
-    pub(super) device_id: String,
-    pub(super) entity_id: String,
-    pub(super) entity_type: String,
-    pub(super) hlc: String,
-    pub(super) op: String,
-    pub(super) operation_id: String,
-    pub(super) payload_ciphertext: String,
-    pub(super) payload_key_id: Option<String>,
-    pub(super) payload_nonce: Option<String>,
-    pub(super) schema_version: i32,
-}
 
 pub(super) fn validate_operation(
     operation: &ClientOperation,
@@ -50,21 +36,11 @@ pub(super) fn validate_operation(
 
 pub(super) fn validate_hlc(value: &str) -> AppResult<()> {
     validate_id(value, "hlc", 220)?;
-    let bytes = value.as_bytes();
-    let has_min_shape = value.len() >= 31
-        && bytes.get(4) == Some(&b'-')
-        && bytes.get(7) == Some(&b'-')
-        && bytes.get(10) == Some(&b'T')
-        && bytes.get(13) == Some(&b':')
-        && bytes.get(16) == Some(&b':')
-        && bytes.get(19) == Some(&b'.')
-        && bytes.get(23) == Some(&b'Z')
-        && bytes.get(24) == Some(&b'-')
-        && bytes.get(29) == Some(&b'-');
-    if has_min_shape {
-        Ok(())
-    } else {
-        Err(AppError::BadRequest("hlc is invalid".to_string()))
+    // Format shared with clients (planner-sync, P1): fixed separators and a timestamp
+    // whose fields are digits.
+    match Hlc::parse(value) {
+        Some(_) => Ok(()),
+        None => Err(AppError::BadRequest("hlc is invalid".to_string())),
     }
 }
 
@@ -107,6 +83,7 @@ mod tests {
     fn validates_expected_hlc_shape() {
         assert!(validate_hlc("2026-07-06T19:22:10.100Z-0001-device-a").is_ok());
         assert!(validate_hlc("2026-07-06 19:22:10").is_err());
+        assert!(validate_hlc("2026-07-06T19:22:10.100Z-00x1-device").is_err());
     }
 
     #[test]

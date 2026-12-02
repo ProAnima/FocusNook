@@ -1,4 +1,4 @@
-use crate::reminders::{civil_from_days, parse_trigger_millis};
+use planner_sync::hlc::ClockState;
 use rusqlite::{params, Connection, Transaction};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -7,82 +7,17 @@ use std::time::{SystemTime, UNIX_EPOCH};
 // Ни провайдер, ни сеть, ни OAuth здесь не появляются — см. аннотацию у
 // раздела 14 архитектурного документа.
 
-// Раздел 9 ТЗ: HLC как строка "2026-07-04T12:10:22.003Z-0004-device".
-// Порядок вывода полей struct важен: derive(PartialOrd, Ord) сравнивает
-// лексикографически по millis, потом counter, потом device_id — то же самое
-// сравнение, которого потребует будущий движок синхронизации при сортировке
-// операций по HLC. device_id — строковый суффикс, а не отдельное поле вне
-// сравнения: сравнение struct и сравнение отформатированной строки должны
-// совпадать, иначе порядок незаметно разойдётся при сериализации в JSON.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Hlc {
-    millis: i64,
-    counter: u32,
-    device_id: String,
-}
+// Раздел 9 ТЗ: HLC как строка "2026-07-04T12:10:22.003Z-0004-device". Формат,
+// разбор и правила часов — в общем крейте planner-sync (P1): тот же код
+// проверяет HLC на сервере и будет вести часы planner-bridge. Здесь — только
+// хранение состояния часов в SQLite той же транзакцией, что и операция.
+pub use planner_sync::hlc::Hlc;
 
 fn now_millis() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0)
-}
-
-fn millis_to_iso8601(millis: i64) -> String {
-    let days = millis.div_euclid(86_400_000);
-    let ms_of_day = millis.rem_euclid(86_400_000);
-    let (y, m, d) = civil_from_days(days);
-    format!(
-        "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}.{:03}Z",
-        ms_of_day / 3_600_000,
-        (ms_of_day % 3_600_000) / 60_000,
-        (ms_of_day % 60_000) / 1000,
-        ms_of_day % 1000
-    )
-}
-
-impl Hlc {
-    pub fn device_id(&self) -> &str {
-        &self.device_id
-    }
-
-    pub fn to_string_repr(&self) -> String {
-        format!(
-            "{}-{:04}-{}",
-            millis_to_iso8601(self.millis),
-            self.counter,
-            self.device_id
-        )
-    }
-
-    // counter — фиксированная ширина 4 цифры: именно это делает разбор
-    // однозначным, даже когда device_id сам содержит дефисы (например, UUID)
-    // — граница между counter и device_id всегда на одной и той же позиции
-    // байтов, а не по счёту дефисов слева направо.
-    //
-    // Пока не вызывается из прод-кода (нечего сравнивать/сливать без второго
-    // устройства) — понадобится будущему движку синхронизации для разбора
-    // HLC из чужого operation log. Покрыта тестами уже сейчас, а не отложена
-    // вместе с остальным будущим функционалом, потому что to_string_repr без
-    // проверенного обратного разбора — риск незамеченной асимметрии формата.
-    #[allow(dead_code)]
-    pub fn parse(input: &str) -> Option<Hlc> {
-        let bytes = input.as_bytes();
-        if input.len() < 31 || bytes.get(24) != Some(&b'-') || bytes.get(29) != Some(&b'-') {
-            return None;
-        }
-        let millis = parse_trigger_millis(input.get(0..24)?)?;
-        let counter: u32 = input.get(25..29)?.parse().ok()?;
-        let device_id = input.get(30..)?.to_string();
-        if device_id.is_empty() {
-            return None;
-        }
-        Some(Hlc {
-            millis,
-            counter,
-            device_id,
-        })
-    }
 }
 
 // Живёt в Tauri managed state как HlcClockState(Mutex<HlcClock>), по образцу
@@ -93,8 +28,7 @@ impl Hlc {
 // блокировки был бы лишним.
 pub struct HlcClock {
     device_id: String,
-    last_millis: i64,
-    last_counter: u32,
+    state: ClockState,
 }
 
 pub struct HlcClockState(pub Mutex<HlcClock>);
@@ -113,8 +47,10 @@ impl HlcClock {
             .unwrap_or((0, 0));
         Ok(HlcClock {
             device_id,
-            last_millis,
-            last_counter,
+            state: ClockState {
+                last_millis,
+                last_counter,
+            },
         })
     }
 
@@ -130,40 +66,29 @@ impl HlcClock {
     // record_operation ниже и lib.rs). Если что-то из трёх не закоммитится —
     // не закоммитится ничего: счётчик не может разойтись с журналом.
     pub fn next(&mut self, tx: &Transaction) -> rusqlite::Result<Hlc> {
-        let wall_now = now_millis();
-        let (next_millis, next_counter) = if wall_now > self.last_millis {
-            (wall_now, 0)
-        } else {
-            (self.last_millis, self.last_counter + 1)
-        };
-        self.last_millis = next_millis;
-        self.last_counter = next_counter;
+        let mut state = self.state;
+        let hlc = state.tick(now_millis(), &self.device_id);
         // UPSERT, не UPDATE: на первом-в-жизни-профиля вызове строки с id=0
         // ещё не существует, обычный UPDATE тогда молча обновил бы ноль строк
         // и состояние никогда не сохранилось бы на диск.
         tx.execute(
             "INSERT INTO sync_clock_state (id, last_millis, last_counter) VALUES (0, ?1, ?2)
              ON CONFLICT(id) DO UPDATE SET last_millis = excluded.last_millis, last_counter = excluded.last_counter",
-            params![next_millis, next_counter],
+            params![state.last_millis, state.last_counter],
         )?;
-        Ok(Hlc {
-            millis: next_millis,
-            counter: next_counter,
-            device_id: self.device_id.clone(),
-        })
+        self.state = state;
+        Ok(hlc)
     }
 
     pub fn observe(&mut self, conn: &Connection, remote: &Hlc) -> rusqlite::Result<()> {
-        if remote.millis > self.last_millis
-            || (remote.millis == self.last_millis && remote.counter > self.last_counter)
-        {
-            self.last_millis = remote.millis;
-            self.last_counter = remote.counter;
+        let mut state = self.state;
+        if state.observe(remote) {
             conn.execute(
                 "INSERT INTO sync_clock_state (id, last_millis, last_counter) VALUES (0, ?1, ?2)
                  ON CONFLICT(id) DO UPDATE SET last_millis = excluded.last_millis, last_counter = excluded.last_counter",
-                params![self.last_millis, self.last_counter],
+                params![state.last_millis, state.last_counter],
             )?;
+            self.state = state;
         }
         Ok(())
     }
@@ -229,6 +154,7 @@ pub fn record_operation(
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
+    use crate::reminders::parse_trigger_millis;
 
     fn setup_conn() -> Connection {
         let conn = Connection::open_in_memory().unwrap();
@@ -281,21 +207,21 @@ mod tests {
 
     #[test]
     fn hlc_to_string_repr_matches_doc_format() {
-        let hlc = Hlc {
-            millis: parse_trigger_millis("2026-07-04T12:10:22.003Z").unwrap(),
-            counter: 4,
-            device_id: "device".to_string(),
-        };
+        let hlc = Hlc::new(
+            parse_trigger_millis("2026-07-04T12:10:22.003Z").unwrap(),
+            4,
+            "device".to_string(),
+        );
         assert_eq!(hlc.to_string_repr(), "2026-07-04T12:10:22.003Z-0004-device");
     }
 
     #[test]
     fn hlc_parse_is_inverse_of_to_string_repr() {
-        let original = Hlc {
-            millis: 1_751_630_000_123,
-            counter: 42,
-            device_id: "a1b2c3d4-e5f6-47a8-9b1c-000000000000".to_string(),
-        };
+        let original = Hlc::new(
+            1_751_630_000_123,
+            42,
+            "a1b2c3d4-e5f6-47a8-9b1c-000000000000".to_string(),
+        );
         assert_eq!(Hlc::parse(&original.to_string_repr()), Some(original));
     }
 
@@ -308,26 +234,10 @@ mod tests {
 
     #[test]
     fn hlc_ordering_respects_millis_then_counter_then_device_id() {
-        let base = Hlc {
-            millis: 1000,
-            counter: 0,
-            device_id: "a".to_string(),
-        };
-        let later_millis = Hlc {
-            millis: 2000,
-            counter: 0,
-            device_id: "a".to_string(),
-        };
-        let higher_counter = Hlc {
-            millis: 1000,
-            counter: 1,
-            device_id: "a".to_string(),
-        };
-        let higher_device = Hlc {
-            millis: 1000,
-            counter: 0,
-            device_id: "b".to_string(),
-        };
+        let base = Hlc::new(1000, 0, "a".to_string());
+        let later_millis = Hlc::new(2000, 0, "a".to_string());
+        let higher_counter = Hlc::new(1000, 1, "a".to_string());
+        let higher_device = Hlc::new(1000, 0, "b".to_string());
 
         assert!(later_millis > base);
         assert!(higher_counter > base);
@@ -370,8 +280,8 @@ mod tests {
         let hlc = clock.next(&tx).unwrap();
         tx.commit().unwrap();
 
-        assert_eq!(hlc.millis, far_future);
-        assert_eq!(hlc.counter, 6);
+        assert_eq!(hlc.millis(), far_future);
+        assert_eq!(hlc.counter(), 6);
     }
 
     #[test]

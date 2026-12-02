@@ -4,7 +4,8 @@ use crate::state::AppState;
 use axum::extract::{Query, State};
 use axum::http::HeaderMap;
 use axum::Json;
-use serde::{Deserialize, Serialize};
+use planner_sync::protocol::SyncEventResponse;
+use serde::Deserialize;
 
 pub(super) async fn wait_for_sync_event(
     State(state): State<AppState>,
@@ -40,12 +41,4 @@ pub(super) async fn wait_for_sync_event(
 pub(super) struct SyncEventQuery {
     after_sequence: Option<u64>,
     timeout_ms: Option<u64>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct SyncEventResponse {
-    changed: bool,
-    reason: Option<String>,
-    sequence: u64,
 }

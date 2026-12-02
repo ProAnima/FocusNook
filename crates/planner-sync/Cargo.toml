@@ -1,0 +1,20 @@
+[package]
+name = "planner-sync"
+version = "0.1.0"
+edition = "2021"
+license-file = "../../LICENSE"
+description = "FocusNook sync core shared by the desktop client, the sync server and planner-bridge: HLC and the /v1/* wire types."
+publish = false
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
