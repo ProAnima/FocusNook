@@ -1,9 +1,11 @@
 pub(crate) mod diagnostics;
+pub(crate) mod feedback;
 pub(crate) mod notes;
 pub(crate) mod overlay;
 pub(crate) mod plan_items;
 pub(crate) mod profiles;
 pub(crate) mod reminders;
+pub(crate) mod updates;
 
 use crate::server_sync;
 

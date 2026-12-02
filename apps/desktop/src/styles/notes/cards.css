@@ -1,0 +1,173 @@
+/* Card content spans the full width; actions never squeeze long text. */
+.note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--divider) transparent;
+}
+
+.notes-shell .note-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: none;
+  min-width: 0;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--control-bg);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.note-item:hover { background: var(--control-bg-hover); }
+.note-item.is-audio {
+  background: color-mix(in srgb, var(--control-bg) 78%, var(--accent-soft-bg));
+  border-color: color-mix(in srgb, var(--divider) 76%, var(--accent));
+}
+
+.note-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.note-drag-handle {
+  width: 18px;
+  min-height: 24px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: grab;
+}
+.note-drag-handle:hover,
+.note-drag-handle:focus-visible { color: var(--text-primary); }
+.note-drag-handle:active { cursor: grabbing; }
+.note-drag-handle:disabled { opacity: 0.35; cursor: default; }
+
+.note-content { min-width: 0; }
+.note-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.is-expanded .note-title { display: block; }
+
+.notes-shell .note-body,
+.note-full-body {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notes-shell .note-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.note-full-body {
+  max-height: min(45vh, 360px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--divider) transparent;
+}
+.note-body:focus-visible,
+.note-full-body:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  border-radius: 3px;
+}
+
+.note-item-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.note-editor {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.note-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 100px;
+  max-height: min(45vh, 360px);
+  resize: vertical;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-soft-border);
+  outline: none;
+  background: rgba(0, 0, 0, 0.12);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  scrollbar-width: thin;
+  scrollbar-color: var(--divider) transparent;
+}
+.note-editor textarea:focus { box-shadow: 0 0 0 2px var(--accent-soft-bg); }
+.note-editor-actions { display: flex; justify-content: flex-end; gap: 4px; }
+.note-editor-hint { margin: 0; font-size: 11px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.notes-shell .note-composer { flex: none; min-width: 0; }
+.notes-shell .note-composer textarea { overflow-wrap: anywhere; }
+
+.mobile-shell .notes-shell .note-item {
+  display: flex;
+  align-items: stretch;
+}
+.mobile-shell .notes-shell .note-content { align-self: stretch; }
+.mobile-shell .notes-shell .note-body,
+.mobile-shell .notes-shell .note-full-body,
+.mobile-shell .notes-shell .note-title,
+.mobile-shell .notes-shell .note-editor textarea {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.mobile-shell .notes-shell .note-toolbar .icon-button,
+.mobile-shell .notes-shell .note-editor-actions .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+}

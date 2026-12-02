@@ -36,4 +36,18 @@ describe("ProfileSwitcher", () => {
     fireEvent.mouseDown(screen.getByTestId("outside"));
     expect(screen.queryByText("me@example.test")).not.toBeInTheDocument();
   });
+
+  it("identifies a local-only archive by its localized label in the avatar and menu", async () => {
+    const user = userEvent.setup();
+    const onLogout = vi.fn();
+    render(<ProfileSwitcher account={{ ...ACCOUNT, displayName: "Старое имя", email: null, accountConfigured: false, localOnly: true }} onLogout={onLogout} />);
+    const avatar = screen.getByRole("button", { name: "Локальные данные" });
+    expect(avatar).toHaveAttribute("title", "Локальные данные");
+    expect(avatar).toHaveTextContent("Л");
+    await user.click(avatar);
+    expect(screen.getByText("Локальные данные")).toBeInTheDocument();
+    expect(screen.queryByText("Старое имя")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /выйти/i }));
+    expect(onLogout).toHaveBeenCalledOnce();
+  });
 });

@@ -80,7 +80,7 @@ describe("NotesView", () => {
     expect(await screen.findByText("Идея для раздела 14")).toBeInTheDocument();
   });
 
-  it("opens the full note text in the shared details dialog", async () => {
+  it("expands the full note inline and collapses with Escape", async () => {
     const body = "Очень длинный текст заметки, который не должен оставаться обрезанным";
     list.mockResolvedValue([note({ body })]);
     const user = userEvent.setup();
@@ -88,9 +88,11 @@ describe("NotesView", () => {
 
     await user.click(await screen.findByRole("button", { name: body }));
 
-    expect(screen.getByRole("dialog", { name: body })).toHaveTextContent(body);
+    expect(screen.getByRole("button", { name: "Свернуть заметку" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(body)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await user.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog", { name: body })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: body })).toHaveAttribute("aria-expanded", "false");
   });
 
   it("shows an empty state when there are no notes", async () => {
@@ -230,7 +232,7 @@ describe("NotesView", () => {
 
     await screen.findByText("Удали меня");
     vi.useFakeTimers();
-    fireEvent.pointerDown(screen.getByTitle("Удалить"), { button: 0, pointerId: 1 });
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Удалить" }), { button: 0, pointerId: 1 });
     await act(async () => {
       vi.advanceTimersByTime(950);
     });
@@ -250,7 +252,7 @@ describe("NotesView", () => {
     expect(screen.queryByTitle("Перетащить в папку")).not.toBeInTheDocument();
 
     vi.useFakeTimers();
-    fireEvent.pointerDown(screen.getByTitle("Удалить"), { button: 0, pointerId: 1 });
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Удалить" }), { button: 0, pointerId: 1 });
     await act(async () => {
       vi.advanceTimersByTime(950);
     });

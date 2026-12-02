@@ -4,6 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { SettingsPanel } from "./SettingsPanel";
 import { LocaleProvider } from "../shared/locale";
 
+vi.mock("../shared/useAppUpdates", () => ({ useAppUpdates: () => ({
+  updates: { snapshot: { phase: "idle", offer: null, received: 0, error: null, lastChecked: null },
+    actionError: null, check: vi.fn(), download: vi.fn(), cancel: vi.fn(),
+    install: vi.fn(), openDownload: vi.fn() },
+  prepareForInstall: async () => true,
+}) }));
+
 const {
   getAutostart,
   setAutostart,

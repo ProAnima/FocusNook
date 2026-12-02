@@ -1,16 +1,11 @@
+@import "./notes/cards.css";
+@import "./notes/desktop-rail.css";
+
 /* --- Заметки --- */
 
 .notes-shell {
   position: relative;
   min-height: 0;
-}
-
-.desktop-stage[data-folder-rail-side="left"] .notes-shell {
-  padding-left: 54px;
-}
-
-.desktop-stage[data-folder-rail-side="right"] .notes-shell {
-  padding-right: 54px;
 }
 
 .note-folder-rail {
@@ -36,11 +31,6 @@
 .note-folder-mobile-toggle,
 .note-folder-mobile-layer {
   display: none;
-}
-
-.desktop-stage[data-folder-rail-side="right"] .note-folder-rail {
-  right: 0;
-  left: auto;
 }
 
 .note-folder-rail-header {
@@ -296,142 +286,6 @@
   gap: 2px;
 }
 
-.note-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  overflow-y: auto;
-}
-
-.note-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--control-bg);
-  border: 1px solid transparent;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.note-item:hover {
-  background: var(--control-bg-hover);
-}
-
-.note-item.is-audio {
-  background: color-mix(in srgb, var(--control-bg) 78%, var(--accent-soft-bg));
-  border-color: color-mix(in srgb, var(--divider) 76%, var(--accent));
-}
-
-.note-item.is-editing {
-  align-items: stretch;
-  cursor: default;
-}
-
-.note-drag-handle {
-  width: 18px;
-  min-height: 24px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-tertiary);
-  cursor: grab;
-}
-
-.note-drag-handle:hover,
-.note-drag-handle:focus-visible {
-  color: var(--text-primary);
-}
-
-.note-drag-handle:active {
-  cursor: grabbing;
-}
-
-.note-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.note-body {
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  flex: 1;
-  font-size: 13px;
-  color: var(--text-primary);
-  white-space: pre-wrap;
-}
-
-.note-item-actions {
-  flex: none;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.note-item:hover .note-item-actions,
-.note-item:focus-within .note-item-actions {
-  opacity: 1;
-}
-
-.note-item.is-editing .note-item-actions {
-  display: none;
-}
-
-.note-editor {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: start;
-}
-
-.note-editor textarea {
-  width: 100%;
-  min-height: 76px;
-  max-height: 180px;
-  resize: vertical;
-  padding: 7px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--accent-soft-border);
-  outline: none;
-  background: rgba(0, 0, 0, 0.12);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.note-editor textarea:focus {
-  box-shadow: 0 0 0 2px var(--accent-soft-bg);
-}
-
-.note-editor-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 .note-folder-menu {
   position: relative;
 }
@@ -609,4 +463,4 @@
   font-size: 11px;
   color: var(--danger);
 }
-
+

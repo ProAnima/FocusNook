@@ -19,6 +19,13 @@ version as `major * 1_000_000 + minor * 1_000 + patch`.
 | 0.1.10 | 1010 | independent generic attachment outbox/inbox candidate | not uploaded | not uploaded | debug build only |
 | 0.1.11 | 1011 | native window bounds and edge snapping fix | not uploaded | not uploaded | desktop build only |
 | 0.1.12 | 1012 | compact desktop window minimum size | not uploaded | not uploaded | desktop build only |
+| 0.1.16 | 1016 | notes editing and same-device sync recovery; universal ARM debug APK built and verified 2026-11-15; physical acceptance pending | not uploaded | not uploaded | debug: `ad00dece55f48ed0715807bcbcbb492b6fc75c8f4dabd63d97f77bfce1a89171` |
+
+| 0.1.17 | 1017 | initial existing-account login, feedback and updater; local debug APK verified, superseded by legacy-login recovery | not uploaded | not uploaded | same debug certificate as 0.1.16 |
+| 0.1.18 | 1018 | isolated remote login with preserved local data; universal ARM debug APK built and verified 2026-11-15, physical acceptance pending | not uploaded | not uploaded | same debug certificate as 0.1.16 |
+
+| 0.1.19 | 1019 | universal debug APK built; manifest, v2 signature and both ARM libraries verified; physical upgrade/two-device acceptance pending | not uploaded | not uploaded | same debug certificate as 0.1.16 |
+| 0.1.20 | 1020 | desktop folder rail restoration; Windows artifact only, no Android build | not uploaded | not uploaded | no Android artifact |
 
 Before each upload, record the artifact SHA-256 and store submission id in the
 release evidence file created from `docs/releases/release-evidence-template.md`.

@@ -1,0 +1,9 @@
+use crate::feedback::{self, FeedbackError};
+
+#[tauri::command]
+pub(crate) async fn submit_feedback(
+    message: String,
+    reply_to: Option<String>,
+) -> Result<(), FeedbackError> {
+    feedback::submit(message, reply_to).await
+}

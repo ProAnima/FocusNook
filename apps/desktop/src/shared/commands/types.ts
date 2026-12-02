@@ -72,6 +72,7 @@ export interface Profile {
   avatarColor: string;
   email: string | null;
   accountConfigured: boolean;
+  localOnly?: boolean;
 }
 
 export interface ProfilesResponse {

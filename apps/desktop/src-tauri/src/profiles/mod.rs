@@ -4,7 +4,9 @@ use std::sync::Mutex;
 
 mod accounts;
 mod create;
+mod import;
 mod registry;
+mod setup;
 #[cfg(test)]
 mod tests;
 
@@ -14,8 +16,13 @@ pub use accounts::{
     verify_account_password, verify_active_password,
 };
 pub use create::{commit_create, prepare_create};
+pub use import::{commit_import, prepare_import, PendingImport};
 pub use registry::{
     active_profile_id, audio_dir, data_dir, init, list, set_active, vault_location,
+};
+pub use setup::{
+    commit_account_setup, prepare_account_setup, prepare_imported_account_setup,
+    verify_server_sync_binding,
 };
 
 // Раздел 8 ТЗ: UserProfile, урезано под Iteration 1 — locale/timezone/
@@ -35,6 +42,10 @@ struct ProfileRecord {
     email: Option<String>,
     #[serde(default)]
     password_hash: Option<String>,
+    #[serde(default)]
+    server_sync_binding: Option<String>,
+    #[serde(default)]
+    local_only: bool,
 }
 
 #[derive(Clone, Serialize)]
@@ -45,6 +56,7 @@ pub struct ProfileDto {
     pub avatar_color: String,
     pub email: Option<String>,
     pub account_configured: bool,
+    pub local_only: bool,
 }
 
 impl From<&ProfileRecord> for ProfileDto {
@@ -55,6 +67,7 @@ impl From<&ProfileRecord> for ProfileDto {
             avatar_color: record.avatar_color.clone(),
             email: record.email.clone(),
             account_configured: record.email.is_some() && record.password_hash.is_some(),
+            local_only: record.local_only,
         }
     }
 }
@@ -67,7 +80,7 @@ pub struct ProfilesResponse {
     pub session_locked: bool,
 }
 
-#[derive(Serialize, Deserialize, Default)]
+#[derive(Clone, Serialize, Deserialize, Default)]
 struct ProfilesFile {
     profiles: Vec<ProfileRecord>,
     active_profile_id: Option<String>,
@@ -84,3 +97,12 @@ const PROFILES_FILENAME: &str = "profiles.json";
 const LEGACY_VAULT_FILENAME: &str = "vault.db";
 const LEGACY_KEYRING_USER: &str = "vault-key";
 const AVATAR_COLORS: &[&str] = &["#f2b463", "#7cb9e8", "#a3d9a5", "#e8a3c9", "#c9a3e8"];
+
+pub fn is_local_only(state: &ProfilesState, profile_id: &str) -> Result<bool, String> {
+    let file = state.file.lock().map_err(|e| e.to_string())?;
+    file.profiles
+        .iter()
+        .find(|record| record.id == profile_id)
+        .map(|record| record.local_only)
+        .ok_or_else(|| "account not found".to_string())
+}

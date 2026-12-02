@@ -9,6 +9,7 @@ import { usePlanItems } from "../shared/usePlanItems";
 import { commands, type PlanItem } from "../shared/commands";
 import { useLocale } from "../shared/useLocale";
 import { useReminders } from "../shared/useReminders";
+import { useUpdateDraftGuard } from "../shared/useUpdateDraftGuard";
 import {
   addDays,
   formatDayLabel,
@@ -125,6 +126,7 @@ export function DayView() {
   const calendarItems = useCalendarItems(calendarMonth);
   const calendarMarks = useMemo(() => buildCalendarMarks(calendarItems, reminders), [calendarItems, reminders]);
   const [draft, setDraft] = useState("");
+  useUpdateDraftGuard(draft.length > 0);
   const dailyItems = plan.items.filter((item) => !item.isLongRunning);
   const doneCount = dailyItems.filter((item) => item.status === "done").length;
 

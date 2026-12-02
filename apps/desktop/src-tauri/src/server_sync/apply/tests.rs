@@ -3,6 +3,9 @@
 use super::*;
 use crate::server_sync::test_support::sync_test_conn;
 
+#[path = "note_tests.rs"]
+mod notes;
+
 #[test]
 fn does_not_accept_partial_server_confirmation() {
     let error = validate_confirmed_count(0, 0, 1);

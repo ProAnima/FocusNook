@@ -1,0 +1,19 @@
+{
+  "bundle": {
+    "targets": [
+      "nsis"
+    ],
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./windows/preserve-app-data.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENBRDlDQzFDQ0VFN0Y3QUIKUldTcjkrZk9ITXpaeWo1eVowMkptc1dSWUlLM2pza3UxWmJyaXdEUHdrTnMwdTMzdmZrNVhsd2EK"
+    }
+  }
+}

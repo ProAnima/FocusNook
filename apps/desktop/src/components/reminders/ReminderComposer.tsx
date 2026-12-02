@@ -5,6 +5,7 @@ import { useAudioRecorder } from "../../shared/useAudioRecorder";
 import { useLocale } from "../../shared/useLocale";
 import { useSelectedMicrophone } from "../../shared/useSelectedMicrophone";
 import { ReminderCustomTimePicker } from "./ReminderCustomTimePicker";
+import { useUpdateDraftGuard } from "../../shared/useUpdateDraftGuard";
 
 function ReminderPresetPicker({
   disabled,
@@ -72,6 +73,7 @@ export function ReminderComposer({ onCreate, onCreateAudio }: ReminderComposerPr
   const { recording, error, start, stop } = useAudioRecorder(setAudioBase64, selectedDeviceId);
   const { t } = useLocale();
   const disabled = !(title.trim() || audioBase64) || recording;
+  useUpdateDraftGuard(title.length > 0 || audioBase64 !== null || recording || customOpen);
 
   function submit(triggerAtUtc: string) {
     const value = title.trim() || t("reminders.voiceDefaultTitle");

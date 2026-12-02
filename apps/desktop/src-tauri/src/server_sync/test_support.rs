@@ -69,6 +69,15 @@ pub(super) fn sync_test_conn() -> Connection {
     )
     .unwrap();
     conn.execute(
+        "CREATE TABLE sync_clock_state (
+            id INTEGER PRIMARY KEY CHECK (id = 0),
+            last_millis INTEGER NOT NULL,
+            last_counter INTEGER NOT NULL
+        )",
+        [],
+    )
+    .unwrap();
+    conn.execute(
         "CREATE TABLE sync_operation_deliveries (
             operation_id TEXT NOT NULL,
             remote_profile_id TEXT NOT NULL,

@@ -9,6 +9,8 @@ import { diagnosticsCommands } from "./diagnostics";
 import { syncCommands } from "./sync";
 import { serverSyncCommands } from "./serverSync";
 import { legalCommands } from "./legal";
+import { feedbackCommands } from "./feedback";
+import { updatesCommands } from "./updates";
 
 export * from "./types";
 
@@ -24,6 +26,8 @@ export const commands = {
   sync: syncCommands,
   serverSync: serverSyncCommands,
   legal: legalCommands,
+  feedback: feedbackCommands,
+  updates: updatesCommands,
 };
 
 // Одна фронтенд-сборка обслуживает и main, и reminder-alert окна (раздел 10

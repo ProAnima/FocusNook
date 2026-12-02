@@ -135,6 +135,36 @@ pub(crate) fn configure_active_account(
     profiles::configure_active_account(&state, &display_name, &email, &password)
 }
 
+// Tauri injects state by type; keeping these arguments preserves the JS contract.
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub(crate) async fn sign_in_existing_account(
+    app: tauri::AppHandle,
+    db: tauri::State<'_, db::Db>,
+    config: tauri::State<'_, crate::config::SyncProvidersConfig>,
+    hlc_state: tauri::State<'_, sync_log::HlcClockState>,
+    audio_key_state: tauri::State<'_, AudioKeyState>,
+    state: tauri::State<'_, profiles::ProfilesState>,
+    email: String,
+    password: String,
+) -> Result<profiles::ProfilesResponse, server_sync::onboarding::AccountSignInError> {
+    let response = server_sync::onboarding::sign_in_existing_account(
+        server_sync::onboarding::SignInContext {
+            app: &app,
+            db: &db,
+            config: &config,
+            profiles: &state,
+            hlc: &hlc_state,
+            audio: &audio_key_state,
+        },
+        &email,
+        &password,
+    )
+    .await?;
+    server_sync::spawn_best_effort(app);
+    Ok(response)
+}
+
 #[tauri::command]
 pub(crate) fn logout_account(
     state: tauri::State<profiles::ProfilesState>,

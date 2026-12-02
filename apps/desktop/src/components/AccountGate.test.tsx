@@ -23,12 +23,13 @@ describe("AccountGate", () => {
         onConfigure={vi.fn()}
         onCreate={vi.fn()}
         onSignIn={onSignIn}
+        onExistingSignIn={vi.fn()}
       />,
     );
 
-    await user.type(screen.getByLabelText("Пароль"), "StrongPass123");
+    await user.type(screen.getByLabelText("Пароль"), "Pass123");
     await user.click(screen.getByRole("button", { name: "Войти" }));
-    expect(onSignIn).toHaveBeenCalledWith("one", "StrongPass123");
+    expect(onSignIn).toHaveBeenCalledWith("one", "Pass123");
   });
 
   it("does not create an account when password confirmation differs", async () => {
@@ -42,6 +43,7 @@ describe("AccountGate", () => {
         onConfigure={onConfigure}
         onCreate={vi.fn()}
         onSignIn={vi.fn()}
+        onExistingSignIn={vi.fn()}
       />,
     );
 

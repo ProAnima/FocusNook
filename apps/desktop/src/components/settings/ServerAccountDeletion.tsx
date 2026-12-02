@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { commands } from "../../shared/commands";
 import { useLocale } from "../../shared/useLocale";
+import { runWithUpdateDraftGuard, useUpdateDraftGuard } from "../../shared/useUpdateDraftGuard";
 
 type Props = { refreshKey: number; onConnectionChange: () => void };
 
@@ -10,6 +11,7 @@ export function ServerAccountDeletion({ refreshKey, onConnectionChange }: Props)
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  useUpdateDraftGuard(password.length > 0 || busy);
 
   const refresh = useCallback(() => {
     commands.serverSync.status()
@@ -28,7 +30,7 @@ export function ServerAccountDeletion({ refreshKey, onConnectionChange }: Props)
     setBusy(true);
     setError(false);
     try {
-      await commands.serverSync.deleteAccount(password);
+      await runWithUpdateDraftGuard(() => commands.serverSync.deleteAccount(password));
       setAvailable(false);
       setPassword("");
       onConnectionChange();

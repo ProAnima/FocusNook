@@ -3,6 +3,7 @@
   /* Полностью непрозрачные поверхности — прозрачным остаётся только край
      окна за пределами скруглённой карточки (см. App.css .overlay-shell). */
   --surface-gradient: linear-gradient(165deg, #ffffff 0%, #f4f5fa 100%);
+  --surface-solid: #f4f5fa;
   --surface-border: rgba(15, 15, 30, 0.08);
   --shadow-soft: 0 24px 48px rgba(20, 20, 45, 0.14), 0 2px 8px rgba(20, 20, 45, 0.06);
   --text-primary: #16161f;
@@ -27,15 +28,16 @@
 
 [data-theme="dark"] {
   --surface-gradient: linear-gradient(165deg, #20202f 0%, #121218 100%);
+  --surface-solid: #121218;
   --surface-border: rgba(255, 255, 255, 0.07);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #f4f4f7;
-  --text-secondary: #a3a3b3;
-  --text-tertiary: #89899a;
+  --text-secondary: #aaaab9;
+  --text-tertiary: #a4a4b1;
   --divider: rgba(255, 255, 255, 0.06);
   --control-bg: rgba(255, 255, 255, 0.05);
   --control-bg-hover: rgba(255, 255, 255, 0.1);
-  --accent: #7c8fff;
+  --accent: #8e9fff;
   --accent-contrast: #10121a;
   --accent-soft-bg: rgba(124, 143, 255, 0.16);
   --accent-soft-border: rgba(124, 143, 255, 0.42);
@@ -43,7 +45,7 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ed8982;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --shader-opacity: 0;
   --bg-blob-opacity: 0;
@@ -51,21 +53,22 @@
 
 /* "Живые" темы: та же структура переменных, что у dark (тёмная база — на ней
    размытые цветные пятна фона читаются лучше всего), плюс --bg-blob-a/b —
-   их использует .overlay-shell::before/::after в App.css. Семантические
+   они доступны CSS fallback в styles/live-background.css. Семантические
    цвета (success/warning/danger) и служебные (divider/control-bg) намеренно
    переиспользуют значения dark — это одна и та же "тёмная семья" тем, и
    разъезжаться в семантике (что green/red означают) смысла нет. */
 [data-theme="aurora"] {
   --surface-gradient: linear-gradient(165deg, #202448 0%, #101321 100%);
+  --surface-solid: #101321;
   --surface-border: rgba(139, 125, 255, 0.18);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #f3f5ff;
-  --text-secondary: #bcc4df;
-  --text-tertiary: #969fbd;
+  --text-secondary: #dce0ee;
+  --text-tertiary: #d2d7e5;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
-  --accent: #9e93ff;
+  --accent: #d7d3ff;
   --accent-contrast: #101321;
   --accent-soft-bg: rgba(124, 144, 255, 0.17);
   --accent-soft-border: rgba(139, 125, 255, 0.44);
@@ -73,27 +76,28 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffccc7;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #8b7dff;
   --bg-blob-b: #34e0ba;
   --bg-blob-opacity: 0.3;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.42;
+  --shader-opacity: 0.29;
   --shader-blend-mode: screen;
 }
 
 [data-theme="sunset"] {
   --surface-gradient: linear-gradient(165deg, #2d1f32 0%, #15121d 100%);
+  --surface-solid: #15121d;
   --surface-border: rgba(255, 123, 111, 0.18);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #fff4ee;
-  --text-secondary: #d9bab0;
-  --text-tertiary: #ae9199;
+  --text-secondary: #e4cdc6;
+  --text-tertiary: #d8c5c9;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
-  --accent: #ff977d;
+  --accent: #ffb9a8;
   --accent-contrast: #15121d;
   --accent-soft-bg: rgba(255, 123, 111, 0.17);
   --accent-soft-border: rgba(255, 151, 125, 0.44);
@@ -101,27 +105,28 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffb8b2;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #ff7b6f;
   --bg-blob-b: #ffd166;
   --bg-blob-opacity: 0.26;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.36;
+  --shader-opacity: 0.24;
   --shader-blend-mode: screen;
 }
 
 [data-theme="ocean"] {
   --surface-gradient: linear-gradient(165deg, #123044 0%, #081722 100%);
+  --surface-solid: #081722;
   --surface-border: rgba(49, 182, 214, 0.18);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #eefaff;
-  --text-secondary: #abcbd5;
-  --text-tertiary: #86a8b4;
+  --text-secondary: #cde0e6;
+  --text-tertiary: #c5d8df;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
-  --accent: #5ad7e8;
+  --accent: #8ae3ef;
   --accent-contrast: #081722;
   --accent-soft-bg: rgba(49, 182, 214, 0.17);
   --accent-soft-border: rgba(90, 215, 232, 0.42);
@@ -129,27 +134,28 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffc7c2;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #31b6d6;
   --bg-blob-b: #27e2aa;
   --bg-blob-opacity: 0.27;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.38;
+  --shader-opacity: 0.26;
   --shader-blend-mode: screen;
 }
 
 [data-theme="forest"] {
   --surface-gradient: linear-gradient(165deg, #1b2d20 0%, #0d1711 100%);
+  --surface-solid: #0d1711;
   --surface-border: rgba(103, 201, 122, 0.17);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #f0f7ef;
-  --text-secondary: #b7cab7;
-  --text-tertiary: #90a793;
+  --text-secondary: #c8d7c8;
+  --text-tertiary: #c1cfc1;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
-  --accent: #8bd779;
+  --accent: #98db88;
   --accent-contrast: #0d1711;
   --accent-soft-bg: rgba(103, 201, 122, 0.17);
   --accent-soft-border: rgba(139, 215, 121, 0.4);
@@ -157,23 +163,24 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffb9b3;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #67c97a;
   --bg-blob-b: #d7bb61;
   --bg-blob-opacity: 0.25;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.34;
+  --shader-opacity: 0.23;
   --shader-blend-mode: screen;
 }
 
 [data-theme="glacier"] {
   --surface-gradient: linear-gradient(165deg, #17253a 0%, #0b1520 100%);
+  --surface-solid: #0b1520;
   --surface-border: rgba(168, 231, 255, 0.17);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #f2fbff;
-  --text-secondary: #b4cfe0;
-  --text-tertiary: #7895a6;
+  --text-secondary: #bad3e2;
+  --text-tertiary: #b4cbd7;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
@@ -185,27 +192,28 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffb5ae;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #a8e7ff;
   --bg-blob-b: #74a8ff;
   --bg-blob-opacity: 0.23;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.32;
+  --shader-opacity: 0.22;
   --shader-blend-mode: screen;
 }
 
 [data-theme="nebula"] {
   --surface-gradient: linear-gradient(165deg, #241d3f 0%, #111122 100%);
+  --surface-solid: #111122;
   --surface-border: rgba(194, 119, 255, 0.17);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #f7f2ff;
-  --text-secondary: #cab9df;
-  --text-tertiary: #a18db7;
+  --text-secondary: #ddd2eb;
+  --text-tertiary: #d5cae1;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
-  --accent: #c98cff;
+  --accent: #e2c2ff;
   --accent-contrast: #111122;
   --accent-soft-bg: rgba(194, 119, 255, 0.16);
   --accent-soft-border: rgba(194, 119, 255, 0.4);
@@ -213,27 +221,28 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffbfb9;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #c277ff;
   --bg-blob-b: #5fd0ff;
   --bg-blob-opacity: 0.27;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.39;
+  --shader-opacity: 0.27;
   --shader-blend-mode: screen;
 }
 
 [data-theme="ember"] {
   --surface-gradient: linear-gradient(165deg, #301c20 0%, #151114 100%);
+  --surface-solid: #151114;
   --surface-border: rgba(255, 115, 95, 0.17);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #fff3ee;
-  --text-secondary: #d8bcb4;
-  --text-tertiary: #ae918d;
+  --text-secondary: #ddc5be;
+  --text-tertiary: #d3beba;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
-  --accent: #ff9a72;
+  --accent: #ffaf90;
   --accent-contrast: #151114;
   --accent-soft-bg: rgba(255, 115, 95, 0.16);
   --accent-soft-border: rgba(255, 154, 114, 0.4);
@@ -241,23 +250,24 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffada6;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #ff735f;
   --bg-blob-b: #ffc247;
   --bg-blob-opacity: 0.24;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.34;
+  --shader-opacity: 0.23;
   --shader-blend-mode: screen;
 }
 
 [data-theme="prism"] {
   --surface-gradient: linear-gradient(165deg, #1a2335 0%, #10131e 100%);
+  --surface-solid: #10131e;
   --surface-border: rgba(102, 240, 209, 0.16);
   --shadow-soft: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --text-primary: #f1fbfb;
-  --text-secondary: #b7c8d7;
-  --text-tertiary: #7d8ea3;
+  --text-secondary: #ccd8e3;
+  --text-tertiary: #c1cfdc;
   --divider: rgba(255, 255, 255, 0.065);
   --control-bg: rgba(255, 255, 255, 0.055);
   --control-bg-hover: rgba(255, 255, 255, 0.11);
@@ -269,12 +279,12 @@
   --success-soft-bg: rgba(99, 210, 155, 0.14);
   --warning: #f2b463;
   --warning-soft-bg: rgba(242, 180, 99, 0.14);
-  --danger: #e8685f;
+  --danger: #ffbeb8;
   --danger-soft-bg: rgba(232, 104, 95, 0.16);
   --bg-blob-a: #66f0d1;
   --bg-blob-b: #ff78c8;
   --bg-blob-opacity: 0.28;
   --bg-blob-blend: screen;
-  --shader-opacity: 0.37;
+  --shader-opacity: 0.25;
   --shader-blend-mode: screen;
 }

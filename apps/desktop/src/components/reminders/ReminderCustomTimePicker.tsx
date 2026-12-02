@@ -5,6 +5,7 @@ import { useLocale } from "../../shared/useLocale";
 import { CalendarPopover } from "../CalendarPopover";
 import { TimeStepper } from "./TimeStepper";
 import { DEFAULT_CUSTOM_OFFSET_MINUTES, computeValidTriggerIso, defaultCustomTime } from "./reminderTime";
+import { useUpdateDraftGuard } from "../../shared/useUpdateDraftGuard";
 
 function useCustomTime() {
   const [initial] = useState(defaultCustomTime);
@@ -102,6 +103,7 @@ interface ReminderCustomTimePickerProps {
 export function ReminderCustomTimePicker({ disabled, onSubmit, onCancel }: ReminderCustomTimePickerProps) {
   const { t } = useLocale();
   const time = useCustomTime();
+  useUpdateDraftGuard(true);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();

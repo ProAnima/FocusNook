@@ -72,6 +72,10 @@ vi.mock("./shared/commands", () => {
         setNoteFolderSort: reject,
       },
       diagnostics: { export: reject },
+      updates: {
+        status: () => Promise.resolve({ phase: "idle", offer: null, received: 0, error: null, lastChecked: null }),
+        check: reject, download: reject, cancel: reject, install: reject, openDownload: reject,
+      },
       serverSync: {
         onCompleted: () => Promise.resolve(() => {}),
         onFailed: () => Promise.resolve(() => {}),

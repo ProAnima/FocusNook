@@ -1,5 +1,5 @@
 use super::protocol::ServerAccountSession;
-use crate::config;
+use crate::{config, profiles};
 use rusqlite::Connection;
 #[cfg(target_os = "android")]
 use rusqlite::{params, OptionalExtension};
@@ -13,6 +13,8 @@ const SERVER_SYNC_KEY_PREFIX: &str = "vds_server";
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct ServerSyncCredentials {
+    #[serde(default)]
+    pub(super) local_account_binding: Option<String>,
     #[serde(default)]
     pub(super) account_email: Option<String>,
     #[serde(default)]
@@ -110,6 +112,7 @@ pub(super) fn store_credentials(
     media_key: Option<String>,
 ) -> Result<(), String> {
     let credentials = ServerSyncCredentials {
+        local_account_binding: None,
         account_email: account.map(|value| value.email.clone()),
         account_user_id: account.map(|value| value.user_id.clone()),
         device_id: normalize_token(device_id)?,
@@ -118,7 +121,15 @@ pub(super) fn store_credentials(
         media_key,
         token: normalize_token(token)?,
     };
-    let raw = serde_json::to_string(&credentials).map_err(|e| e.to_string())?;
+    store_credentials_record(conn, profile_id, &credentials)
+}
+
+pub(super) fn store_credentials_record(
+    conn: Option<&Connection>,
+    profile_id: &str,
+    credentials: &ServerSyncCredentials,
+) -> Result<(), String> {
+    let raw = serde_json::to_string(credentials).map_err(|e| e.to_string())?;
     store_credentials_raw(conn, profile_id, &raw)
 }
 
@@ -248,6 +259,47 @@ pub(super) fn status_for_profile(
     })
 }
 
+pub(super) fn status_for_sync_profile(
+    profiles_state: &profiles::ProfilesState,
+    conn: Option<&Connection>,
+    profile_id: &str,
+    configured: bool,
+    message: Option<String>,
+) -> Result<ServerSyncStatus, String> {
+    status_for_sync_profile_with(profiles_state, profile_id, || {
+        status_for_profile(conn, profile_id, configured, message)
+    })
+}
+
+fn status_for_sync_profile_with(
+    profiles_state: &profiles::ProfilesState,
+    profile_id: &str,
+    load: impl FnOnce() -> Result<ServerSyncStatus, String>,
+) -> Result<ServerSyncStatus, String> {
+    if profiles::is_local_only(profiles_state, profile_id)? {
+        return Ok(local_only_status());
+    }
+    let status = load();
+    // A slow OS credential read may overlap the profile being archived.
+    if profiles::is_local_only(profiles_state, profile_id)? {
+        return Ok(local_only_status());
+    }
+    status
+}
+
+fn local_only_status() -> ServerSyncStatus {
+    ServerSyncStatus {
+        available: false,
+        account_email: None,
+        account_user_id: None,
+        connected: false,
+        display_name: None,
+        endpoint: None,
+        media_ready: false,
+        message: Some("local_only".to_string()),
+    }
+}
+
 pub(super) fn endpoint_from_config(
     config_state: &config::SyncProvidersConfig,
 ) -> Result<String, String> {
@@ -279,6 +331,45 @@ mod tests {
 
     fn unique_profile_id() -> String {
         format!("server-sync-test-{}", uuid::Uuid::now_v7())
+    }
+
+    #[test]
+    fn local_only_status_is_redacted_even_with_unreadable_stored_credentials() -> Result<(), String>
+    {
+        let (state, id) = super::super::active_account::test_profile_state(true)?;
+        let loaded = std::cell::Cell::new(false);
+        let status = status_for_sync_profile_with(&state, &id, || {
+            loaded.set(true);
+            Err("synthetic unreadable credentials".into())
+        })?;
+        assert!(!loaded.get());
+        assert_eq!(
+            status,
+            ServerSyncStatus {
+                available: false,
+                connected: false,
+                media_ready: false,
+                account_email: None,
+                account_user_id: None,
+                display_name: None,
+                endpoint: None,
+                message: Some("local_only".into()),
+            }
+        );
+        std::fs::remove_dir_all(profiles::data_dir(&state)).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn normal_profile_preserves_credential_read_errors() -> Result<(), String> {
+        let (state, id) = super::super::active_account::test_profile_state(false)?;
+        let loaded = std::cell::Cell::new(false);
+        let result = status_for_sync_profile_with(&state, &id, || {
+            loaded.set(true);
+            Err("synthetic unreadable credentials".into())
+        });
+        assert!(loaded.get());
+        assert_eq!(result, Err("synthetic unreadable credentials".into()));
+        std::fs::remove_dir_all(profiles::data_dir(&state)).map_err(|e| e.to_string())
     }
 
     #[test]
@@ -346,6 +437,7 @@ mod tests {
     #[test]
     fn account_credentials_use_user_id_as_shared_server_profile() {
         let credentials = ServerSyncCredentials {
+            local_account_binding: None,
             account_email: Some("user@example.com".to_string()),
             account_user_id: Some("account-user-id".to_string()),
             device_id: "desktop-device".to_string(),
