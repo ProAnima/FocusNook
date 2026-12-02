@@ -1,11 +1,11 @@
 use super::account::ensure_local_device_id;
-use super::authentication::{authenticate_account, AuthenticationError};
+use super::authentication::{authenticate_account, AccountAction, AuthenticationError};
 use super::credentials::{
     delete_credentials, endpoint_from_config, store_credentials_record, ServerSyncCredentials,
 };
 use super::protocol::ServerAccountSession;
 use super::{begin_active_account_change, SYNC_RUN_GATE};
-use crate::{blob_crypto, config, db, profiles, sync_log, AudioKeyState};
+use crate::{config, db, profiles, sync_log, AudioKeyState};
 use serde::Serialize;
 mod isolation;
 mod staging;
@@ -16,6 +16,8 @@ use vault_owner::has_local_data;
 #[serde(tag = "code", rename_all = "camelCase")]
 pub enum AccountSignInError {
     InvalidCredentials,
+    /// The account was created before client-side keys (ADR 0012) and must be re-created.
+    AccountResetRequired,
     RateLimited,
     Unavailable,
     LocalSetupFailed,
@@ -25,6 +27,7 @@ impl From<AuthenticationError> for AccountSignInError {
     fn from(error: AuthenticationError) -> Self {
         match error {
             AuthenticationError::Unauthorized => Self::InvalidCredentials,
+            AuthenticationError::AccountResetRequired => Self::AccountResetRequired,
             AuthenticationError::HttpStatus(429) => Self::RateLimited,
             _ => Self::Unavailable,
         }
@@ -106,16 +109,15 @@ pub async fn sign_in_existing_account(
         };
         (isolate, id)
     };
-    let (token, account) = authenticate_account(
+    let authenticated = authenticate_account(
         &endpoint,
-        "/v1/accounts/login",
+        AccountAction::Login,
         email.trim(),
         password,
-        None,
         &device_id,
-        false,
     )
     .await?;
+    let account = authenticated.session;
     if setup_profile_id(context.profiles)? != profile_id {
         return Err(AccountSignInError::LocalSetupFailed);
     }
@@ -126,9 +128,9 @@ pub async fn sign_in_existing_account(
         account_user_id: Some(account.user_id.clone()),
         display_name: Some(account.display_name.clone()),
         endpoint,
-        token,
+        token: authenticated.token,
         device_id,
-        media_key: Some(blob_crypto::derive_media_key(&account.email, password)),
+        data_key: Some(authenticated.data_key),
     };
     if isolate {
         finish_isolated(context, &profile_id, &account, password, credentials)

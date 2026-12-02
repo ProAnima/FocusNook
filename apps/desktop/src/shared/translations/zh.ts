@@ -13,6 +13,7 @@ const zhAccount = {
   "account.existingLocalData": "此设备已有本地数据。请先为这些数据设置本地账户，再在设置中连接同步。",
   "account.existingHint": "请输入邮箱和密码。账户数据将自动下载。原有记录会单独保留为“本地数据”，使用相同密码打开。",
   "account.invalidCredentials": "邮箱或密码不正确。请检查后重试。",
+  "account.resetRequired": "此同步账户创建于加密更新之前，需要重新创建。请联系服务器管理员。",
   "account.serverUnavailable": "无法连接服务器。请检查网络连接后重试。",
   "account.signingIn": "正在登录…",
   "account.backToCreate": "创建新账户",

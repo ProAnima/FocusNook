@@ -1,6 +1,23 @@
 #![allow(clippy::unwrap_used)]
 
+use super::protocol::RemoteOperation;
+use crate::blob_crypto::{self, TEST_DATA_KEY};
+use planner_sync::crypto::{seal_operation, OperationAad};
 use rusqlite::Connection;
+
+/// Replaces a test operation's plaintext JSON payload with what a client really sends:
+/// the payload sealed with `TEST_DATA_KEY` and bound to the operation (ADR 0012).
+pub(crate) fn sealed(mut operation: RemoteOperation) -> RemoteOperation {
+    let aad = OperationAad {
+        entity_type: &operation.entity_type,
+        entity_id: &operation.entity_id,
+        operation_id: &operation.operation_id,
+    };
+    let key = blob_crypto::data_key(TEST_DATA_KEY).unwrap();
+    let payload = seal_operation(&key, aad, operation.payload_ciphertext.as_bytes()).unwrap();
+    operation.payload_ciphertext = payload;
+    operation
+}
 
 pub(super) fn sync_test_conn() -> Connection {
     let conn = Connection::open_in_memory().unwrap();

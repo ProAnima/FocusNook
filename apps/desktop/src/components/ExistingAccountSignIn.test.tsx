@@ -53,6 +53,7 @@ describe("existing account on first launch", () => {
   it.each([
     ["rateLimited", "Подождите 15 минут"],
     ["existingLocalData", "уже есть локальные данные"],
+    ["accountResetRequired", "нужно создать заново"],
   ])("explains the %s recovery path", async (code, message) => {
     renderSetup(vi.fn().mockRejectedValue({ code }));
     const user = await enterExistingAccount();

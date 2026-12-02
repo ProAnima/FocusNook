@@ -42,9 +42,12 @@ There are three distinct layers:
 2. Sync payloads are encrypted on the client with AES-256-GCM before upload.
 3. The server encrypts the already encrypted sync payload again at rest.
 
-The client sync media key is derived from normalized account email and password with Argon2id. The
-server does not store this media key. This keeps a VDS database dump from directly exposing media
-content, while still allowing a second device to decrypt media after the same account login.
+Since ADR 0012 the content key comes from the account's random data key (HKDF), and the format
+is `FNS2 | nonce (96 random bits) | AES-256-GCM`. The server stores the data key only wrapped with
+a key derived from the password, which it never receives: neither a VDS database dump nor the
+operator can decrypt media. A second device gets the same data key by unwrapping it after signing
+in with the same password. Operation payloads use the same key and are additionally bound to their
+entity and operation id.
 
 Android currently has the same sync encryption, but local Android audio at rest is still limited by
 the existing mobile vault/keystore backlog.
@@ -95,4 +98,5 @@ Download flow:
 - Add Android local keystore-backed at-rest encryption for downloaded media.
 - Add quota UI before enabling image/file uploads by default.
 - Add chunk manifests before allowing large binary files.
-- Add media-key rotation if the product later supports password changes with preserved old media.
+- Password change: re-wrap the data key with the new password and send the new auth key; media
+  does not need re-encryption (ADR 0012).

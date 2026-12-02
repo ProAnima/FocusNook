@@ -9,6 +9,7 @@ function signInErrorCode(error: unknown): string | null {
 
 const ERROR_KEYS = {
   invalidCredentials: "account.invalidCredentials",
+  accountResetRequired: "account.resetRequired",
   unavailable: "account.serverUnavailable",
   rateLimited: "account.rateLimited",
   existingLocalData: "account.existingLocalData",

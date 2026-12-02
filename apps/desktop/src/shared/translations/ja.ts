@@ -13,6 +13,7 @@ const jaAccount = {
   "account.existingLocalData": "この端末には既にローカルデータがあります。まずそのデータ用のローカルアカウントを設定し、設定画面から同期を有効にしてください。",
   "account.existingHint": "メールアドレスとパスワードを入力してください。アカウントのデータは自動的に読み込まれます。以前の記録はローカルデータとして別に保存され、同じパスワードで開けます。",
   "account.invalidCredentials": "メールアドレスまたはパスワードが違います。確認してもう一度お試しください。",
+  "account.resetRequired": "この同期アカウントは暗号化の更新前に作成されたため、作り直す必要があります。サーバー管理者に連絡してください。",
   "account.serverUnavailable": "サーバーに接続できません。インターネット接続を確認して再度お試しください。",
   "account.signingIn": "ログイン中…",
   "account.backToCreate": "新しいアカウントを作成",

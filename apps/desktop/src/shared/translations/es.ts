@@ -13,6 +13,7 @@ const esAccount = {
   "account.existingLocalData": "Este dispositivo ya contiene datos locales. Primero configura una cuenta local para ellos y luego activa la sincronización en Ajustes.",
   "account.existingHint": "Introduce tu email y contraseña. Tus datos se descargarán automáticamente. Los registros anteriores quedan separados en Datos locales, con la misma contraseña.",
   "account.invalidCredentials": "Correo o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.",
+  "account.resetRequired": "Esta cuenta de sincronización se creó antes de la actualización del cifrado y debe crearse de nuevo. Contacta con el administrador del servidor.",
   "account.serverUnavailable": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
   "account.signingIn": "Iniciando sesión…",
   "account.backToCreate": "Crear una cuenta nueva",

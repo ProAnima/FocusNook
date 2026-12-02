@@ -120,7 +120,7 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `sync_log.rs` | Журнал операций, HLC-часы, идентичность устройства. |
 | `sync_snapshot.rs`, `sync_status.rs` | Полный снимок для первичной выгрузки; статус готовности синхронизации. |
 | `server_sync/` | Клиент VDS (см. ниже). |
-| `sync_blobs.rs`, `blob_crypto.rs`, `audio_crypto.rs` | Очередь вложений (аудио), шифрование вложений и аудио на диске. |
+| `sync_blobs.rs`, `blob_crypto.rs`, `audio_crypto.rs` | Очередь вложений (аудио); `blob_crypto` — адаптер к `planner_sync::crypto` (ключ данных в hex из учётных данных); локальное шифрование аудио на диске. |
 | `android_vault_key.rs` | Ключ vault в Android Keystore (на десктопе — заглушка с той же сигнатурой). |
 | `diagnostics.rs` | Экспорт диагностики без пользовательского содержимого. |
 | `config.rs` | Локальный `sync_providers.json`: эндпоинт VDS (`server.endpoint`, по умолчанию `https://focus.proanima.net`); OAuth-учётки Google/Yandex читаются только фичей `cloud-providers`. |
@@ -173,6 +173,7 @@ ResizeObserver: если вместе не помещаются, кнопки с
 |---|---|
 | `planner-sync/src/hlc.rs` | `Hlc`: строковая форма `2026-07-04T12:10:22.003Z-0004-device`, разбор, порядок; `ClockState::tick/observe` — правила часов без хранения. |
 | `planner-sync/src/time.rs` | UTC-метки `YYYY-MM-DDTHH:MM:SS.mmmZ` ↔ миллисекунды (алгоритмы Хинанта). |
+| `planner-sync/src/crypto/` | Иерархия ключей и шифрование содержимого (ADR 0012): `PasswordKeys` (ключ входа и ключ-обёртка из пароля), `DataKey` (случайный ключ данных), `seal/open_operation` (AAD = сущность и id операции), `seal/open_blob`. Модель «сервер слеп» — `tests/server_blind.rs`. |
 | `planner-sync/src/protocol.rs` | Тела запросов и ответов `/v1/accounts`, `/v1/devices`, `/v1/sync/*`, `/v1/blobs` — одни типы для клиента и сервера. |
 
 Крейт без I/O и async: desktop хранит состояние часов в SQLite (`sync_log.rs`), сервер — проверяет HLC (`routes/operations.rs`). Подключается path-зависимостью; у desktop и сервера свои `Cargo.lock`. Решение — [ADR 0011](adr/0011-shared-crate-planner-sync.md).

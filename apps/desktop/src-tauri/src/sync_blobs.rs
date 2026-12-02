@@ -244,7 +244,7 @@ pub fn upload_request(
     remote_profile_id: &str,
     audio_dir: &Path,
     audio_key: Option<&str>,
-    media_key: &str,
+    data_key: &str,
     record: &BlobRecord,
 ) -> Result<UploadBlobRequest, String> {
     let bytes = sync_ciphertext_for_upload(
@@ -252,7 +252,7 @@ pub fn upload_request(
         local_profile_id,
         audio_dir,
         audio_key,
-        media_key,
+        data_key,
         record,
     )?;
     let sha256 = blob_crypto::sha256_hex(&bytes);
@@ -270,7 +270,7 @@ fn sync_ciphertext_for_upload(
     profile_id: &str,
     audio_dir: &Path,
     audio_key: Option<&str>,
-    media_key: &str,
+    data_key: &str,
     record: &BlobRecord,
 ) -> Result<Vec<u8>, String> {
     if let Some(existing) = read_cached_upload(conn, profile_id, &record.blob_id, record)? {
@@ -281,7 +281,7 @@ fn sync_ciphertext_for_upload(
         Some(key) => audio_crypto::read_and_migrate(&path, key)?,
         None => fs::read(path).map_err(|e| e.to_string())?,
     };
-    let encrypted = blob_crypto::encrypt(media_key, &plaintext)?;
+    let encrypted = blob_crypto::encrypt(data_key, &plaintext)?;
     cache_upload(conn, profile_id, &record.blob_id, &encrypted)?;
     Ok(encrypted)
 }
@@ -308,7 +308,7 @@ pub fn materialize_download(
     profile_id: &str,
     audio_dir: &Path,
     audio_key: Option<&str>,
-    media_key: &str,
+    data_key: &str,
     blob_id: &str,
     response: &DownloadBlobResponse,
 ) -> Result<(), String> {
@@ -321,7 +321,7 @@ pub fn materialize_download(
     if blob_crypto::sha256_hex(&encrypted) != response.sha256 {
         return Err("downloaded sync blob checksum mismatch".to_string());
     }
-    let plaintext = blob_crypto::decrypt(media_key, &encrypted)?;
+    let plaintext = blob_crypto::decrypt(data_key, &encrypted)?;
     let path = audio_file_path(audio_dir, blob_id)?;
     if path.exists() {
         if let Ok(existing) = local_plaintext(&path, audio_key) {
@@ -466,7 +466,7 @@ mod tests {
         let record = blob_for_audio(&conn, "profile", "voice.webm")
             .unwrap()
             .unwrap();
-        let media_key = blob_crypto::derive_media_key("a@example.com", "password");
+        let data_key = blob_crypto::TEST_DATA_KEY.to_string();
 
         let first = upload_request(
             &conn,
@@ -474,7 +474,7 @@ mod tests {
             "remote-profile",
             &dir,
             None,
-            &media_key,
+            &data_key,
             &record,
         )
         .unwrap();
@@ -484,7 +484,7 @@ mod tests {
             "remote-profile",
             &dir,
             None,
-            &media_key,
+            &data_key,
             &record,
         )
         .unwrap();
@@ -545,10 +545,10 @@ mod tests {
         let record = blob_for_audio(&conn, "profile", "picture.png")
             .unwrap()
             .unwrap();
-        let media_key = blob_crypto::derive_media_key("a@example.com", "password");
+        let data_key = blob_crypto::TEST_DATA_KEY.to_string();
 
         let request =
-            upload_request(&conn, "profile", "remote", &dir, None, &media_key, &record).unwrap();
+            upload_request(&conn, "profile", "remote", &dir, None, &data_key, &record).unwrap();
 
         assert_eq!(request.content_type, "image/png");
         assert!(!request.bytes_base64.contains("png bytes"));
@@ -577,7 +577,7 @@ mod tests {
         let plaintext = b"audio recorded on device A";
         let sender_key = "device-a-vault-key";
         let receiver_key = "device-b-vault-key";
-        let media_key = blob_crypto::derive_media_key("a@example.com", "password");
+        let data_key = blob_crypto::TEST_DATA_KEY.to_string();
         fs::write(
             sender_dir.join(blob_id),
             audio_crypto::encrypt(sender_key, plaintext).unwrap(),
@@ -594,7 +594,7 @@ mod tests {
             "account-profile",
             &sender_dir,
             Some(sender_key),
-            &media_key,
+            &data_key,
             &record,
         )
         .unwrap();
@@ -611,7 +611,7 @@ mod tests {
             "profile-b",
             &receiver_dir,
             Some(receiver_key),
-            &media_key,
+            &data_key,
             blob_id,
             &response,
         )
@@ -634,10 +634,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("focusnook-repair-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&dir).unwrap();
         let blob_id = "repair.webm";
-        let media_key = "shared-media-key";
+        let data_key = blob_crypto::TEST_DATA_KEY;
         let receiver_key = "receiver-vault-key";
         let plaintext = b"server copy wins after local corruption";
-        let encrypted = blob_crypto::encrypt(media_key, plaintext).unwrap();
+        let encrypted = blob_crypto::encrypt(data_key, plaintext).unwrap();
         fs::write(dir.join(blob_id), b"corrupt local bytes").unwrap();
         let response = DownloadBlobResponse {
             blob_id: String::new(),
@@ -652,7 +652,7 @@ mod tests {
             "profile",
             &dir,
             Some(receiver_key),
-            media_key,
+            data_key,
             blob_id,
             &response,
         )

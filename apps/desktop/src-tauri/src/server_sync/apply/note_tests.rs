@@ -1,8 +1,9 @@
 use super::super::*;
+use crate::blob_crypto::TEST_DATA_KEY;
 use crate::notes;
 use crate::server_sync::journal::ready_unsynced_operations;
 use crate::server_sync::payload::client_operation;
-use crate::server_sync::test_support::sync_test_conn;
+use crate::server_sync::test_support::{sealed, sync_test_conn};
 use crate::sync_log::{Hlc, HlcClock};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde_json::json;
@@ -13,7 +14,6 @@ const PROFILE: &str = "local-profile";
 const REMOTE_PROFILE: &str = "account-profile";
 const DESKTOP: &str = "desktop-device";
 const PHONE: &str = "phone-device";
-const MEDIA_KEY: &str = "note-sync-test-key";
 
 fn clock(conn: &Connection, device: &str) -> TestResult<HlcClock> {
     Ok(HlcClock::load(conn, device.to_string())?)
@@ -23,7 +23,7 @@ fn outgoing(conn: &Connection) -> TestResult<Vec<RemoteOperation>> {
     ready_unsynced_operations(conn, PROFILE, REMOTE_PROFILE)?
         .iter()
         .map(|operation| {
-            let wire = client_operation(operation, Some(MEDIA_KEY))?;
+            let wire = client_operation(operation, TEST_DATA_KEY)?;
             Ok(RemoteOperation {
                 created_at: None,
                 payload_key_id: None,
@@ -45,7 +45,7 @@ fn outgoing(conn: &Connection) -> TestResult<Vec<RemoteOperation>> {
 fn receive(conn: &Connection, device: &str, operations: &[RemoteOperation]) -> TestResult {
     let mut clock = clock(conn, device)?;
     for operation in operations {
-        apply_remote_operation(conn, PROFILE, device, operation, Some(MEDIA_KEY))?;
+        apply_remote_operation(conn, PROFILE, device, operation, TEST_DATA_KEY)?;
         mark_delivered(
             conn,
             REMOTE_PROFILE,
@@ -326,7 +326,7 @@ fn own_audio_note_replay_registers_inbox_and_materializes_readable_audio() -> Te
         std::env::temp_dir().join(format!("focusnook-own-audio-{}", uuid::Uuid::now_v7())),
     );
     let patch = json!({ "kind": "audio", "audioPath": "own-voice.webm", "groupId": null });
-    let operation = RemoteOperation {
+    let operation = sealed(RemoteOperation {
         created_at: None,
         payload_key_id: None,
         payload_nonce: None,
@@ -336,12 +336,9 @@ fn own_audio_note_replay_registers_inbox_and_materializes_readable_audio() -> Te
         hlc: "2026-07-07T10:00:00.000Z-0000-desktop-device".to_string(),
         op: "create".to_string(),
         operation_id: "own-audio-create".to_string(),
-        payload_ciphertext: STANDARD.encode(crate::blob_crypto::encrypt(
-            MEDIA_KEY,
-            patch.to_string().as_bytes(),
-        )?),
+        payload_ciphertext: patch.to_string(),
         schema_version: 1,
-    };
+    });
     receive(&conn, DESKTOP, std::slice::from_ref(&operation))?;
     // This is the inbox consumed by engine::download_pending_blobs, independent of
     // apply_exchange_response's returned attachment list.
@@ -349,7 +346,7 @@ fn own_audio_note_replay_registers_inbox_and_materializes_readable_audio() -> Te
         sync_blobs::pending_downloads(&conn, PROFILE)?,
         ["own-voice.webm"]
     );
-    let encrypted = crate::blob_crypto::encrypt(MEDIA_KEY, b"synthetic audio bytes")?;
+    let encrypted = crate::blob_crypto::encrypt(TEST_DATA_KEY, b"synthetic audio bytes")?;
     let response = sync_blobs::DownloadBlobResponse {
         blob_id: String::new(),
         bytes_base64: STANDARD.encode(&encrypted),
@@ -362,7 +359,7 @@ fn own_audio_note_replay_registers_inbox_and_materializes_readable_audio() -> Te
         PROFILE,
         &directory.0,
         Some("restored-vault-test-key"),
-        MEDIA_KEY,
+        TEST_DATA_KEY,
         "own-voice.webm",
         &response,
     )?;

@@ -24,8 +24,10 @@ pub(super) struct ServerSyncCredentials {
     pub(super) endpoint: String,
     #[serde(default)]
     pub(super) display_name: Option<String>,
+    /// Hex of the account's random data key (ADR 0012). Credentials stored before
+    /// X1 carry `mediaKey` instead, which is ignored: such a profile must sign in again.
     #[serde(default)]
-    pub(super) media_key: Option<String>,
+    pub(super) data_key: Option<String>,
     pub(super) token: String,
 }
 
@@ -109,7 +111,7 @@ pub(super) fn store_credentials(
     token: &str,
     device_id: &str,
     account: Option<&ServerAccountSession>,
-    media_key: Option<String>,
+    data_key: Option<String>,
 ) -> Result<(), String> {
     let credentials = ServerSyncCredentials {
         local_account_binding: None,
@@ -118,7 +120,7 @@ pub(super) fn store_credentials(
         device_id: normalize_token(device_id)?,
         display_name: account.map(|value| value.display_name.clone()),
         endpoint: normalize_endpoint(endpoint)?,
-        media_key,
+        data_key,
         token: normalize_token(token)?,
     };
     store_credentials_record(conn, profile_id, &credentials)
@@ -252,7 +254,7 @@ pub(super) fn status_for_profile(
             .and_then(|value| value.display_name.clone()),
         media_ready: credentials
             .as_ref()
-            .and_then(|value| value.media_key.as_ref())
+            .and_then(|value| value.data_key.as_ref())
             .is_some(),
         endpoint: credentials.map(|value| value.endpoint),
         message,
@@ -443,7 +445,7 @@ mod tests {
             device_id: "desktop-device".to_string(),
             display_name: Some("User".to_string()),
             endpoint: "https://sync.example.com".to_string(),
-            media_key: Some("media-key".to_string()),
+            data_key: Some("data-key".to_string()),
             token: "token".to_string(),
         };
 

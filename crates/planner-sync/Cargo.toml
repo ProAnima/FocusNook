@@ -3,7 +3,7 @@ name = "planner-sync"
 version = "0.1.0"
 edition = "2021"
 license-file = "../../LICENSE"
-description = "FocusNook sync core shared by the desktop client, the sync server and planner-bridge: HLC and the /v1/* wire types."
+description = "FocusNook sync core shared by the desktop client, the sync server and planner-bridge: HLC, the /v1/* wire types and the client-side key hierarchy."
 publish = false
 
 [lints.clippy]
@@ -14,7 +14,14 @@ todo = "deny"
 unimplemented = "deny"
 
 [dependencies]
+# Key hierarchy and content encryption (ADR 0012). Same RustCrypto crates and major
+# versions the desktop client and the server already build; hkdf is the only new one.
+aes-gcm = "0.10"
+argon2 = "0.5"
+base64 = "0.22"
+hkdf = "0.12"
 serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
 
 [dev-dependencies]
 serde_json = "1"

@@ -13,6 +13,7 @@ const ptAccount = {
   "account.existingLocalData": "Este dispositivo já contém dados locais. Configure primeiro uma conta local para esses dados e depois ative a sincronização nas Definições.",
   "account.existingHint": "Informe seu email e senha. Seus dados serão baixados automaticamente. Os registros anteriores ficam separados em Dados locais, com a mesma senha.",
   "account.invalidCredentials": "Email ou palavra-passe incorretos. Verifique os dados e tente novamente.",
+  "account.resetRequired": "Esta conta de sincronização foi criada antes da atualização da encriptação e tem de ser criada de novo. Contacte o administrador do servidor.",
   "account.serverUnavailable": "Não foi possível ligar ao servidor. Verifique a ligação à Internet e tente novamente.",
   "account.signingIn": "A entrar…",
   "account.backToCreate": "Criar uma nova conta",
