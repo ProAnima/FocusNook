@@ -18,6 +18,15 @@ pub(super) fn hash_password(password: &str) -> Result<String, String> {
     if password.chars().count() < 10 {
         return Err("account password must contain at least 10 characters".to_string());
     }
+    hash_authenticated_password(password)
+}
+
+// Import only after successful server authentication; existing accounts can have
+// passwords shorter than the current local account-creation requirement.
+pub(super) fn hash_authenticated_password(password: &str) -> Result<String, String> {
+    if password.is_empty() {
+        return Err("account password is required".to_string());
+    }
     let salt =
         SaltString::encode_b64(uuid::Uuid::now_v7().as_bytes()).map_err(|e| e.to_string())?;
     Argon2::default()
@@ -79,36 +88,8 @@ pub fn configure_active_account(
     email: &str,
     password: &str,
 ) -> Result<ProfilesResponse, String> {
-    let normalized_email = normalize_email(email)?;
-    let password_hash = hash_password(password)?;
-    let name = display_name.trim();
-    if name.is_empty() {
-        return Err("account name is required".to_string());
-    }
-    let mut file = state.file.lock().map_err(|e| e.to_string())?;
-    let active_id = file
-        .active_profile_id
-        .clone()
-        .ok_or_else(|| "no active account".to_string())?;
-    if file.profiles.iter().any(|record| {
-        record.id != active_id && record.email.as_deref() == Some(normalized_email.as_str())
-    }) {
-        return Err("an account with this email already exists on this device".to_string());
-    }
-    let record = file
-        .profiles
-        .iter_mut()
-        .find(|record| record.id == active_id)
-        .ok_or_else(|| "active account not found".to_string())?;
-    if record.password_hash.is_some() {
-        return Err("account is already configured".to_string());
-    }
-    record.display_name = name.to_string();
-    record.email = Some(normalized_email);
-    record.password_hash = Some(password_hash);
-    file.session_locked = false;
-    save(&state.data_dir, &file)?;
-    to_response(&file)
+    let pending = super::prepare_account_setup(state, display_name, email, password)?;
+    super::commit_account_setup(state, pending)
 }
 
 pub fn lock_session(state: &ProfilesState) -> Result<ProfilesResponse, String> {

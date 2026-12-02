@@ -28,6 +28,16 @@ pub use vault_key::vault_key_for_audio;
 // per-profile ключ приходят из profiles::vault_location (раздел 15).
 pub struct Db(pub Mutex<Connection>);
 
+#[cfg(not(target_os = "android"))]
+pub(crate) fn delete_vault_key(keyring_user: &str) -> Result<(), String> {
+    let entry =
+        keyring::Entry::new(vault_key::KEYRING_SERVICE, keyring_user).map_err(|e| e.to_string())?;
+    match entry.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
 // android_key_hex — ключ, уже полученный вызывающим кодом через
 // android_vault_key::resolve_for_platform ДО этого вызова (нужен AppHandle,
 // которого у db/ нет и не должно быть — см. android_vault_key.rs). На

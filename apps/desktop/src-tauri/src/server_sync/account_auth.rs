@@ -1,64 +1,13 @@
 use super::account::{ensure_local_device_id, server_sync_status};
+use super::active_account::{active_sync_account, ensure_active_account};
+use super::authentication::{authenticate_account, AuthenticationError};
 use super::credentials::{
-    delete_credentials, endpoint_from_config, normalize_token, status_for_profile,
-    store_credentials, ServerSyncStatus,
+    delete_credentials, endpoint_from_config, status_for_sync_profile, store_credentials,
+    ServerSyncStatus,
 };
 use super::engine::spawn_best_effort;
-use super::protocol::{
-    AccountAuthRequest, AccountAuthResponse, ServerAccountRegistration, ServerAccountSession,
-};
-use super::transport::http_client;
-use super::{HTTP_REQUEST_TIMEOUT, PRIVACY_POLICY_VERSION};
+use super::protocol::ServerAccountRegistration;
 use crate::{blob_crypto, config, profiles};
-
-pub(super) async fn authenticate_account(
-    endpoint: &str,
-    path: &str,
-    email: &str,
-    password: &str,
-    display_name: Option<&str>,
-    device_id: &str,
-    privacy_accepted: bool,
-) -> Result<(String, ServerAccountSession), String> {
-    let response = http_client(HTTP_REQUEST_TIMEOUT)?
-        .post(format!("{endpoint}{path}"))
-        .json(&AccountAuthRequest {
-            email,
-            password,
-            display_name,
-            device_id,
-            device_name: device_display_name(),
-            platform: std::env::consts::OS,
-            privacy_accepted,
-            privacy_policy_version: privacy_accepted.then_some(PRIVACY_POLICY_VERSION),
-        })
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    if !response.status().is_success() {
-        return Err(format!("sync server returned {}", response.status()));
-    }
-    let body = response
-        .json::<AccountAuthResponse>()
-        .await
-        .map_err(|e| e.to_string())?;
-    Ok((
-        normalize_token(&body.device_token)?,
-        ServerAccountSession {
-            email: body.email,
-            display_name: body.display_name,
-            user_id: body.user_id,
-        },
-    ))
-}
-
-fn device_display_name() -> &'static str {
-    if cfg!(target_os = "android") {
-        "FocusNook Android"
-    } else {
-        "FocusNook desktop"
-    }
-}
 
 #[tauri::command]
 pub async fn set_account_sync_enabled(
@@ -78,13 +27,17 @@ pub async fn set_account_sync_enabled(
         return server_sync_status(db, config_state, profiles_state);
     }
 
+    let (_, generation) = active_sync_account(&profiles_state)?;
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     profiles::verify_active_password(&profiles_state, &password)?;
     let (display_name, email) = profiles::active_account_identity(&profiles_state)?;
     let endpoint = endpoint_from_config(&config_state)?;
     let device_id = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        ensure_active_account(&profiles_state, &profile_id, generation)?;
         ensure_local_device_id(&conn)?
     };
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     let login = authenticate_account(
         &endpoint,
         "/v1/accounts/login",
@@ -97,7 +50,8 @@ pub async fn set_account_sync_enabled(
     .await;
     let (token, account) = match login {
         Ok(session) => session,
-        Err(error) if error.contains("401") && privacy_accepted => {
+        Err(AuthenticationError::Unauthorized) if privacy_accepted => {
+            ensure_active_account(&profiles_state, &profile_id, generation)?;
             authenticate_account(
                 &endpoint,
                 "/v1/accounts/register",
@@ -107,11 +61,13 @@ pub async fn set_account_sync_enabled(
                 &device_id,
                 true,
             )
-            .await?
+            .await
+            .map_err(|error| error.to_string())?
         }
-        Err(error) => return Err(error),
+        Err(error) => return Err(error.to_string()),
     };
     let conn = db.0.lock().map_err(|e| e.to_string())?;
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     store_credentials(
         Some(&conn),
         &profile_id,
@@ -134,16 +90,19 @@ pub async fn register_server_account(
     profiles_state: tauri::State<'_, profiles::ProfilesState>,
     request: ServerAccountRegistration,
 ) -> Result<ServerSyncStatus, String> {
+    let (profile_id, generation) = active_sync_account(&profiles_state)?;
     if !request.privacy_accepted {
         return Err("privacy policy consent is required".to_string());
     }
     let endpoint = endpoint_from_config(&config_state)?;
     let device_id = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        ensure_active_account(&profiles_state, &profile_id, generation)?;
         ensure_local_device_id(&conn)?
     };
     let display_name = request.display_name.trim().to_string();
     let display_name_ref = (!display_name.is_empty()).then_some(display_name.as_str());
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     let (token, account) = authenticate_account(
         &endpoint,
         "/v1/accounts/register",
@@ -153,9 +112,10 @@ pub async fn register_server_account(
         &device_id,
         true,
     )
-    .await?;
-    let profile_id = profiles::active_profile_id(&profiles_state)?;
+    .await
+    .map_err(|error| error.to_string())?;
     let conn = db.0.lock().map_err(|e| e.to_string())?;
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     store_credentials(
         Some(&conn),
         &profile_id,
@@ -168,7 +128,7 @@ pub async fn register_server_account(
             &request.password,
         )),
     )?;
-    let status = status_for_profile(Some(&conn), &profile_id, true, None)?;
+    let status = status_for_sync_profile(&profiles_state, Some(&conn), &profile_id, true, None)?;
     drop(conn);
     spawn_best_effort(app);
     Ok(status)
@@ -183,11 +143,14 @@ pub async fn login_server_account(
     email: String,
     password: String,
 ) -> Result<ServerSyncStatus, String> {
+    let (profile_id, generation) = active_sync_account(&profiles_state)?;
     let endpoint = endpoint_from_config(&config_state)?;
     let device_id = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        ensure_active_account(&profiles_state, &profile_id, generation)?;
         ensure_local_device_id(&conn)?
     };
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     let (token, account) = authenticate_account(
         &endpoint,
         "/v1/accounts/login",
@@ -197,9 +160,10 @@ pub async fn login_server_account(
         &device_id,
         false,
     )
-    .await?;
-    let profile_id = profiles::active_profile_id(&profiles_state)?;
+    .await
+    .map_err(|error| error.to_string())?;
     let conn = db.0.lock().map_err(|e| e.to_string())?;
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     store_credentials(
         Some(&conn),
         &profile_id,
@@ -209,7 +173,7 @@ pub async fn login_server_account(
         Some(&account),
         Some(blob_crypto::derive_media_key(&account.email, &password)),
     )?;
-    let status = status_for_profile(Some(&conn), &profile_id, true, None)?;
+    let status = status_for_sync_profile(&profiles_state, Some(&conn), &profile_id, true, None)?;
     drop(conn);
     spawn_best_effort(app);
     Ok(status)

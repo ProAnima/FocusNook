@@ -1,6 +1,7 @@
+use super::active_account::{active_sync_account, ensure_active_account};
 use super::credentials::{
     delete_credentials, endpoint_from_config, load_credentials, normalize_endpoint,
-    normalize_token, status_for_profile, store_credentials, ServerSyncStatus,
+    normalize_token, status_for_sync_profile, store_credentials, ServerSyncStatus,
 };
 use super::protocol::{DeleteAccountRequest, RegisterDeviceRequest, RegisterDeviceResponse};
 use super::transport::http_client;
@@ -45,10 +46,19 @@ pub fn server_sync_status(
     profiles_state: tauri::State<profiles::ProfilesState>,
 ) -> Result<ServerSyncStatus, String> {
     let profile_id = profiles::active_profile_id(&profiles_state)?;
+    if profiles::is_local_only(&profiles_state, &profile_id)? {
+        return status_for_sync_profile(&profiles_state, None, &profile_id, false, None);
+    }
     let configured = endpoint_from_config(&config_state).is_ok();
     let message = (!configured).then(|| "server sync endpoint is not configured".to_string());
     let conn = db.0.lock().map_err(|e| e.to_string())?;
-    status_for_profile(Some(&conn), &profile_id, configured, message)
+    status_for_sync_profile(
+        &profiles_state,
+        Some(&conn),
+        &profile_id,
+        configured,
+        message,
+    )
 }
 
 #[tauri::command]
@@ -58,8 +68,9 @@ pub fn connect_server_sync(
     endpoint: String,
     token: String,
 ) -> Result<ServerSyncStatus, String> {
-    let profile_id = profiles::active_profile_id(&profiles_state)?;
+    let (profile_id, generation) = active_sync_account(&profiles_state)?;
     let conn = db.0.lock().map_err(|e| e.to_string())?;
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     store_credentials(
         Some(&conn),
         &profile_id,
@@ -69,7 +80,7 @@ pub fn connect_server_sync(
         None,
         None,
     )?;
-    status_for_profile(Some(&conn), &profile_id, true, None)
+    status_for_sync_profile(&profiles_state, Some(&conn), &profile_id, true, None)
 }
 
 #[tauri::command]
@@ -78,6 +89,7 @@ pub async fn connect_default_server_sync(
     config_state: tauri::State<'_, config::SyncProvidersConfig>,
     profiles_state: tauri::State<'_, profiles::ProfilesState>,
 ) -> Result<ServerSyncStatus, String> {
+    let (profile_id, generation) = active_sync_account(&profiles_state)?;
     let bootstrap = config_state
         .server
         .clone()
@@ -89,11 +101,13 @@ pub async fn connect_default_server_sync(
         .ok_or_else(|| "legacy server sync bootstrap token is not configured".to_string())?;
     let device_id = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        ensure_active_account(&profiles_state, &profile_id, generation)?;
         ensure_local_device_id(&conn)?
     };
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     let token = register_device(&endpoint, user_token, &device_id).await?;
-    let profile_id = profiles::active_profile_id(&profiles_state)?;
     let conn = db.0.lock().map_err(|e| e.to_string())?;
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     store_credentials(
         Some(&conn),
         &profile_id,
@@ -103,7 +117,7 @@ pub async fn connect_default_server_sync(
         None,
         None,
     )?;
-    status_for_profile(Some(&conn), &profile_id, true, None)
+    status_for_sync_profile(&profiles_state, Some(&conn), &profile_id, true, None)
 }
 
 #[tauri::command]
@@ -123,18 +137,20 @@ pub async fn delete_server_account(
     profiles_state: tauri::State<'_, profiles::ProfilesState>,
     password: String,
 ) -> Result<(), String> {
+    let (profile_id, generation) = active_sync_account(&profiles_state)?;
     if password.is_empty() {
         return Err("account password is required".to_string());
     }
-    let profile_id = profiles::active_profile_id(&profiles_state)?;
     let credentials = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        ensure_active_account(&profiles_state, &profile_id, generation)?;
         load_credentials(Some(&conn), &profile_id)?
             .ok_or_else(|| "server account is not connected".to_string())?
     };
     if credentials.account_user_id.is_none() {
         return Err("connected credentials do not belong to an account".to_string());
     }
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     let response = http_client(HTTP_REQUEST_TIMEOUT)?
         .delete(format!("{}/v1/accounts", credentials.endpoint))
         .bearer_auth(&credentials.token)
@@ -148,6 +164,7 @@ pub async fn delete_server_account(
         return Err(format!("sync server returned {}", response.status()));
     }
     let conn = db.0.lock().map_err(|e| e.to_string())?;
+    ensure_active_account(&profiles_state, &profile_id, generation)?;
     delete_credentials(Some(&conn), &profile_id)?;
     Ok(())
 }

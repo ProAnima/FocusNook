@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { commands } from "../../shared/commands";
 import { useLocale } from "../../shared/useLocale";
+import { runWithUpdateDraftGuard, useUpdateDraftGuard } from "../../shared/useUpdateDraftGuard";
 
 type Props = { refreshKey: number; onConnectionChange: () => void };
 
@@ -14,6 +15,7 @@ function SyncConfirmation({ busy, onCancel, onConfirm }: ConfirmProps) {
   const { t } = useLocale();
   const [password, setPassword] = useState("");
   const [consent, setConsent] = useState(false);
+  useUpdateDraftGuard(password.length > 0 || consent || busy);
   return (
     <div className="account-sync-confirm">
       <input className="server-sync-input" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t("account.syncConfirm")} />
@@ -29,15 +31,20 @@ function SyncConfirmation({ busy, onCancel, onConfirm }: ConfirmProps) {
 export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
   const { t } = useLocale();
   const [enabled, setEnabled] = useState(false);
+  const [available, setAvailable] = useState(true);
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  useUpdateDraftGuard(busy);
 
   useEffect(() => {
     commands.serverSync.status().then((status) => {
       setEnabled(status.connected);
       setAccountEmail(status.accountEmail);
+      const localOnly = !status.available && status.message === "local_only";
+      setAvailable(!localOnly);
+      if (localOnly) setConfirming(false);
     }).catch(() => setEnabled(false));
   }, [refreshKey]);
 
@@ -45,7 +52,7 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
     setBusy(true);
     setError(false);
     try {
-      await task();
+      await runWithUpdateDraftGuard(task);
     } catch {
       setError(true);
     } finally {
@@ -83,16 +90,16 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
   return (
     <div className="account-sync-toggle-card">
       <label className="account-sync-toggle-row">
-        <span><strong>{t("account.sync")}</strong><small>{t("account.syncHint")}</small></span>
+        <span><strong>{t("account.sync")}</strong><small>{t(available ? "account.syncHint" : "account.localOnlySyncHint")}</small></span>
         <input
           type="checkbox"
           role="switch"
           checked={enabled}
-          disabled={busy}
+          disabled={busy || !available}
           onChange={(event) => event.target.checked ? setConfirming(true) : void disable()}
         />
       </label>
-      {confirming && !enabled && (
+      {available && confirming && !enabled && (
         <SyncConfirmation busy={busy} onCancel={cancelConfirmation} onConfirm={(password, consent) => void enable(password, consent)} />
       )}
       {enabled && (

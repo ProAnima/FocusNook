@@ -8,6 +8,7 @@ export function ProfileSwitcher({ account, onLogout }: { account: Profile; onLog
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const { t } = useLocale();
+  const displayName = account.localOnly ? t("account.localOnly") : account.displayName;
   useOutsideClick(rootRef, () => setOpen(false));
 
   return (
@@ -16,17 +17,17 @@ export function ProfileSwitcher({ account, onLogout }: { account: Profile; onLog
         className="profile-avatar"
         style={{ background: account.avatarColor }}
         onClick={() => setOpen((value) => !value)}
-        title={account.displayName}
-        aria-label={account.displayName}
+        title={displayName}
+        aria-label={displayName}
         aria-haspopup="true"
         aria-expanded={open}
       >
-        {account.displayName.charAt(0).toUpperCase()}
+        {displayName.charAt(0).toUpperCase()}
       </button>
       {open && (
         <div className="profile-menu account-menu">
           <div className="account-menu-identity">
-            <strong>{account.displayName}</strong>
+            <strong>{displayName}</strong>
             <span>{account.email}</span>
           </div>
           <button className="profile-menu-item" onClick={onLogout}>

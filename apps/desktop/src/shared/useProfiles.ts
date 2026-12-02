@@ -33,28 +33,54 @@ function browserPreviewAccounts(): ProfilesResponse {
   };
 }
 
-export function useProfiles() {
+async function readProfiles(): Promise<ProfilesResponse> {
+  try {
+    return await commands.profiles.list();
+  } catch (error) {
+    if (import.meta.env.DEV) return browserPreviewAccounts();
+    throw error;
+  }
+}
+
+function useProfileState() {
   const [response, setResponse] = useState<ProfilesResponse | null>(null);
-
-  useEffect(() => {
-    commands.profiles.list().then(setResponse).catch(() => setResponse(browserPreviewAccounts()));
+  const [loadError, setLoadError] = useState(false);
+  const reload = useCallback(async () => {
+    setLoadError(false);
+    try { setResponse(await readProfiles()); }
+    catch { setLoadError(true); }
   }, []);
+  useEffect(() => {
+    let cancelled = false;
+    void readProfiles().then((next) => {
+      if (!cancelled) setResponse(next);
+    }).catch(() => { if (!cancelled) setLoadError(true); });
+    return () => { cancelled = true; };
+  }, []);
+  return { response, setResponse, loadError, reload };
+}
 
+export function useProfiles() {
+  const { response, setResponse, loadError, reload } = useProfileState();
   const configureAccount = useCallback(async (displayName: string, email: string, password: string) => {
     setResponse(await commands.profiles.configure(displayName, email, password));
-  }, []);
+  }, [setResponse]);
 
   const createAccount = useCallback(async (displayName: string, email: string, password: string) => {
     setResponse(await commands.profiles.create(displayName, email, password));
-  }, []);
+  }, [setResponse]);
 
   const switchAccount = useCallback(async (id: string, password: string) => {
     setResponse(await commands.profiles.switchTo(id, password));
-  }, []);
+  }, [setResponse]);
+
+  const signInExistingAccount = useCallback(async (email: string, password: string) => {
+    setResponse(await commands.profiles.signInExisting(email, password));
+  }, [setResponse]);
 
   const logout = useCallback(async () => {
     setResponse(await commands.profiles.logout());
-  }, []);
+  }, [setResponse]);
 
   const profiles: Profile[] = response?.profiles ?? [];
   return {
@@ -62,10 +88,9 @@ export function useProfiles() {
     activeProfileId: response?.activeProfileId ?? null,
     activeProfile: profiles.find((profile) => profile.id === response?.activeProfileId) ?? null,
     sessionLocked: response?.sessionLocked ?? false,
-    loading: response === null,
-    configureAccount,
-    createAccount,
-    switchAccount,
-    logout,
+    loading: response === null && !loadError,
+    loadError,
+    reload,
+    configureAccount, createAccount, switchAccount, signInExistingAccount, logout,
   };
 }

@@ -20,7 +20,35 @@ pub(super) fn index_path(data_dir: &Path) -> PathBuf {
 
 pub(super) fn save(data_dir: &Path, file: &ProfilesFile) -> Result<(), String> {
     let raw = serde_json::to_string_pretty(file).map_err(|e| e.to_string())?;
-    fs::write(index_path(data_dir), raw).map_err(|e| e.to_string())
+    let temporary = data_dir.join(format!(".profiles-{}.tmp", uuid::Uuid::now_v7()));
+    let result = (|| {
+        use std::io::Write;
+        let mut output = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temporary)
+            .map_err(|e| e.to_string())?;
+        output
+            .write_all(raw.as_bytes())
+            .map_err(|e| e.to_string())?;
+        output.sync_all().map_err(|e| e.to_string())?;
+        drop(output);
+        fs::rename(&temporary, index_path(data_dir)).map_err(|e| e.to_string())?;
+        // Once rename has succeeded the new registry is authoritative. A directory
+        // sync error must not make a caller roll back/delete its referenced vault.
+        #[cfg(unix)]
+        if fs::File::open(data_dir)
+            .and_then(|dir| dir.sync_all())
+            .is_err()
+        {
+            log::warn!("profiles: directory durability confirmation failed");
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temporary);
+    }
+    result
 }
 
 // Раздел 15 ТЗ: до этой версии был один общий vault.db без профилей. Если
@@ -55,6 +83,8 @@ fn load_or_migrate(data_dir: &Path) -> Result<ProfilesFile, String> {
             keyring_user,
             email: None,
             password_hash: None,
+            server_sync_binding: None,
+            local_only: false,
         }],
         active_profile_id: Some(id),
         session_locked: false,
@@ -101,12 +131,20 @@ pub fn active_profile_id(state: &ProfilesState) -> Result<String, String> {
 
 pub fn audio_dir(state: &ProfilesState) -> Result<PathBuf, String> {
     let profile_id = active_profile_id(state)?;
-    let account_dir = state.data_dir.join("accounts").join(profile_id);
+    let account_dir = state.data_dir.join("accounts").join(&profile_id);
     let target = account_dir.join("audio");
     fs::create_dir_all(&target).map_err(|e| e.to_string())?;
     let legacy = state.data_dir.join("audio");
     let migration_marker = account_dir.join(".legacy-audio-migrated");
-    if legacy.exists() && !migration_marker.exists() {
+    // A global legacy audio directory belongs to the original profile only.
+    // Copying it into a newly imported account would leak attachments across accounts.
+    let original_profile = {
+        let file = state.file.lock().map_err(|e| e.to_string())?;
+        file.profiles
+            .first()
+            .is_some_and(|record| record.id == profile_id)
+    };
+    if original_profile && legacy.exists() && !migration_marker.exists() {
         for entry in fs::read_dir(&legacy).map_err(|e| e.to_string())? {
             let entry = entry.map_err(|e| e.to_string())?;
             if !entry.file_type().map_err(|e| e.to_string())?.is_file() {
