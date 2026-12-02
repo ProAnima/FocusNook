@@ -1,0 +1,13 @@
+.update-section { gap: var(--space-2); }
+.update-section-status, .update-section-help, .update-section-error { margin: 0; font-size: var(--font-body); line-height: var(--line-body); overflow-wrap: anywhere; }
+.update-section-status { color: var(--text-primary); }
+.update-section-help { color: var(--text-secondary); font-size: var(--font-caption); }
+.update-section-error { color: var(--danger); }
+.update-section-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.update-section-actions button, .update-section-notice button { min-height: var(--touch-target); padding: var(--space-2) var(--space-3); border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--surface-solid); color: var(--text-primary); font: inherit; cursor: pointer; transition: background var(--motion-fast) var(--ease-standard); }
+.update-section-actions button:hover, .update-section-notice button:hover { background: var(--accent-soft-bg); }
+.update-section-actions button:focus-visible, .update-section-notice button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.update-section-actions button:disabled { opacity: .6; cursor: default; }
+.update-section-actions .update-section-primary { background: var(--accent); color: var(--accent-contrast); }
+.update-section progress { width: 100%; accent-color: var(--accent); }
+.update-section-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--accent-soft-border); border-radius: var(--radius-md); background: var(--surface-solid); color: var(--text-primary); font-size: var(--font-caption); line-height: var(--line-body); }

@@ -1,0 +1,53 @@
+import type { UpdatesModel } from "../../shared/useUpdates";
+import type { UpdateSnapshot } from "../../shared/commands/updates";
+import type { UpdateKey, UpdateTranslate } from "./UpdateSection.types";
+import "./UpdateSection.css";
+
+function statusKey(snapshot: UpdateSnapshot): UpdateKey {
+  const error = snapshot.error;
+  if (error === "not_configured") return "updates.unconfigured";
+  if (error === "unsupported") return "updates.unavailable";
+  if (error === "cancelled") return "updates.cancelled";
+  if (error && ["invalid_manifest", "invalid_signature", "expired", "too_large", "integrity"].includes(error)) return "updates.unsafe";
+  if (error) return "updates.failed";
+  switch (snapshot.phase) {
+    case "checking": return "updates.checking";
+    case "downloading": return "updates.downloading";
+    case "ready": return "updates.ready";
+    case "installing": return "updates.installing";
+    case "available": return "updates.available";
+    default: return snapshot.lastChecked ? "updates.current" : "updates.description";
+  }
+}
+
+export type UpdateSectionProps = {
+  updates: UpdatesModel;
+  t: UpdateTranslate;
+  /** Save all drafts durably, or return false without closing the app. */
+  prepareForInstall: () => Promise<boolean>;
+};
+
+export function UpdateSection({ updates, t, prepareForInstall }: UpdateSectionProps) {
+  const { snapshot: state, actionError } = updates;
+  const working = ["checking", "downloading", "installing"].includes(state.phase);
+  const kind = state.offer?.kind;
+  return (
+    <section className="settings-group update-section" aria-label={t("updates.title")}>
+      <span className="settings-group-label">{t("updates.title")}</span>
+      <p className="update-section-status" role="status" aria-live="polite">
+        {t(statusKey(state))}{state.offer && ` · ${state.offer.version}`}
+      </p>
+      {state.phase === "downloading" && state.offer && <progress aria-label={t("updates.progress")} max={state.offer.size} value={state.received} />}
+      {kind === "manual" && <p className="update-section-help">{t("updates.manualHelp")}</p>}
+      {kind === "store" && <p className="update-section-help">{t("updates.storeHelp")}</p>}
+      {actionError && <p className="update-section-error" role="alert">{t(actionError === "drafts" ? "updates.drafts" : "updates.failed")}</p>}
+      <div className="update-section-actions">
+        <button type="button" onClick={() => void updates.check()} disabled={working}>{t("updates.check")}</button>
+        {state.phase === "downloading" && <button type="button" onClick={updates.cancel}>{t("updates.cancel")}</button>}
+        {state.phase === "error" && kind === "windows" && <button type="button" onClick={() => void updates.download()}>{t("updates.retry")}</button>}
+        {state.phase === "ready" && <button className="update-section-primary" type="button" onClick={() => void updates.install(prepareForInstall)}>{t("updates.install")}</button>}
+        {state.offer && kind !== "windows" && !working && <button type="button" onClick={() => void updates.openDownload()}>{t(kind === "store" ? "updates.openStore" : "updates.openManual")}</button>}
+      </div>
+    </section>
+  );
+}
