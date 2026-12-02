@@ -3,7 +3,7 @@ use super::apply::{apply_exchange_response, ExchangeScope};
 use super::attachments::{download_pending_blobs, transfer_status_message, upload_pending_blobs};
 use super::credentials::{
     endpoint_from_config, load_credentials, profile_has_credentials, server_profile_id,
-    status_for_profile, ServerSyncCredentials, ServerSyncStatus,
+    status_for_sync_profile, ServerSyncCredentials, ServerSyncStatus,
 };
 use super::journal::{
     last_pulled_hlc, mark_full_reconciled, prepare_account_scope_if_needed,
@@ -79,10 +79,14 @@ async fn run_sync_cycle(app: tauri::AppHandle) -> Result<ServerSyncStatus, Strin
 
     let credentials = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        ensure_active_account(&profiles_state, &profile_id, account_generation)?;
         load_credentials(Some(&conn), &profile_id)?
             .ok_or_else(|| "server sync account is not connected".to_string())?
     };
     let remote_profile_id = server_profile_id(&credentials, &profile_id);
+    if let Some(binding) = &credentials.local_account_binding {
+        profiles::verify_server_sync_binding(&profiles_state, &profile_id, binding)?;
+    }
     let account = ActiveSyncContext {
         profiles_state: &profiles_state,
         generation: account_generation,
@@ -92,6 +96,7 @@ async fn run_sync_cycle(app: tauri::AppHandle) -> Result<ServerSyncStatus, Strin
 
     {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        account.ensure_active()?;
         prepare_account_scope_if_needed(
             &conn,
             &profile_id,
@@ -102,10 +107,12 @@ async fn run_sync_cycle(app: tauri::AppHandle) -> Result<ServerSyncStatus, Strin
 
     let mut snapshot_pending = {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        account.ensure_active()?;
         !crate::sync_snapshot::is_seeded(&conn, &remote_profile_id)?
     };
     let mut full_reconcile_active = snapshot_pending || {
         let conn = db.0.lock().map_err(|e| e.to_string())?;
+        account.ensure_active()?;
         should_run_full_reconcile(&conn, &remote_profile_id)?
     };
     let mut full_reconcile_cursor = None;
@@ -122,6 +129,7 @@ async fn run_sync_cycle(app: tauri::AppHandle) -> Result<ServerSyncStatus, Strin
 
         let (last_pulled, operations) = {
             let conn = db.0.lock().map_err(|e| e.to_string())?;
+            account.ensure_active()?;
             let last_pulled = if full_reconcile_active {
                 full_reconcile_cursor.clone()
             } else {
@@ -135,6 +143,7 @@ async fn run_sync_cycle(app: tauri::AppHandle) -> Result<ServerSyncStatus, Strin
             .iter()
             .map(|operation| operation.operation_id.clone())
             .collect::<Vec<_>>();
+        account.ensure_active()?;
         let response =
             exchange_with_server(&credentials, &remote_profile_id, last_pulled, &operations)
                 .await?;
@@ -197,7 +206,14 @@ async fn run_sync_cycle(app: tauri::AppHandle) -> Result<ServerSyncStatus, Strin
         if exchange_complete {
             let message = transfer_status_message(blocked_uploads, unavailable_audio);
             let conn = db.0.lock().map_err(|e| e.to_string())?;
-            return status_for_profile(Some(&conn), &profile_id, configured, message);
+            account.ensure_active()?;
+            return status_for_sync_profile(
+                &profiles_state,
+                Some(&conn),
+                &profile_id,
+                configured,
+                message,
+            );
         }
     }
 
@@ -206,18 +222,28 @@ async fn run_sync_cycle(app: tauri::AppHandle) -> Result<ServerSyncStatus, Strin
 
 async fn perform_sync_serialized(app: tauri::AppHandle) -> Result<ServerSyncStatus, String> {
     let _run = SYNC_RUN_GATE.lock().await;
-    perform_sync(app).await
+    let generation = active_account::current_generation();
+    tokio::select! {
+        biased;
+        _ = active_account::account_changed(generation) => {
+            Err("active account changed during sync".to_string())
+        }
+        result = perform_sync(app) => result,
+    }
 }
 
 fn active_account_has_credentials(app: &tauri::AppHandle) -> bool {
     let db = app.state::<crate::db::Db>();
     let profiles_state = app.state::<profiles::ProfilesState>();
-    let Ok(profile_id) = profiles::active_profile_id(&profiles_state) else {
+    let Ok((profile_id, generation)) = active_account::active_sync_account(&profiles_state) else {
         return false;
     };
     let Ok(conn) = db.0.lock() else {
         return false;
     };
+    if ensure_active_account(&profiles_state, &profile_id, generation).is_err() {
+        return false;
+    }
     profile_has_credentials(Some(&conn), &profile_id)
 }
 
@@ -274,8 +300,27 @@ fn event_listener_credentials(
     let db = app.state::<crate::db::Db>();
     let profiles_state = app.state::<profiles::ProfilesState>();
     let profile_id = profiles::active_profile_id(&profiles_state)?;
+    if profiles::is_local_only(&profiles_state, &profile_id)? {
+        return Ok(None);
+    }
+    let generation = active_account::current_generation();
+    if ensure_active_account(&profiles_state, &profile_id, generation).is_err() {
+        return Ok(None);
+    }
     let conn = db.0.lock().map_err(|e| e.to_string())?;
-    load_credentials(Some(&conn), &profile_id)
+    if ensure_active_account(&profiles_state, &profile_id, generation).is_err() {
+        return Ok(None);
+    }
+    let credentials = load_credentials(Some(&conn), &profile_id)?;
+    if let Some(binding) = credentials
+        .as_ref()
+        .and_then(|value| value.local_account_binding.as_ref())
+    {
+        if profiles::verify_server_sync_binding(&profiles_state, &profile_id, binding).is_err() {
+            return Ok(None);
+        }
+    }
+    Ok(credentials)
 }
 
 pub fn spawn_server_event_listener(app: tauri::AppHandle) {
@@ -283,6 +328,7 @@ pub fn spawn_server_event_listener(app: tauri::AppHandle) {
         let mut last_sequence = 0;
         let mut last_scope = None;
         loop {
+            let generation = active_account::current_generation();
             let credentials = match event_listener_credentials(&app) {
                 Ok(credentials) => credentials,
                 Err(err) => {
@@ -311,7 +357,16 @@ pub fn spawn_server_event_listener(app: tauri::AppHandle) {
                 last_sequence = 0;
             }
 
-            match wait_for_server_event(&credentials, last_sequence).await {
+            let event = tokio::select! {
+                biased;
+                _ = active_account::account_changed(generation) => {
+                    last_scope = None;
+                    last_sequence = 0;
+                    continue;
+                }
+                event = wait_for_server_event(&credentials, last_sequence) => event,
+            };
+            match event {
                 Ok(event) if event.changed => {
                     EVENT_LISTENER_FAILURES.succeeded("event listener");
                     last_sequence = event.sequence.max(last_sequence);

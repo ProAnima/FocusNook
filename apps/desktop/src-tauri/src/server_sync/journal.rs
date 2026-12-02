@@ -12,9 +12,10 @@ pub(crate) fn last_pulled_hlc(
     conn.query_row(
         "SELECT last_pulled_hlc FROM sync_pull_state WHERE profile_id = ?1",
         params![profile_id],
-        |row| row.get(0),
+        |row| row.get::<_, Option<String>>(0),
     )
     .optional()
+    .map(Option::flatten)
     .map_err(|e| e.to_string())
 }
 
@@ -254,6 +255,59 @@ mod tests {
 
     use super::*;
     use crate::server_sync::test_support::sync_test_conn;
+
+    #[test]
+    fn pull_cursor_handles_missing_null_and_populated_rows() -> Result<(), String> {
+        let conn = sync_test_conn();
+        assert_eq!(last_pulled_hlc(&conn, "remote")?, None);
+        store_last_pulled_hlc(&conn, "remote", None)?;
+        assert_eq!(last_pulled_hlc(&conn, "remote")?, None);
+        let cursor = "2026-11-15T17:56:33.000Z-0000-device";
+        store_last_pulled_hlc(&conn, "remote", Some(cursor))?;
+        assert_eq!(last_pulled_hlc(&conn, "remote")?, Some(cursor.to_string()));
+        assert_eq!(last_pulled_hlc(&conn, "other-remote")?, None);
+        store_last_pulled_hlc(&conn, "remote", None)?;
+        assert_eq!(last_pulled_hlc(&conn, "remote")?, None);
+        Ok(())
+    }
+
+    #[test]
+    fn empty_initial_exchange_allows_next_cycle_to_send_a_new_local_operation() -> Result<(), String>
+    {
+        let conn = sync_test_conn();
+        prepare_account_scope_if_needed(&conn, "local", "remote", "device")?;
+        assert!(ready_unsynced_operations(&conn, "local", "remote")?.is_empty());
+        // Empty initial exchanges persist a row whose cursor is SQL NULL.
+        store_last_pulled_hlc(&conn, "remote", None)?;
+        mark_full_reconciled(&conn, "remote")?;
+        conn.execute(
+            "INSERT INTO sync_operations
+             (operation_id, profile_id, device_id, entity_type, entity_id, op, patch, hlc,
+              schema_version, created_at)
+             VALUES ('new-op', 'local', 'device', 'note', 'new-note', 'create', '{}',
+              '2026-11-15T17:56:33.000Z-0000-device', 1, datetime('now'))",
+            [],
+        )
+        .map_err(|e| e.to_string())?;
+
+        // The next cycle reads this same row both during scope setup and exchange preparation.
+        prepare_account_scope_if_needed(&conn, "local", "remote", "device")?;
+        assert!(!should_run_full_reconcile(&conn, "remote")?);
+        assert_eq!(last_pulled_hlc(&conn, "remote")?, None);
+        let operations = ready_unsynced_operations(&conn, "local", "remote")?;
+        assert_eq!(operations.len(), 1);
+        assert_eq!(operations[0].operation_id, "new-op");
+        let cursor = operations[0].hlc.as_str();
+        store_last_pulled_hlc(&conn, "remote", Some(cursor))?;
+        mark_delivered(
+            &conn,
+            "remote",
+            std::slice::from_ref(&operations[0].operation_id),
+        )?;
+        assert_eq!(last_pulled_hlc(&conn, "remote")?, Some(cursor.to_string()));
+        assert!(ready_unsynced_operations(&conn, "local", "remote")?.is_empty());
+        Ok(())
+    }
 
     #[test]
     fn first_account_scope_requeues_local_device_operations_and_blobs() -> Result<(), String> {

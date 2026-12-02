@@ -88,14 +88,13 @@ fn operation_is_stale_for_entity(
 pub(crate) fn apply_remote_operation(
     conn: &Connection,
     profile_id: &str,
-    local_device_id: &str,
+    // Retained for the parked cloud-providers callers outside this module.
+    _local_device_id: &str,
     operation: &RemoteOperation,
     media_key: Option<&str>,
 ) -> Result<(), String> {
-    if operation.device_id == local_device_id {
-        insert_remote_operation(conn, profile_id, operation)?;
-        return Ok(());
-    }
+    // The relay includes our own operations to rebuild a lost local database.
+    // Only the journal, not device identity, proves an operation was already applied.
     if operation_exists(conn, profile_id, &operation.operation_id)? {
         return Ok(());
     }
@@ -208,14 +207,30 @@ pub(crate) fn reconcile_remote_reminder_alarm(
     local_device_id: &str,
     operation: &RemoteOperation,
 ) -> Result<(), String> {
-    if operation.entity_type != "reminder" || operation.device_id == local_device_id {
-        return Ok(());
-    }
-    if operation.op == "delete" {
-        crate::alarms::cancel_android_alarm(app, &operation.entity_id);
+    reconcile_reminder_alarm_with(
+        conn,
+        local_device_id,
+        operation,
+        |reminder| match reminder {
+            Some(reminder) => crate::alarms::schedule_android_alarm(app, &reminder),
+            None => crate::alarms::cancel_android_alarm(app, &operation.entity_id),
+        },
+    )
+}
+
+// Keep the DB decision testable without invoking Android's AlarmManager.
+fn reconcile_reminder_alarm_with(
+    conn: &Connection,
+    _local_device_id: &str,
+    operation: &RemoteOperation,
+    update_alarm: impl FnOnce(Option<crate::reminders::ReminderDto>),
+) -> Result<(), String> {
+    if operation.entity_type != "reminder" {
         return Ok(());
     }
 
+    // Reconcile the resulting DB state, including our own restored reminders.
+    // A stale or duplicate delete must not cancel a newer scheduled reminder.
     let reminder = conn
         .query_row(
             "SELECT id, title, audio_path, trigger_at_utc, status FROM reminders WHERE id = ?1",
@@ -233,12 +248,7 @@ pub(crate) fn reconcile_remote_reminder_alarm(
         .optional()
         .map_err(|e| e.to_string())?;
 
-    match reminder {
-        Some(reminder) if reminder.status == "scheduled" => {
-            crate::alarms::schedule_android_alarm(app, &reminder);
-        }
-        _ => crate::alarms::cancel_android_alarm(app, &operation.entity_id),
-    }
+    update_alarm(reminder.filter(|reminder| reminder.status == "scheduled"));
     Ok(())
 }
 
