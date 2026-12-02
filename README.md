@@ -195,9 +195,9 @@ packages/
   contracts/      planned TypeScript/Rust DTO contracts
 
 crates/
-  planner-core/   planned domain model and use cases
-  planner-sync/   planned operation log and conflict handling
-  planner-storage/planned SQLite repositories and migrations
+  planner-sync/   HLC, timestamps and /v1/* wire types shared by the desktop
+                  client and the sync server (ADR 0011)
+  planner-core/   planned domain model and use cases (after B3)
 ```
 
 ## Technology
@@ -376,7 +376,7 @@ Open items (details and evidence in
   bring-your-own model — [docs/assistant-roadmap.md](docs/assistant-roadmap.md).
   Universal quick capture.
 - iOS.
-- `planner-core` / `planner-sync` / `planner-storage` crate extraction.
+- `planner-core` / `planner-storage` crate extraction (`planner-sync` exists).
 
 ## Contributing
 

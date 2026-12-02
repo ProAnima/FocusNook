@@ -1,6 +1,7 @@
 FROM rust:1-bookworm AS builder
 
 WORKDIR /build
+COPY crates/planner-sync crates/planner-sync
 COPY apps/server/Cargo.toml apps/server/Cargo.lock apps/server/
 COPY apps/server/migrations apps/server/migrations
 COPY apps/server/src apps/server/src

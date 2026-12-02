@@ -167,6 +167,16 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `sync_events.rs` | Шина событий пробуждения устройств. |
 | `migrations/` | SQL-миграции PostgreSQL. |
 
+## Общие крейты (`crates/`)
+
+| Путь | Назначение |
+|---|---|
+| `planner-sync/src/hlc.rs` | `Hlc`: строковая форма `2026-07-04T12:10:22.003Z-0004-device`, разбор, порядок; `ClockState::tick/observe` — правила часов без хранения. |
+| `planner-sync/src/time.rs` | UTC-метки `YYYY-MM-DDTHH:MM:SS.mmmZ` ↔ миллисекунды (алгоритмы Хинанта). |
+| `planner-sync/src/protocol.rs` | Тела запросов и ответов `/v1/accounts`, `/v1/devices`, `/v1/sync/*`, `/v1/blobs` — одни типы для клиента и сервера. |
+
+Крейт без I/O и async: desktop хранит состояние часов в SQLite (`sync_log.rs`), сервер — проверяет HLC (`routes/operations.rs`). Подключается path-зависимостью; у desktop и сервера свои `Cargo.lock`. Решение — [ADR 0011](adr/0011-shared-crate-planner-sync.md).
+
 ## Ассистент (трек v2)
 
 Архитектура — [assistant-architecture.md](assistant-architecture.md), решения —

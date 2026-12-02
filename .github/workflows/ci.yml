@@ -94,6 +94,25 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
 
+  crates:
+    # Shared Rust crates (P1): planner-sync is a path dependency of the desktop crate and
+    # the server, so a change here also rebuilds those jobs.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/planner-sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/planner-sync
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
   contracts:
     # Rust side of contracts/assistant (ADR 0010): types generated from the JSON Schemas
     # at build time, checked against the shared fixtures. The TS side runs in `assistant`.

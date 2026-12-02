@@ -49,7 +49,7 @@
 
 ```text
 Предпосылки из agent-roadmap:  F1 ──► X1 (обёрнутый ключ) ──► AS-F5
-                               F1 ──► P1 (crates)         ──► AS-F6
+                               F1 ──► P1 (crates)         ──► AS-F6   (planner-sync есть; planner-core — после B3)
                                A1 (ADR кодогенерации)     ──► AS-F2
 
 Волна D (решения и спайки):  AS-D1..D7 — параллельно, сразу
@@ -330,7 +330,7 @@
 | AS-F3 | done | Claude | `assistant/F3-store` | AM1=0, AM5=0, AM6=0 | Risk H. PostgreSQL + миграции с checksum, `TenantId`, RLS (роль `assistant_tenant`), ключ арендатора под мастер-ключом (AES-256-GCM), `tenants`/`tenant_keys`/`audit_log`/`usage_ledger`, ротация `rotate-master-key`. Тесты изоляции A/B, дампа и ротации — на PGlite и на PostgreSQL 18; compose проверен вживую. Ревью криптографии вторым ревьюером не проводилось |
 | AS-F4 | done | Claude | `assistant/F4-device-auth` | AM1=0, AM5=0, AM6=0 | sync-сервер: `POST /internal/v1/devices/introspect` (только `userId`/`deviceId` или `active: false`, без обновления `last_seen_at`), `FOCUSNOOK_INTERNAL_SECRET` (без него — 404), Caddy отвечает 404 на `/internal/*`; тесты маршрута на PostgreSQL (`FOCUSNOOK_TEST_DATABASE_URL`, в CI — сервис Postgres, пропуск запрещён). Ассистент: клиент интроспекции, кэш ≤ 60 с (жёсткий потолок в коде), отказ sync-сервера → 503, лимиты частоты на клиента (проверки без кэша) и на устройство, `GET /v1/me`. Проверено вживую: настоящие sync-сервер и ассистент, повторный вход отзывает старый токен — 401 после TTL; токена нет в журналах. Общая Docker-сеть на VDS описана в `apps/server/README.md`, но на VDS не проверена |
 | AS-F5 | todo | | | | после X1, Risk H |
-| AS-F6 | todo | | | | после P1, Risk H |
+| AS-F6 | todo | | | | Risk H; `planner-sync` есть (ADR 0011), нужны правила применения операций — B3/`planner-core` |
 | AS-H1 | todo | | | | опционально, 2 недели |
 | AS-C1 | done | Claude | `assistant/C1-llm-port` | AM1=0, AM5=0, AM6=0 | порт `LlmProvider` (поток, инструменты, отмена, токены, флаги, `native` для повторной отправки рассуждений), адаптер на `@anthropic-ai/sdk` 1.x (автокэш, `eager_input_streaming`, refusal с категорией, ошибки по классу/статусу/типу), `FakeLlm`. Контрактные тесты — на SSE-фикстурах, написанных вручную по формату API: живого ключа не было, перезаписать живыми ответами в AS-C7 |
 | AS-C2 | done | Claude | `assistant/C2-openai-credentials` | AM1=0, AM5=0, AM6=0 | адаптер OpenAI на `openai` 7.x (Responses API, `store: false`, зашифрованные рассуждения через `native`, `insufficient_quota` → `billing`), OpenAI-совместимый адаптер (Chat Completions), фабрика провайдеров по ключу. Защита от SSRF на `undici` с проверкой адреса внутри DNS-запроса сокета: приватные сети, метаданные облака, IPv6 со встроенным IPv4, редиректы, DNS rebinding — тесты на локальном сервере, мутационная проверка ловит обход. `provider_credentials` (ключ под ключом арендатора, подсказка из 4 символов) и `model_profiles` (составной FK на свой ключ), `SecretValue`, сценарии с проверкой ключа при сохранении и аудитом. Фикстуры OpenAI и Chat Completions написаны вручную — перезаписать живыми в AS-C7. HTTP-маршрутов для ключей нет: нужна аутентификация устройств |

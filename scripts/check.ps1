@@ -4,13 +4,14 @@
 
 .DESCRIPTION
   Stages: frontend (tsc, eslint, vitest), desktop-rust (fmt, clippy, test), server (fmt, clippy, test),
+  crates (fmt, clippy, test of crates/planner-sync), contracts (same for contracts/assistant/rust),
   assistant (tsc, eslint, vitest, build).
   The desktop crate compiles SQLCipher with vendored OpenSSL, which needs a full Perl
   (Strawberry Perl). The script looks for one automatically (see Find-Perl); Git for
   Windows' MSYS Perl is not sufficient. Works in Windows PowerShell 5.1 and PowerShell 7.
 
 .PARAMETER Only
-  Run just the named stages: frontend, desktop-rust, server, assistant, contracts. Accepts several values,
+  Run just the named stages: frontend, desktop-rust, server, crates, assistant, contracts. Accepts several values,
   either as an array or as one comma-separated string (needed with `powershell -File`).
 
 .PARAMETER KeepGoing
@@ -31,13 +32,13 @@
 #>
 [CmdletBinding()]
 param(
-  [string[]]$Only = @("frontend", "desktop-rust", "server", "assistant", "contracts"),
+  [string[]]$Only = @("frontend", "desktop-rust", "server", "crates", "assistant", "contracts"),
   [switch]$KeepGoing,
   [switch]$Build
 )
 
 $ErrorActionPreference = "Stop"
-$validStages = @("frontend", "desktop-rust", "server", "assistant", "contracts")
+$validStages = @("frontend", "desktop-rust", "server", "crates", "assistant", "contracts")
 $Only = @($Only | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $unknown = @($Only | Where-Object { $validStages -notcontains $_ })
 if ($unknown.Count -gt 0) {
@@ -139,6 +140,10 @@ if ($Only -contains "desktop-rust") {
 
 if ($Only -contains "server") {
   Invoke-RustStage "server" (Join-Path $root "apps\server")
+}
+
+if ($Only -contains "crates") {
+  Invoke-RustStage "crates" (Join-Path $root "crates\planner-sync")
 }
 
 if ($Only -contains "contracts") {
