@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { PlanItem } from "../shared/commands";
 import { useLocale } from "../shared/useLocale";
 import { ItemDetailsDialog } from "./ItemDetailsDialog";
+import { runWithUpdateDraftGuard, useUpdateDraftGuard } from "../shared/useUpdateDraftGuard";
 
 export function PlanItemRenameDialog({ item, onSave, onClose }: {
   item: PlanItem;
@@ -12,14 +13,20 @@ export function PlanItemRenameDialog({ item, onSave, onClose }: {
   const [title, setTitle] = useState(item.title);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  useUpdateDraftGuard(title !== item.title || saving);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!title.trim() || saving) return;
     setSaving(true);
-    const updated = await onSave(item.id, title.trim());
-    setSaving(false);
-    if (updated) onClose();
-    else setError(true);
+    try {
+      const updated = await runWithUpdateDraftGuard(() => onSave(item.id, title.trim()));
+      if (updated) onClose();
+      else setError(true);
+    } catch {
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <ItemDetailsDialog ariaLabel={t("day.rename")} onClose={onClose}>

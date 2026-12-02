@@ -31,6 +31,9 @@ import { TabBar, type TabDefinition } from "./components/TabBar";
 import { WindowResizeHandles } from "./components/WindowResizeHandles";
 import { AccountGate } from "./components/AccountGate";
 import { AccountWindowChrome } from "./components/AccountWindowChrome";
+import { AccountStartupError } from "./components/AccountStartupError";
+import { UpdateProvider } from "./components/updates/UpdateProvider";
+import { UpdateNotice } from "./components/updates/UpdateNotice";
 import "./App.css";
 
 type TabKey = "day" | "notes" | "reminders" | "settings";
@@ -111,6 +114,7 @@ function DesktopShell({ front, toggleLayer, shortcutInfo, theme, folderRailSide,
         {!showSettings && !zenMode && <TabBar tabs={mainTabs} active={activeTab} onSelect={setActiveTab} />}
 
         <main className="body">
+          <UpdateNotice />
           {showSettings ? (
             <SettingsPanel
               shortcutInfo={shortcutInfo}
@@ -201,6 +205,7 @@ function MobileShell({
       </header>
 
       <main className="body">
+        <UpdateNotice />
         <TabContent
           tab={activeTab}
           shortcutInfo={shortcutInfo}
@@ -229,16 +234,22 @@ function Shell() {
   useLiveBackgroundPointer(effective);
   useServerSyncWakeup();
   if (accounts.loading) return <div className="account-gate" />;
-  const setupRequired = !accounts.activeProfile?.accountConfigured;
+  if (accounts.loadError) {
+    const error = <AccountStartupError onRetry={() => void accounts.reload()} />;
+    return isDesktop ? <AccountWindowChrome>{error}</AccountWindowChrome> : error;
+  }
+  const setupRequired = !accounts.activeProfile?.accountConfigured && !accounts.activeProfile?.localOnly;
   if (setupRequired || accounts.sessionLocked) {
     const gate = (
       <AccountGate
+        theme={effective}
         accounts={accounts.profiles}
         activeAccount={accounts.activeProfile}
         setupRequired={setupRequired}
         onConfigure={accounts.configureAccount}
         onCreate={accounts.createAccount}
         onSignIn={accounts.switchAccount}
+        onExistingSignIn={accounts.signInExistingAccount}
       />
     );
     return isDesktop ? <AccountWindowChrome>{gate}</AccountWindowChrome> : gate;
@@ -260,7 +271,7 @@ function Shell() {
 export default function App() {
   return (
     <LocaleProvider>
-      <ThemeProvider>{isAlertWindow() ? <ReminderAlert /> : <Shell />}</ThemeProvider>
+      <ThemeProvider>{isAlertWindow() ? <ReminderAlert /> : <UpdateProvider><Shell /></UpdateProvider>}</ThemeProvider>
     </LocaleProvider>
   );
 }

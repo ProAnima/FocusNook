@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { commands, type Reminder } from "./commands";
 import { useEventSubscription } from "./useEventSubscription";
+import { runWithUpdateDraftGuard } from "./useUpdateDraftGuard";
 
 function sortByTrigger(reminders: Reminder[]) {
   return [...reminders].sort((a, b) => a.triggerAtUtc.localeCompare(b.triggerAtUtc));
@@ -28,20 +29,20 @@ export function useReminders() {
 
   const addReminder = useCallback(
     async (title: string, triggerAtUtc: string) =>
-      insert(await commands.reminders.create(title, triggerAtUtc).catch(() => null)),
+      insert(await runWithUpdateDraftGuard(() => commands.reminders.create(title, triggerAtUtc)).catch(() => null)),
     [insert],
   );
 
   const addAudioReminder = useCallback(
     async (title: string, triggerAtUtc: string, audioBase64: string) =>
-      insert(await commands.reminders.createAudio(title, triggerAtUtc, audioBase64).catch(() => null)),
+      insert(await runWithUpdateDraftGuard(() => commands.reminders.createAudio(title, triggerAtUtc, audioBase64)).catch(() => null)),
     [insert],
   );
 
   const deleteReminder = useCallback(async (id: string) => {
     const previous = reminders;
     setReminders((prev) => prev.filter((reminder) => reminder.id !== id));
-    await commands.reminders.delete(id).catch(() => setReminders(previous));
+    await runWithUpdateDraftGuard(() => commands.reminders.delete(id)).catch(() => setReminders(previous));
   }, [reminders]);
 
   return { reminders, loaded, addReminder, addAudioReminder, deleteReminder };

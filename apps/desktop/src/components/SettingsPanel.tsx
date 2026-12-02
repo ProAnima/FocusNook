@@ -12,6 +12,9 @@ import {
   ShortcutSection,
 } from "./settings/PreferenceSections";
 import { SyncSection } from "./settings/SyncSection";
+import { FeedbackSection } from "./settings/FeedbackSection";
+import { UpdateSection } from "./settings/UpdateSection";
+import { useAppUpdates } from "../shared/useAppUpdates";
 
 export function SettingsPanel({
   shortcutInfo,
@@ -24,6 +27,7 @@ export function SettingsPanel({
 }) {
   const { mode, setMode } = useTheme();
   const { t } = useLocale();
+  const updates = useAppUpdates();
 
   return (
     <div className="settings-panel">
@@ -44,6 +48,8 @@ export function SettingsPanel({
       {isDesktop && <AutostartSection />}
       {shortcutInfo && <ShortcutSection info={shortcutInfo} />}
       <SyncSection />
+      <FeedbackSection t={t} />
+      <UpdateSection {...updates} t={t} />
       <DiagnosticsSection />
     </div>
   );

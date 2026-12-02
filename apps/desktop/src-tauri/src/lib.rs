@@ -9,6 +9,7 @@ mod commands;
 mod config;
 mod db;
 mod diagnostics;
+mod feedback;
 mod notes;
 #[cfg(feature = "cloud-providers")]
 mod oauth;
@@ -25,6 +26,7 @@ mod sync_snapshot;
 mod sync_status;
 #[cfg(feature = "cloud-providers")]
 mod sync_tokens;
+mod updates;
 mod window_state;
 mod zen_window;
 
@@ -185,6 +187,7 @@ pub fn run() {
             shortcut_status: Mutex::new(None),
         })
         .manage(alerts::AlertState::default())
+        .manage(updates::UpdatesState::default())
         .plugin(tauri_plugin_store::Builder::new().build());
 
     #[cfg(feature = "cloud-providers")]
@@ -328,6 +331,14 @@ pub fn run() {
             commands::profiles::list_profiles,
             commands::profiles::create_profile,
             commands::profiles::configure_active_account,
+            commands::profiles::sign_in_existing_account,
+            commands::feedback::submit_feedback,
+            commands::updates::update_status,
+            commands::updates::check_for_updates,
+            commands::updates::download_update,
+            commands::updates::cancel_update_download,
+            commands::updates::install_update,
+            commands::updates::open_update_download,
             commands::profiles::logout_account,
             commands::profiles::switch_active_profile,
             commands::plan_items::list_plan_items,

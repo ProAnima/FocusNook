@@ -56,9 +56,9 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the
   Android Logcat output have not yet been checked on a running app or device.
-- Android-gated Rust code (`#[cfg(target_os = "android")]`) was moved during the
-  refactor but cannot be compiled on the developer machine; confirm with a real
-  Android build before release (it is part of the signed-candidate acceptance).
+- Android-gated Rust code (`#[cfg(target_os = "android")]`) compiled locally for
+  ARM64 and ARMv7 on 2026-11-15 in the verified 0.1.16 debug APK. Physical-device
+  and permanent release-signature acceptance remain open.
 
 ## Security design review (2026-10-07) — owner decision needed
 
@@ -95,7 +95,57 @@ letting it drift the way the old Iteration 0-3 roadmap did.
 - `planner-core` / `planner-sync` / `planner-storage` crate extraction from
   `apps/desktop/src-tauri/src` into standalone crates.
 
-## Implemented, pending physical release acceptance (updated 2026-10-12)
+## Implemented, pending physical release acceptance (updated 2026-11-15)
+
+- Desktop folder rail restoration (0.1.20): the folders again occupy a
+  transparent margin outside the main card; narrow-window and mobile browser
+  previews and all 262 frontend tests pass. Windows was updated in place;
+  both native rail sides, transparent rendering and the external creation
+  button were verified. Evidence is tracked in
+  [the verification record](releases/2026-11-15-desktop-folder-rail.md).
+
+- First-launch VDS login, layout/theme polish, developer feedback and signed
+  update delivery are implemented for 0.1.19. Windows and Android share the
+  existing-account form; failed setup preserves the local vault, and filled
+  legacy vaults are preserved as password-protected local-only profiles while
+  remote login opens an isolated empty vault/device/key. Local archives cannot
+  access the sync network; their audio stays isolated. Live themes
+  use bounded animation with reduced-motion/background pause and GPU fallback.
+  Update installation is explicit and refuses dirty drafts/pending operations.
+  All ten locales are updated. Local full gates passed: 262 frontend, 201
+  desktop Rust, 24 server tests, plus 5 packaging tests; snapshots are unchanged.
+  Hub discovery is provisioned and returns 204 without publishing an update.
+  One approved feedback test received SMTP acceptance (inbox unconfirmed); a
+  signed per-user Windows 0.1.18 installer updated/restarted the existing app
+  and preserved the original vault byte-for-byte. Android debug 0.1.18/1018
+  was built and verified with the same certificate; physical acceptance is open.
+  The owner confirmed Windows login, then reported sync failures on both
+  devices. The 0.1.19 empty pull-cursor fix was built for both platforms.
+  Windows was updated in place: its pending operation reached the real VDS,
+  and native Sync Now completed without error. Android debug 0.1.19/1019
+  passed artifact verification with the same certificate and was supplied for
+  an in-place upgrade. Published automatic update acceptance, owner two-device sync and
+  physical Android upgrade remain subject to the evidence recorded in
+  [0.1.19 verification](releases/2026-11-15-onboarding-feedback-updates.md).
+
+- Notes and VDS verification (2026-11-15): text notes expand/collapse inline,
+  long titles and unbroken text wrap, and failed saves preserve the editable
+  draft. Actions remain accessible in narrow windows and from the keyboard.
+  Client recovery replays unseen operations from the same device instead of
+  discarding them solely because the device id matches; journal ids and HLC
+  guards continue to protect against duplicate and stale operations.
+  The live relay passed isolated two-device create/update/delete, reconnect,
+  replay, idempotency, conflict, event-wakeup and blob-transfer checks. Synthetic
+  accounts were removed and original aggregate counters restored.
+  Existing production operations had no writes in the preceding 24 hours;
+  their latest timestamp was 2026-07-31T10:17:16Z. This verifies relay behavior,
+  not synchronization of the owner's currently installed clients. A physical
+  desktop + Android pass remains blocker 3. Details and local checks:
+  [verification record](releases/2026-11-15-sync-notes-verification.md).
+  Android 0.1.16 (`versionCode=1016`) was built as a universal ARM64/ARMv7 debug
+  APK; signature, manifest, SDK range, native libraries and excluded GMS auth
+  packages passed artifact verification. Its debug certificate matches the
+  previous local 0.1.15 APK. Installation and physical-device checks are pending.
 
 - Zen Mode and task rename (2026-10-12): desktop focus icon beside pin opens a
   one-task view of unfinished items in today's list, including long-running

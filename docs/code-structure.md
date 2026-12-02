@@ -24,7 +24,7 @@ docs/                 планы, контракты, материалы для 
 | `components/*.tsx` | Экраны и крупные компоненты (`DayView`, `NotesView`, `RemindersView`, `SettingsPanel`, `AccountGate`, `ReminderAlert`, …). Файл верхнего уровня — тонкая точка входа. |
 | `components/settings/` | Секции настроек: `PreferenceSections` (тема, язык, микрофон, папки заметок, автозапуск, горячая клавиша, диагностика), `SelectGroup` (общий выпадающий список), `SyncSection` (сборка блока), `SyncReadinessCard` + `useSyncReadiness`, `AccountSyncToggle`, `ServerAuthForm` / `ServerAccountCard` и хук `useServerAccount` (вход, регистрация, отключение, удаление аккаунта VDS). |
 | `components/reminders/` | `ReminderComposer`, `ReminderCustomTimePicker`, `ReminderRow`, `TimeStepper` и чистая логика времени в `reminderTime.ts` (с тестами). |
-| `components/notes/` | Части экрана заметок: `NoteFolders` (+ `DesktopFolderRail`, `MobileFolderSheet`, `FolderCreateForm`, `DropFolderButton`), `NoteRow`, `NoteEditor`, `NoteComposer`; модель папок — `folderModel.ts` (с тестами), хуки `useNoteFolderCreate`, `useMobileSheetLock`, `useFolderOptions`. |
+| `components/notes/` | Части экрана заметок: `NoteFolders` (+ `DesktopFolderRail`, `MobileFolderSheet`, `FolderCreateForm`, `DropFolderButton`), `NoteList`, `NoteRow` (панель действий и раскрытие), `NoteContent` (полный текст/редактор/аудио), `NoteEditor`, `NoteComposer`; `useNoteEditor` и `useNoteComposer` сохраняют черновик при ошибке и блокируют повторную отправку. Модель папок — `folderModel.ts` (с тестами), хуки `useNoteFolderCreate`, `useMobileSheetLock`, `useFolderOptions`. |
 | `shared/commands/` | Единственное место, где разрешены `invoke`/`listen`/store/window API. По файлу на область: `planItems`, `notes`, `reminders`, `profiles`, `settings`, `sync`, `serverSync`, `overlay`, `diagnostics`, `legal`; `types.ts` — общие типы; `safeListen.ts` — обёртка `listen`; `index.ts` собирает объект `commands`. |
 | `shared/use*.ts` | Хуки состояния: `usePlanItems`, `useNotes`, `useReminders`, `useProfiles`, `useMicrophoneSettings` (на `useMicrophoneDevices`, `useMicrophoneTest`, `microphoneDevices.ts`, `microphoneLevel.ts`), `useReminderAlert`, `useSelectedMicrophone`, `useServerSyncWakeup`, … Общий хук подписки на события — `useEventSubscription`; меню у кнопки — `useAnchoredMenu`; загрузка аудио — `useAudioSource`. |
 | `shared/*.ts(x)` без `use` | Чистые утилиты и контексты: локаль (`locale*`), тема (`theme*`, `themeCatalog`), даты (`dateKeys`, `calendarMarks`), напоминания (`reminderPresets`), звук (`playChime`), микрофон (`microphoneDevices`, `microphoneLevel`), координаты курсора. |
@@ -33,6 +33,43 @@ docs/                 планы, контракты, материалы для 
 | `test/setup.ts` | Общая настройка Vitest. |
 
 ### Где что лежит при добавлении фичи
+
+Первый вход: `ExistingAccountSignIn` → `useExistingAccountSignIn` /
+`useProfiles` → `commands.profiles.signInExisting` →
+`server_sync/onboarding.rs`. Подготовка локального профиля — `profiles/setup.rs`;
+повторный запуск синхронизации проверяет совпадение account binding в профиле
+и учётных данных. Заполненный старый vault сохраняется как `localOnly` через `profiles/import.rs`;
+`onboarding/isolation.rs` открывает отдельный vault с новым device id и ключом.
+Старые записи и аудио остаются доступны с тем же паролем; синхронизация
+локального архива запрещена до обращения к учётным данным/сети.
+Атомарная замена реестра предшествует переключению managed Db/HLC/audio.
+`onboarding/staging.rs` журналирует только UUID/keyring-имя нового импорта,
+очищает подтверждённые незавершённые ресурсы и сохраняет неоднозначный
+результат commit для ручного восстановления. Ошибка загрузки профилей имеет отдельный экран повтора.
+
+Обратная связь: `settings/FeedbackSection` → `useFeedback` →
+`commands/feedback` → Rust `feedback/` (валидация, cooldown, HTTPS transport).
+Почту доставляет отдельный ProAnima Hub; VDS-релей не получает открытый текст
+заметок. Обновления: `updates/UpdateProvider` монтируется один раз вне account
+gate; `useUpdates` → `commands/updates` → Rust `updates/` (подпись, манифест,
+ограниченный transport, cache, Windows installer). `useUpdateDraftGuard` хранит
+только признаки черновиков и счётчик незавершённых операций; установка
+отказывается при их наличии и замораживает ввод на время IPC. Операционные
+команды и формат подписанных пакетов — [docs/updates](updates/README.md).
+
+`styles/tokens.css` задаёт общие отступы, размеры, шрифты, радиусы и состояния
+контролов; `accounts.css` и `controls.css` дополняют тематические поверхности.
+`components/liveBackground/` управляет WebGL ресурсами и lifecycle;
+`shared/liveBackground*.ts` — чистое планирование кадров, motion, pointer и
+бюджет разрешения. `styles/live-background.css` содержит только живые слои и
+fallback; статические темы не запускают невидимые анимации.
+
+`styles/notes.css` подключает `styles/notes/cards.css`: карточки, раскрытие,
+редактор и перенос текста отделены от стилей папок и аудио. Мобильные правила
+карточек учитывают более поздние переопределения `mobile-polish.css`.
+`styles/notes/desktop-rail.css` резервирует прозрачное внешнее поле под папки
+слева или справа только при открытых заметках. Панель находится за границей
+карточки; мобильный выбор папок остаётся внутри полноэкранной оболочки.
 
 Zen Mode: `components/ZenView.tsx` использует те же `PlanItemRow` и действия,
 что и список дня; `shared/useZenQueue.ts` циклически переключает незавершённые дела

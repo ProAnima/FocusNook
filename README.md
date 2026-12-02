@@ -19,6 +19,10 @@
 
 ## Status
 
+FocusNook is maintained in the standalone [ProAnima/FocusNook](https://github.com/ProAnima/FocusNook)
+repository. Desktop, Android, the sync server, and their documentation live here;
+building or developing the app does not require the ProAnima Studio website repository.
+
 FocusNook is local-first, with a working sync backbone. The first release
 (v1) targets Windows desktop and Android together, syncing exclusively
 through a self-hosted VDS relay server (see [apps/server](apps/server)) — no
@@ -30,6 +34,17 @@ is not licensed for commercial use, redistribution, or independent forks.
 
 Implemented today:
 
+- First-launch sign-in to an existing VDS account on Windows and Android,
+  with separate local-account creation and safe recovery on setup failure.
+  Existing local entries stay in a password-protected Local data profile;
+  signing in opens an isolated vault for the remote account.
+- Voluntary text feedback to the developer through ProAnima Hub, plus signed
+  update discovery, background Windows downloads and explicit installation.
+  Android opens a signed release's browser/store link. Release publication
+  and physical upgrade acceptance are tracked in the
+  [verification record](docs/releases/2026-11-15-onboarding-feedback-updates.md).
+- Shared spacing, controls and theme tokens; eight animated themes pause in
+  the background, respect reduced motion and retain a fallback without WebGL.
 - Windows desktop overlay shell with Tauri 2: transparent frameless window,
   always-on-top / send-back layer switching, global shortcut with fallback,
   autostart and tray behavior.
@@ -53,6 +68,9 @@ Implemented today:
   Tasks can be renamed from their inline actions
   or details dialog; title changes are persisted and included in VDS sync.
 - Audio note capture with encrypted desktop audio blobs.
+- Text notes expand inline for reading and editing. Long titles and unbroken text
+  wrap within narrow windows; failed saves keep the draft available for retry.
+  Deletion supports a pointer hold or Enter/Space from the keyboard.
 - Reminder alert window with snooze and acknowledge actions.
 - VDS sync server: accounts, device linking, operation-log exchange,
   encrypted attachment sync, last-write-wins conflict resolution, admin

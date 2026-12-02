@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { commands, type PlanItem } from "./commands";
 import { useEventSubscription } from "./useEventSubscription";
+import { runWithUpdateDraftGuard } from "./useUpdateDraftGuard";
 
 /** Загрузка списка дня: опциональный перенос незавершённого, повторная загрузка после синхронизации. */
 function usePlanItemsData(planDate: string, autoRollOver: boolean) {
@@ -10,7 +11,7 @@ function usePlanItemsData(planDate: string, autoRollOver: boolean) {
   const refresh = useCallback((withRollOver = autoRollOver) => {
     let cancelled = false;
     const ready = withRollOver
-      ? commands.planItems.rollOverPending(planDate).catch(() => 0)
+      ? runWithUpdateDraftGuard(() => commands.planItems.rollOverPending(planDate)).catch(() => 0)
       : Promise.resolve(0);
     ready
       .then(() => commands.planItems.list(planDate))
@@ -41,7 +42,7 @@ type SetItems = Dispatch<SetStateAction<PlanItem[]>>;
 function usePlanItemUpdater(setItems: SetItems) {
   return useCallback(
     async (run: () => Promise<PlanItem>) => {
-      const updated = await run().catch(() => null);
+      const updated = await runWithUpdateDraftGuard(run).catch(() => null);
       if (updated) setItems((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       return updated;
     },
@@ -53,7 +54,7 @@ function usePlanItemUpdater(setItems: SetItems) {
 function usePlanItemKeepingDate(setItems: SetItems) {
   return useCallback(
     async (id: string, run: () => Promise<PlanItem>, staysVisible: (item: PlanItem) => boolean) => {
-      const updated = await run().catch(() => null);
+      const updated = await runWithUpdateDraftGuard(run).catch(() => null);
       if (updated) {
         setItems((prev) =>
           staysVisible(updated) ? prev.map((item) => (item.id === id ? updated : item)) : prev.filter((item) => item.id !== id),
@@ -73,7 +74,7 @@ export function usePlanItems(planDate: string, autoRollOver = false) {
 
   const addItem = useCallback(
     async (title: string) => {
-      const created = await commands.planItems.create(title, planDate).catch(() => null);
+      const created = await runWithUpdateDraftGuard(() => commands.planItems.create(title, planDate)).catch(() => null);
       if (created) setItems((prev) => [...prev, created]);
     },
     [planDate, setItems],
@@ -83,7 +84,7 @@ export function usePlanItems(planDate: string, autoRollOver = false) {
     async (id: string) => {
       const previous = items;
       setItems((prev) => prev.filter((item) => item.id !== id));
-      await commands.planItems.delete(id).catch(() => setItems(previous));
+      await runWithUpdateDraftGuard(() => commands.planItems.delete(id)).catch(() => setItems(previous));
     },
     [items, setItems],
   );
