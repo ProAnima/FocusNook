@@ -1,8 +1,10 @@
 import { useCallback, useState, type FormEvent } from "react";
+import { useUpdateDraftGuard } from "../../shared/useUpdateDraftGuard";
 
 export function useNoteFolderCreate(onCreate: (name: string) => void) {
   const [draft, setDraft] = useState("");
   const [creating, setCreating] = useState(false);
+  useUpdateDraftGuard(draft.length > 0);
 
   const cancelCreate = useCallback(() => {
     setDraft("");

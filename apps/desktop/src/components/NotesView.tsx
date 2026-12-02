@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { NotebookPen } from "lucide-react";
 import { commands, type Note, type NoteFolderSort } from "../shared/commands";
 import { useNotes } from "../shared/useNotes";
 import { useLocale } from "../shared/useLocale";
 import { AudioMessagePlayer } from "./AudioMessagePlayer";
-import { EmptyState } from "./EmptyState";
 import { ItemDetailsDialog } from "./ItemDetailsDialog";
 import { NoteComposer } from "./notes/NoteComposer";
 import { NoteFolders } from "./notes/NoteFolders";
-import { NoteRow } from "./notes/NoteRow";
+import { NoteList } from "./notes/NoteList";
+import { useNoteComposer } from "./notes/useNoteComposer";
 import type { FolderSelection } from "./notes/folderModel";
 
 function NoteDetails({ note, onClose }: { note: Note; onClose: () => void }) {
@@ -25,7 +24,7 @@ export function NotesView({ isDesktop = true }: { isDesktop?: boolean }) {
   const { notes, groups, loaded, addGroup, addNote, addAudioNote, moveNoteToGroup, updateNote, deleteNote } = useNotes();
   const [activeGroupId, setActiveGroupId] = useState<FolderSelection>("__all");
   const [folderSort, setFolderSort] = useState<NoteFolderSort>("recent");
-  const [draft, setDraft] = useState("");
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [detailsNote, setDetailsNote] = useState<Note | null>(null);
   const { t } = useLocale();
   const visibleNotes = useMemo(
@@ -33,16 +32,15 @@ export function NotesView({ isDesktop = true }: { isDesktop?: boolean }) {
     [activeGroupId, notes],
   );
   const composerGroupId = activeGroupId === "__all" ? null : activeGroupId;
+  const composer = useNoteComposer(addNote, composerGroupId);
 
   useEffect(() => {
     commands.settings.getNoteFolderSort().then(setFolderSort).catch(() => setFolderSort("recent"));
   }, []);
 
-  function handleSubmit() {
-    const body = draft.trim();
-    if (!body) return;
-    setDraft("");
-    void addNote(body, composerGroupId);
+  async function handleDelete(id: string) {
+    setDeleteFailed(false);
+    setDeleteFailed(!await deleteNote(id));
   }
 
   return (
@@ -58,29 +56,17 @@ export function NotesView({ isDesktop = true }: { isDesktop?: boolean }) {
         onMove={(noteId, groupId) => void moveNoteToGroup(noteId, groupId)}
       />
 
-      {loaded && visibleNotes.length === 0 ? (
-        <EmptyState icon={NotebookPen} text={t("notes.empty")} />
-      ) : (
-        <ul className="note-list">
-          {visibleNotes.map((note) => (
-            <NoteRow
-              key={note.id}
-              groups={groups}
-              isDesktop={isDesktop}
-              note={note}
-              onDelete={deleteNote}
-              onOpenDetails={setDetailsNote}
-              onMove={(id, groupId) => void moveNoteToGroup(id, groupId)}
-              onUpdate={(id, body) => void updateNote(id, body)}
-            />
-          ))}
-        </ul>
-      )}
+      <NoteList notes={visibleNotes} groups={groups} loaded={loaded} isDesktop={isDesktop}
+        onDelete={(id) => void handleDelete(id)} onOpenDetails={setDetailsNote}
+        onMove={(id, groupId) => void moveNoteToGroup(id, groupId)} onUpdate={updateNote} />
+      {deleteFailed && <p className="note-error" role="alert">{t("notes.deleteError")}</p>}
 
       <NoteComposer
-        draft={draft}
-        onDraftChange={setDraft}
-        onSubmit={handleSubmit}
+        draft={composer.draft}
+        saving={composer.saving}
+        failed={composer.failed}
+        onDraftChange={composer.setDraft}
+        onSubmit={() => void composer.submit()}
         onAudioRecorded={(base64) => void addAudioNote(base64, composerGroupId)}
       />
 

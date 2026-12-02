@@ -1,0 +1,29 @@
+/* Keep desktop folders on the transparent margin outside the main card.
+   Reserve it only while notes are mounted; mobile uses its own folder sheet. */
+.desktop-stage {
+  --desktop-folder-gutter: 56px;
+  --desktop-folder-offset: calc(var(--desktop-folder-gutter) + var(--space-4));
+}
+
+.desktop-stage[data-folder-rail-side="left"]:has(.notes-shell) {
+  padding-left: var(--desktop-folder-gutter);
+}
+
+.desktop-stage[data-folder-rail-side="right"]:has(.notes-shell) {
+  padding-right: var(--desktop-folder-gutter);
+}
+
+.desktop-stage .note-folder-rail {
+  left: calc(-1 * var(--desktop-folder-offset));
+}
+
+.desktop-stage[data-folder-rail-side="right"] .note-folder-rail {
+  right: calc(-1 * var(--desktop-folder-offset));
+  left: auto;
+}
+
+@media (max-width: 320px) {
+  .desktop-stage {
+    --desktop-folder-offset: calc(var(--desktop-folder-gutter) + 10px);
+  }
+}

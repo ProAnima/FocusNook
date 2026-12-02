@@ -5,11 +5,15 @@ import { useSelectedMicrophone } from "../../shared/useSelectedMicrophone";
 
 export function NoteComposer({
   draft,
+  saving,
+  failed,
   onDraftChange,
   onSubmit,
   onAudioRecorded,
 }: {
   draft: string;
+  saving: boolean;
+  failed: boolean;
   onDraftChange: (value: string) => void;
   onSubmit: () => void;
   onAudioRecorded: (base64: string) => void;
@@ -22,21 +26,24 @@ export function NoteComposer({
     <>
       <form
         className="quick-add note-composer"
+        aria-busy={saving}
         onSubmit={(event) => {
           event.preventDefault();
           onSubmit();
         }}
       >
-        <button className="icon-button note-submit-button" type="submit" title={t("notes.add")} aria-label={t("notes.add")}>
+        <button className="icon-button note-submit-button" type="submit" disabled={saving || !draft.trim()} title={t("notes.add")} aria-label={t("notes.add")}>
           <Plus size={14} />
         </button>
         <textarea
+          aria-label={t("notes.newPlaceholder")}
+          disabled={saving}
           placeholder={t("notes.newPlaceholder")}
           value={draft}
           onChange={(event) => onDraftChange(event.target.value)}
-          rows={1}
+          rows={2}
           onKeyDown={(event) => {
-            if (event.key !== "Enter") return;
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             if (event.shiftKey) return;
             event.preventDefault();
             onSubmit();
@@ -52,6 +59,7 @@ export function NoteComposer({
           {recording ? <Square size={13} /> : <Mic size={13} />}
         </button>
       </form>
+      {failed && <p className="note-error" role="alert">{t("notes.createError")}</p>}
       {error && <p className="note-error">{error}</p>}
     </>
   );
