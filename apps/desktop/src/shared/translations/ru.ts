@@ -148,6 +148,9 @@ export const ru = {
   "alert.snoozeTomorrow": "Завтра",
 
   "settings.title": "Настройки",
+  "settings.section.general": "Общие",
+  "settings.section.sync": "Синхронизация",
+  "settings.section.support": "Поддержка",
   "settings.theme": "Тема",
   "settings.themeSystem": "Системная",
   "settings.themeLight": "Светлая",

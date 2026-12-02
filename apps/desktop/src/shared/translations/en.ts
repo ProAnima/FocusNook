@@ -145,6 +145,9 @@ export const en: Dictionary = {
   "alert.snoozeTomorrow": "Tomorrow",
 
   "settings.title": "Settings",
+  "settings.section.general": "General",
+  "settings.section.sync": "Sync",
+  "settings.section.support": "Support",
   "settings.theme": "Theme",
   "settings.themeSystem": "System",
   "settings.themeLight": "Light",

@@ -112,7 +112,24 @@ vi.mock("../shared/useTheme", () => ({
   useTheme: () => ({ mode: "system", effective: "dark", setMode }),
 }));
 
+async function openSection(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole("button", { name }));
+}
+
 describe("SettingsPanel", () => {
+  it("splits settings into general, sync and support sections", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
+
+    expect(await screen.findByText("Тема")).toBeInTheDocument();
+    expect(screen.queryByText("Экспортировать диагностику")).not.toBeInTheDocument();
+    await openSection(user, "Поддержка");
+    expect(screen.getByText("Экспортировать диагностику")).toBeInTheDocument();
+    expect(screen.queryByText("Тема")).not.toBeInTheDocument();
+    await openSection(user, "Синхронизация");
+    expect(await screen.findByRole("switch")).toBeInTheDocument();
+  });
+
   it("turns autostart on when the toggle row is clicked", async () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
@@ -203,6 +220,7 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Поддержка");
     await user.click(screen.getByText("Экспортировать диагностику"));
 
     expect(await screen.findByText(/diagnostics-2026-07-05\.json/)).toBeInTheDocument();
@@ -213,13 +231,16 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Поддержка");
     await user.click(screen.getByText("Экспортировать диагностику"));
 
     expect(await screen.findByText("Не удалось экспортировать диагностику")).toBeInTheDocument();
   });
 
   it("shows the local sync operation journal status", async () => {
+    const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
+    await openSection(user, "Синхронизация");
 
     expect(await screen.findByText("7")).toBeInTheDocument();
     expect(await screen.findByText("devicehash")).toBeInTheDocument();
@@ -242,6 +263,7 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Синхронизация");
     await user.click(await screen.findByRole("switch"));
     await user.type(screen.getByPlaceholderText("Подтвердите пароль аккаунта"), "StrongPass123");
     await user.click(screen.getByRole("checkbox"));
@@ -265,6 +287,7 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Синхронизация");
     await user.click(await screen.findByText("Синхронизировать"));
 
     expect(serverSyncNow).toHaveBeenCalledOnce();
@@ -284,6 +307,7 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Синхронизация");
     await user.click(await screen.findByText("Удалить аккаунт и данные"));
     await user.type(screen.getByPlaceholderText("Пароль"), "StrongPass123");
     await user.click(screen.getByText("Удалить безвозвратно"));
