@@ -245,3 +245,17 @@ contracts/assistant/      JSON Schema, фикстуры и Rust-типы (rust/)
 6. **Клиент:** Rust `assistant_client/` + `commands/assistant.rs` →
    `shared/commands/assistant.ts` → хуки `shared/useAssistant*.ts` →
    `components/assistant/`; голосовой транспорт — только в `shared/voice/`.
+
+## Бренд и темы
+
+Цвета, палитры и темы, шрифты, движение и иконки FocusNook заданы в ProAnima Brand: https://github.com/ProAnima/proanima-brand (локально `../proanima-brand`, репозиторий закрытый).
+
+- Продукт в бренде: `focusnook` (FocusNook), линейка Daily, акцент `#6EADFE`.
+- Палитры из каталога бренда (`palettes` в `tokens/tokens.json`): **proanima**, graphite; по умолчанию выделена. Режимы: как в системе, светлый, тёмный.
+- Свои темы, записанные в каталоге: `aurora`, `sunset`, `ocean`, `forest`, `glacier`, `nebula`, `ember`, `prism`.
+- В коде на 6 декабря 2026: светлая, тёмная (#121218, акцент #8E9FFF) и восемь живых тем в apps/desktop/src/theme.css.
+- Правило: цвет, палитра, шрифт, длительность или иконка сначала меняются в бренде, затем сюда забираются сгенерированные файлы `dist/`. Новая палитра или тема в этом репозитории не заводится.
+
+## Стандарт продукта
+
+Язык, статистика и согласие, обратная связь, рекомендации соседних продуктов, покупка и лицензия, обновления, «О программе» и настройки устроены во всех продуктах студии одинаково: это группа `standard` в ProAnima Brand (https://github.com/ProAnima/proanima-brand). Памятка этого продукта — `../proanima-brand/dist/standard/focusnook.md`: правила по областям и состояние кода. Общие ключи настроек, события и пути ProAnima Hub — `dist/json/standard.json`, общие строки — `dist/l10n/`. Подробнее — `AGENTS.md`, раздел «Стандарт продукта».
