@@ -90,7 +90,10 @@ Deferred past v1 — code may exist in the tree, but none of it ships:
   connectors, approvals before anything is sent, bring-your-own model). It
   replaces the earlier OpenClaw adapter plan; see
   [docs/assistant-architecture.md](docs/assistant-architecture.md) and
-  [docs/assistant-roadmap.md](docs/assistant-roadmap.md).
+  [docs/assistant-roadmap.md](docs/assistant-roadmap.md). Proposed on
+  2026-12-15: FocusNook as the hub of the ProAnima product ecosystem and a
+  universal assistant reachable from Telegram and other messengers —
+  [docs/assistant-vision.md](docs/assistant-vision.md) (ADR 0013–0016).
 - iOS.
 
 ## Why FocusNook
