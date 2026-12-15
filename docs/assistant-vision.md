@@ -1,6 +1,6 @@
 # FocusNook: центр экосистемы и универсальный ассистент
 
-**Статус:** предложение от 2026-12-15, ждёт решений владельца (§10). Решения — ADR 0013–0017, работы — [assistant-roadmap.md](assistant-roadmap.md), устройство — [assistant-architecture.md](assistant-architecture.md), сравнение с рынком — [assistant-competitors.md](assistant-competitors.md), поведение ассистента — [assistant-agent.md](assistant-agent.md), работа через шлюз — [assistant-gateway.md](assistant-gateway.md).
+**Статус:** предложение от 2026-12-15, ждёт решений владельца (§10). Решения — ADR 0013–0019, работы — [assistant-roadmap.md](assistant-roadmap.md), устройство — [assistant-architecture.md](assistant-architecture.md), сравнение с рынком — [assistant-competitors.md](assistant-competitors.md), поведение ассистента — [assistant-agent.md](assistant-agent.md), работа через шлюз — [assistant-gateway.md](assistant-gateway.md), кабинет и подключения — [assistant-setup.md](assistant-setup.md), тарифы — [assistant-billing.md](assistant-billing.md).
 
 v1 (`docs/v1-release-plan.md`) этот документ не меняет: ассистент — трек v2 за выключенной фичей.
 
@@ -140,7 +140,7 @@ flowchart LR
 | Kodeks AI Gateway | адаптер модели (ADR 0015, [assistant-gateway.md](assistant-gateway.md)) | модели по одному ключу студии, расход и кошелёк в консоли шлюза; речь — пока свой стек |
 | Kodeks Nexus | MCP, уровень `studio` | поиск по знаниям студии без своего RAG |
 | Nearspan | `nearspan-core mcp` через узел на ПК, только чтение | состояние своей сети и устройств |
-| ProAnima Hub | нужен API чтения выпусков и счётчиков (пробел Hub) | выпуски, установки, число обращений по продуктам |
+| ProAnima Hub | пейвол и лицензия (ADR 0019); для пульта — API чтения выпусков и счётчиков (пробел Hub) | продажа плана ассистента; выпуски, установки, число обращений по продуктам |
 | AnimaDrop, Plotale, Sketchover | позже, по сценариям | — |
 | Tendstory | не подключается по умолчанию | медицинские данные — отдельное решение |
 
@@ -164,7 +164,7 @@ flowchart LR
 
 | # | Вопрос | Рекомендация | Где |
 |---|---|---|---|
-| 1 | Кому и как продаём: бесплатный BYO, тариф с нашим ключом, редакция для своего сервера | BYO до `invited`, затем тариф через шлюз | AS-D8, ADR 0013 |
+| 1 | Кому и как продаём. Решено 2026-12-15: подписки через Hub, ИИ через шлюз. Осталось: состав и цены планов, пробный объём, Россия и RuStore/AppGallery | свой ключ бесплатно всегда; план «Ассистент» на моделях студии ([assistant-billing.md](assistant-billing.md)) | AS-D8, ADR 0019 |
 | 2 | Запись в бренде: вид «Сервис», `mcp`, LiveKit, серверы речи на Python | записать сейчас, одним изменением бренда | AS-D9 |
 | 3 | WhatsApp | не канал ассистента; источник — только бизнес-номер компании после юридической проверки | ADR 0014 |
 | 4 | Telegram как источник данных: бот в Telegram Business или сессия TDLib | Business; TDLib — только настройка владельца | ADR 0014 |
