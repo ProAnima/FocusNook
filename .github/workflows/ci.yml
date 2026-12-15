@@ -108,10 +108,19 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: crates/planner-sync
+          workspaces: |
+            crates/planner-sync
+            crates/focusnook-mcp
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+      # focusnook-mcp (ADR 0017): the stdio bridge for external agents.
+      - run: cargo fmt --check
+        working-directory: crates/focusnook-mcp
+      - run: cargo clippy --all-targets -- -D warnings
+        working-directory: crates/focusnook-mcp
+      - run: cargo test
+        working-directory: crates/focusnook-mcp
 
   contracts:
     # Rust side of contracts/assistant (ADR 0010): types generated from the JSON Schemas
@@ -155,3 +164,6 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+      # Local MCP server (ADR 0017), off by default: lint everything, test only its module.
+      - run: cargo clippy --all-targets --features mcp -- -D warnings
+      - run: cargo test --features mcp mcp

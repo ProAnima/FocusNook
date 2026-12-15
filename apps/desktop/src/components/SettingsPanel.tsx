@@ -12,6 +12,7 @@ import {
   ShortcutSection,
 } from "./settings/PreferenceSections";
 import { SyncSection } from "./settings/SyncSection";
+import { McpSection } from "./settings/McpSection";
 import { FeedbackSection } from "./settings/FeedbackSection";
 import { UpdateSection } from "./settings/UpdateSection";
 import { useAppUpdates } from "../shared/useAppUpdates";
@@ -48,6 +49,7 @@ export function SettingsPanel({
       {isDesktop && <AutostartSection />}
       {shortcutInfo && <ShortcutSection info={shortcutInfo} />}
       <SyncSection />
+      {isDesktop && <McpSection />}
       <FeedbackSection t={t} />
       <UpdateSection {...updates} t={t} />
       <DiagnosticsSection />

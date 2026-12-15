@@ -1,0 +1,53 @@
+.mcp-connect {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mcp-command {
+  display: block;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted, rgba(127, 127, 127, 0.12));
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.mcp-journal ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcp-journal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mcp-journal-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mcp-journal-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcp-journal-meta {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.mcp-journal-row .preset-button {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+}

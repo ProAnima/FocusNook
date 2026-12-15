@@ -10,6 +10,8 @@ mod config;
 mod db;
 mod diagnostics;
 mod feedback;
+#[cfg(feature = "mcp")]
+mod mcp;
 mod notes;
 #[cfg(feature = "cloud-providers")]
 mod oauth;
@@ -315,6 +317,12 @@ pub fn run() {
                 // пока оно "запущено" (висит в трее), так что опрос уместен.
                 alerts::spawn_scheduler(app.handle().clone());
                 setup_tray(app.handle())?;
+                // Local MCP server for external agents (ADR 0017), off by default.
+                #[cfg(all(feature = "mcp", windows))]
+                {
+                    app.manage(mcp::McpState::default());
+                    mcp::spawn(app.handle().clone());
+                }
 
                 let handle = app.handle().clone();
                 match register_layer_shortcut(&handle) {
@@ -367,6 +375,9 @@ pub fn run() {
             commands::diagnostics::export_diagnostics,
             commands::diagnostics::sync_readiness_status,
             commands::reminders::list_reminders,
+            commands::mcp::mcp_status,
+            commands::mcp::mcp_set_permission,
+            commands::mcp::mcp_undo,
             commands::reminders::create_reminder,
             commands::reminders::create_audio_reminder,
             commands::reminders::get_current_alert,

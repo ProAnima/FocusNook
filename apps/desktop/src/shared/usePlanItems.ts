@@ -32,6 +32,7 @@ function usePlanItemsData(planDate: string, autoRollOver: boolean) {
   useEffect(() => refresh(), [refresh]);
   const refreshWithoutRollOver = useCallback(() => void refresh(false), [refresh]);
   useEventSubscription(commands.serverSync.onCompleted, refreshWithoutRollOver);
+  useEventSubscription(commands.mcp.onChanged, refreshWithoutRollOver);
 
   return { items, setItems, loaded: loadedDate === planDate };
 }

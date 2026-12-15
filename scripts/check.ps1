@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Stages: frontend (tsc, eslint, vitest), desktop-rust (fmt, clippy, test), server (fmt, clippy, test),
-  crates (fmt, clippy, test of crates/planner-sync), contracts (same for contracts/assistant/rust),
+  crates (fmt, clippy, test of crates/planner-sync and crates/focusnook-mcp), contracts (same for contracts/assistant/rust),
   assistant (tsc, eslint, vitest, build).
   The desktop crate compiles SQLCipher with vendored OpenSSL, which needs a full Perl
   (Strawberry Perl). The script looks for one automatically (see Find-Perl); Git for
@@ -131,7 +131,11 @@ if ($Only -contains "desktop-rust") {
     $savedPath = $env:PATH
     try {
       $env:PATH = "$perl;$env:PATH"
-      Invoke-RustStage "desktop-rust" (Join-Path $root "apps\desktop\src-tauri")
+      $desktop = Join-Path $root "apps\desktop\src-tauri"
+      Invoke-RustStage "desktop-rust" $desktop
+      # The local MCP server (ADR 0017) is behind the off-by-default `mcp` feature.
+      Invoke-Step "desktop-rust" "cargo clippy --features mcp" $desktop { cargo clippy --all-targets --features mcp -- -D warnings }
+      Invoke-Step "desktop-rust" "cargo test --features mcp (mcp)" $desktop { cargo test --features mcp mcp }
     } finally {
       $env:PATH = $savedPath
     }
@@ -144,6 +148,7 @@ if ($Only -contains "server") {
 
 if ($Only -contains "crates") {
   Invoke-RustStage "crates" (Join-Path $root "crates\planner-sync")
+  Invoke-RustStage "crates" (Join-Path $root "crates\focusnook-mcp")
 }
 
 if ($Only -contains "contracts") {

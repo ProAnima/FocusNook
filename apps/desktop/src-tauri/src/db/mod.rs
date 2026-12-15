@@ -74,17 +74,23 @@ pub fn open(
     conn.execute_batch(&format!("PRAGMA key = \"x'{key}'\";"))
         .map_err(|e| e.to_string())?;
 
+    apply_schema(&conn)?;
+    Ok(conn)
+}
+
+/// Tables and columns of the current schema; also used by tests on in-memory databases.
+pub(crate) fn apply_schema(conn: &Connection) -> Result<(), String> {
     for migration in MIGRATIONS {
         conn.execute(migration, []).map_err(|e| e.to_string())?;
     }
-    ensure_plan_items_plan_date_column(&conn)?;
-    ensure_plan_items_long_running_column(&conn)?;
-    ensure_notes_audio_column(&conn)?;
-    ensure_notes_group_column(&conn)?;
-    ensure_reminders_audio_column(&conn)?;
-    ensure_sync_operations_synced_at_column(&conn)?;
-    ensure_sync_operation_deliveries_table(&conn)?;
-    ensure_sync_blobs_columns(&conn)?;
-    ensure_sync_blob_deliveries_table(&conn)?;
-    Ok(conn)
+    ensure_plan_items_plan_date_column(conn)?;
+    ensure_plan_items_long_running_column(conn)?;
+    ensure_notes_audio_column(conn)?;
+    ensure_notes_group_column(conn)?;
+    ensure_reminders_audio_column(conn)?;
+    ensure_sync_operations_synced_at_column(conn)?;
+    ensure_sync_operation_deliveries_table(conn)?;
+    ensure_sync_blobs_columns(conn)?;
+    ensure_sync_blob_deliveries_table(conn)?;
+    Ok(())
 }

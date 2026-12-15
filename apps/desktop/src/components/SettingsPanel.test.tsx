@@ -98,6 +98,10 @@ vi.mock("../shared/commands", () => ({
     },
     diagnostics: { export: exportDiagnostics },
     sync: { readiness: syncReadiness, status: syncStatus, start: syncStart, disconnect: syncDisconnect },
+    mcp: {
+      onChanged: vi.fn().mockResolvedValue(() => {}),
+      status: vi.fn().mockResolvedValue({ available: false, allowPlanItems: false, allowNotes: false, allowReminders: false, bridgePath: null, journal: [] }),
+    },
     serverSync: {
       onCompleted: vi.fn().mockResolvedValue(() => {}),
       status: serverSyncStatus,

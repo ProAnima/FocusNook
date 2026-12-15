@@ -38,6 +38,7 @@ vi.mock("../shared/commands", () => ({
     notes: { list, listGroups, createGroup, create, createAudio, getAudio, moveToGroup, update: updateNote, delete: deleteNote },
     settings: { getMicrophoneDeviceId, setMicrophoneDeviceId, getNoteFolderSort, setNoteFolderSort },
     serverSync: { onCompleted: vi.fn().mockResolvedValue(() => {}) },
+    mcp: { onChanged: vi.fn().mockResolvedValue(() => {}) },
   },
 }));
 

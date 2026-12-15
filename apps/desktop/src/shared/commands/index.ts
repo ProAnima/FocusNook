@@ -11,6 +11,7 @@ import { serverSyncCommands } from "./serverSync";
 import { legalCommands } from "./legal";
 import { feedbackCommands } from "./feedback";
 import { updatesCommands } from "./updates";
+import { mcpCommands } from "./mcp";
 
 export * from "./types";
 
@@ -28,6 +29,7 @@ export const commands = {
   legal: legalCommands,
   feedback: feedbackCommands,
   updates: updatesCommands,
+  mcp: mcpCommands,
 };
 
 // Одна фронтенд-сборка обслуживает и main, и reminder-alert окна (раздел 10
