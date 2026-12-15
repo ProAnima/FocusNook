@@ -71,8 +71,10 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   clients together; the operator deletes format-1 accounts (their login gets
   409 `account_reset_required`); devices sign out and sign up again, the
   device holding the data first. Done: server deployed, format-1 accounts
-  deleted, 0.1.21 Windows and Android debug builds verified. Not verified yet:
-  sign-up on 0.1.21 and a real two-device round trip on the new format. Legal texts are
+  deleted, 0.1.21 Windows and Android debug builds verified; sign-up on the new
+  format confirmed by the owner on Windows 0.1.22 (2026-12-02,
+  [record](releases/2026-12-02-0.1.22-sync-enable-layout.md)). Not verified yet:
+  Android 0.1.22 and a real two-device round trip on the new format. Legal texts are
   unchanged; strengthening them to "the operator cannot read data" needs legal
   review. The original finding, for the record:
 - **Sync media key is derivable by the server operator.** The client sends the
