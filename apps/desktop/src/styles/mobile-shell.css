@@ -14,9 +14,9 @@
 .mobile-topbar {
   display: flex;
   align-items: center;
-  height: calc(64px + env(safe-area-inset-top, 0px));
-  min-height: calc(64px + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 20px 0;
+  height: calc(64px + var(--pa-safe-top));
+  min-height: calc(64px + var(--pa-safe-top));
+  padding: var(--pa-safe-top) 20px 0;
   border-bottom: 1px solid var(--pa-line);
 }
 
@@ -27,7 +27,7 @@
 }
 
 .bottom-nav {
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 4px calc(6px + var(--pa-safe-bottom));
   border-top: 1px solid var(--pa-line);
   border-bottom: none;
   gap: 0;
@@ -290,7 +290,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 16px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 12px calc(12px + var(--pa-safe-bottom));
   background: var(--pa-scrim);
 }
 

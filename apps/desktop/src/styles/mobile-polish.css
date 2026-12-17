@@ -6,7 +6,8 @@
   max-height: none;
   overflow: clip;
   background: var(--pa-surface-2);
-  --mobile-side-padding: clamp(14px, 4.2vw, 20px);
+  /* Brand sys-edge-landscape: a side cutout adds its inset on both sides. */
+  --mobile-side-padding: calc(clamp(14px, 4.2vw, 20px) + var(--pa-safe-x));
 }
 
 .mobile-shell .live-background {
@@ -15,10 +16,10 @@
 
 .mobile-topbar {
   align-items: flex-end;
-  height: calc(56px + env(safe-area-inset-top, 0px));
-  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  height: calc(56px + var(--pa-safe-top));
+  min-height: calc(56px + var(--pa-safe-top));
   padding:
-    calc(env(safe-area-inset-top, 0px) + 6px)
+    calc(var(--pa-safe-top) + 6px)
     var(--mobile-side-padding)
     12px;
   background: color-mix(in srgb, var(--pa-surface-2) 92%, transparent);
@@ -43,8 +44,8 @@
 }
 
 .bottom-nav {
-  min-height: calc(72px + env(safe-area-inset-bottom, 0px));
-  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  min-height: calc(72px + var(--pa-safe-bottom));
+  padding: 6px 8px calc(8px + var(--pa-safe-bottom));
   background: color-mix(in srgb, var(--pa-surface-2) 94%, transparent);
   border-top: 1px solid var(--pa-line);
 }
@@ -370,7 +371,7 @@
   left: var(--mobile-side-padding);
   right: var(--mobile-side-padding);
   top: auto;
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(88px + var(--pa-safe-bottom));
   z-index: 90;
   max-height: min(52vh, 430px);
   border-radius: var(--pa-radius-lg);
@@ -454,7 +455,7 @@
 
 @media (max-width: 380px) {
   .mobile-shell {
-    --mobile-side-padding: 12px;
+    --mobile-side-padding: calc(12px + var(--pa-safe-x));
   }
 
   .mobile-shell .plan-item {

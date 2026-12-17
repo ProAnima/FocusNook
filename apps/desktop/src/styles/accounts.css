@@ -51,7 +51,7 @@
   z-index: 1;
   min-width: 0;
   width: min(100%, 390px);
-  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   overflow: auto;
   box-sizing: border-box;
   padding: var(--pa-space-5);
@@ -162,7 +162,7 @@
 
 @media (max-width: 600px) {
   .account-gate { padding: 0; align-items: stretch; }
-  .account-card { width: 100%; max-height: none; padding: max(var(--pa-space-5), env(safe-area-inset-top)) var(--pa-space-5) max(var(--pa-space-5), env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none; }
+  .account-card { width: 100%; max-height: none; padding: max(var(--pa-space-5), var(--pa-safe-top)) var(--pa-space-5) max(var(--pa-space-5), var(--pa-safe-bottom)); border: 0; border-radius: 0; box-shadow: none; }
   .account-card input { font-size: 16px; }
   .account-window-shell .account-gate { padding: 12px 14px 18px; align-items: start; }
   .account-window-shell .account-card { width: 100%; max-height: none; padding: var(--pa-space-5) var(--pa-space-4); border: 1px solid var(--pa-line); border-radius: var(--pa-radius-lg); box-shadow: none; }
