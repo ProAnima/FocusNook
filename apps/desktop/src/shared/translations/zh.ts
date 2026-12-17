@@ -1,5 +1,6 @@
 import type { Dictionary } from "./types";
 import { makeDictionary } from "./makeDictionary";
+import { zhAssistant } from "./assistant/zh";
 
 const zhAccount = {
   "account.welcome": "你的个人空间",
@@ -52,6 +53,7 @@ const zhAccount = {
 } satisfies Partial<Dictionary>;
 
 export const zh = makeDictionary({
+  ...zhAssistant,
   "zen.enter": "进入禅模式",
   "zen.exit": "退出禅模式",
   "zen.next": "下一个",

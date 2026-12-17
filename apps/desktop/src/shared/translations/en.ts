@@ -1,6 +1,8 @@
 import type { Dictionary } from "./types";
+import { enAssistant } from "./assistant/en";
 
 export const en: Dictionary = {
+  ...enAssistant,
   "zen.enter": "Enter Zen Mode",
   "zen.exit": "Exit Zen Mode",
   "zen.next": "Next",

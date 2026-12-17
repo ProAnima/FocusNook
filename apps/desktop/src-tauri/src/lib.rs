@@ -1,6 +1,8 @@
 mod alarms;
 mod alerts;
 mod android_vault_key;
+#[cfg(feature = "assistant")]
+mod assistant_client;
 mod audio_crypto;
 mod blob_crypto;
 #[cfg(feature = "cloud-providers")]
@@ -378,6 +380,23 @@ pub fn run() {
             commands::mcp::mcp_status,
             commands::mcp::mcp_set_permission,
             commands::mcp::mcp_undo,
+            commands::assistant::assistant_status,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_send,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_cancel_turn,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_conversations,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_messages,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_approvals,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_decide,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_cancel_approval,
+            #[cfg(feature = "assistant")]
+            commands::assistant::assistant_watch,
             commands::reminders::create_reminder,
             commands::reminders::create_audio_reminder,
             commands::reminders::get_current_alert,

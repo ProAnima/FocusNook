@@ -68,7 +68,7 @@ fn is_local_http_endpoint(endpoint: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1")
 }
 
-pub(super) fn normalize_endpoint(raw: &str) -> Result<String, String> {
+pub(crate) fn normalize_endpoint(raw: &str) -> Result<String, String> {
     let endpoint = raw.trim().trim_end_matches('/').to_string();
     if endpoint.is_empty() {
         return Err("sync server endpoint is required".to_string());

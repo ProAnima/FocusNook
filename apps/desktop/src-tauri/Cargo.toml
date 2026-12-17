@@ -25,6 +25,9 @@ cloud-providers = ["dep:tauri-plugin-google-auth"]
 # the current Windows user for the `focusnook-mcp` bridge. Off by default until the
 # owner decides on v1.x; without it Settings show no MCP section.
 mcp = ["dep:focusnook-mcp", "dep:windows-sys", "tokio/net", "tokio/io-util", "tokio/time"]
+# Client of the assistant core (AS-C6): chat and approval cards. Off by default until
+# release v1; without it the frontend shows no assistant tab.
+assistant = ["dep:focusnook-assistant-contracts", "tokio/time"]
 
 [lints.clippy]
 # Прод-уровень из AGENTS.md: Result + осмысленная обработка ошибок вместо паники.
@@ -67,6 +70,8 @@ sha2 = "0.10"
 argon2 = "0.5"
 planner-sync = { path = "../../../crates/planner-sync" }
 focusnook-mcp = { path = "../../../crates/focusnook-mcp", optional = true }
+# Types of the assistant API generated from contracts/assistant (ADR 0010).
+focusnook-assistant-contracts = { path = "../../../contracts/assistant/rust", optional = true }
 tauri-plugin-reminder-alarm = { path = "../../../plugins/tauri-plugin-reminder-alarm" }
 
 # Раздел 14 ТЗ, sync — OAuth-фундамент (только аутентификация, см. архитектурный

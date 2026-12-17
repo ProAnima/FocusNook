@@ -17,6 +17,19 @@ describe("useEventSubscription", () => {
     expect(unlisten).toHaveBeenCalledTimes(1);
   });
 
+  it("passes the event payload to the handler", async () => {
+    let emit: (payload: { n: number }) => void = () => {};
+    const subscribe = (handler: (payload: { n: number }) => void) => {
+      emit = handler;
+      return Promise.resolve(() => {});
+    };
+    const handler = vi.fn();
+    renderHook(() => useEventSubscription(subscribe, handler));
+    await Promise.resolve();
+    emit({ n: 7 });
+    expect(handler).toHaveBeenCalledWith({ n: 7 });
+  });
+
   it("calls the latest handler without re-subscribing", async () => {
     const subscribe = vi.fn().mockResolvedValue(vi.fn());
     const first = vi.fn();

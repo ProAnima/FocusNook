@@ -1,5 +1,6 @@
 import type { Dictionary } from "./types";
 import { makeDictionary } from "./makeDictionary";
+import { deAssistant } from "./assistant/de";
 
 const deAccount = {
   "account.welcome": "Dein persönlicher Bereich",
@@ -50,6 +51,7 @@ const deAccount = {
 } satisfies Partial<Dictionary>;
 
 export const de = makeDictionary({
+  ...deAssistant,
   "zen.enter": "Zen-Modus aktivieren",
   "zen.exit": "Zen-Modus verlassen",
   "zen.next": "Weiter",

@@ -1,0 +1,217 @@
+/* --- Assistant (AS-C6): theme variables only, so every theme and the brand layer apply --- */
+
+.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-height: 0;
+}
+
+.assistant-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.assistant-gate,
+.assistant-empty {
+  margin: auto 0;
+  padding: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  text-align: center;
+}
+
+.assistant-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.assistant-line {
+  max-width: 88%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+.assistant-line.from-user {
+  align-self: flex-end;
+  background: var(--accent-soft-bg);
+  border: 1px solid var(--accent-soft-border);
+}
+
+.assistant-line.from-assistant {
+  align-self: flex-start;
+  background: var(--control-bg);
+}
+
+.assistant-thinking {
+  color: var(--text-secondary);
+}
+
+.assistant-log-end {
+  height: 0;
+}
+
+.assistant-notice {
+  margin: 0;
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.assistant-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.assistant-input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  max-height: 160px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--field-border);
+  background: var(--control-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-input);
+}
+
+.assistant-input:focus-visible,
+.assistant-send:focus-visible,
+.approval-card button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.assistant-send {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  cursor: pointer;
+}
+
+.assistant-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.approval-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 55%;
+  overflow-y: auto;
+  flex: none;
+}
+
+.approval-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-soft-border);
+  background: var(--reading-surface);
+}
+
+.approval-card.risk-destructive {
+  border-color: var(--danger);
+}
+
+.approval-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--font-caption);
+}
+
+.approval-risk {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.risk-destructive .approval-risk {
+  color: var(--danger);
+}
+
+.approval-tool {
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.approval-origin {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--danger-soft-bg);
+  color: var(--danger);
+}
+
+.approval-preview {
+  margin: 0;
+  max-height: 180px;
+  overflow: auto;
+  font-family: inherit;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+.approval-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.approval-actions .preset-button {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  font-size: var(--font-caption);
+}
+
+.approval-state,
+.approval-finished {
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.approval-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.approval-finished {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.approval-finished.state-failed {
+  color: var(--danger);
+}

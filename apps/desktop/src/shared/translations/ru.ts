@@ -3,7 +3,10 @@
 // 3-й/10-й язык (одна запись в LOCALES + один объект здесь), чем мигрировать
 // вложенную структуру. `en` типизирован как Record<keyof typeof ru, string> —
 // TypeScript не даст забыть перевод при добавлении нового ключа в ru.
+import { ruAssistant } from "./assistant/ru";
+
 export const ru = {
+  ...ruAssistant,
   "zen.enter": "Включить Zen Mode",
   "zen.exit": "Выйти из Zen Mode",
   "zen.next": "Следующее",

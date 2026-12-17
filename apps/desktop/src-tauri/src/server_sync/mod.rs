@@ -49,6 +49,19 @@ pub(crate) use payload::remote_operation_from_local;
 #[cfg(feature = "cloud-providers")]
 pub(crate) use protocol::{LocalOperation, RemoteOperation};
 
+/// Device token of a profile's sync account: the assistant accepts the same token (AS-F4),
+/// so its client (`assistant_client`, AS-C6) borrows it. `None` when the profile is not
+/// signed in. The token stays in Rust and never reaches the webview.
+#[cfg(feature = "assistant")]
+pub(crate) fn device_token(
+    conn: Option<&rusqlite::Connection>,
+    profile_id: &str,
+) -> Result<Option<String>, String> {
+    Ok(credentials::load_credentials(conn, profile_id)?.map(|stored| stored.token))
+}
+#[cfg(feature = "assistant")]
+pub(crate) use credentials::normalize_endpoint;
+
 /// An archive can play its existing audio, but must never recover it using old credentials.
 pub async fn ensure_audio_blob_downloaded(
     db: &crate::db::Db,
