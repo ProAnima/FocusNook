@@ -17,7 +17,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--pa-radius-md);
   border: 1px solid transparent;
   background: var(--control-bg);
 }
@@ -33,8 +33,8 @@
   height: 22px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
-  color: var(--accent);
+  border-radius: var(--pa-radius-pill);
+  color: var(--pa-accent);
   background: var(--accent-soft-bg);
 }
 
@@ -48,7 +48,7 @@
   text-align: left;
   cursor: pointer;
   font-size: 13px;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -74,21 +74,21 @@
 }
 
 .reminder-time {
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
 }
 
 .reminder-countdown {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--pa-accent);
   background: var(--accent-soft-bg);
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: var(--pa-radius-pill);
 }
 
 .reminder-item-actions {
   flex: none;
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .reminder-item:hover .reminder-item-actions,
@@ -113,10 +113,10 @@
   width: fit-content;
   max-width: 100%;
   padding: 5px 7px;
-  border-radius: 999px;
+  border-radius: var(--pa-radius-pill);
   border: 1px solid var(--accent-soft-border);
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
   font-size: 11px;
   font-weight: 600;
 }
@@ -133,32 +133,38 @@
   gap: 6px;
 }
 
+/* Brand secondary button (pa-btn--secondary), compact for preset rows. */
 .preset-button {
   flex: 1;
-  font-size: 10.5px;
-  padding: 6px 4px;
-  border-radius: 6px;
-  border: 1px solid var(--divider);
-  background: var(--control-bg);
-  color: var(--text-secondary);
+  font: 500 var(--font-caption) / 1.2 var(--pa-font-body);
+  padding: 7px 6px;
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line-strong);
+  background: transparent;
+  color: var(--pa-ink);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard), color var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .preset-button:hover:not(:disabled) {
-  background: var(--control-bg-hover);
-  color: var(--text-primary);
+  background: color-mix(in srgb, var(--pa-ink) 6%, transparent);
+}
+
+.preset-button:active:not(:disabled) {
+  transform: scale(var(--pa-press-scale));
 }
 
 .preset-button.is-active {
   border-color: var(--accent-soft-border);
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .preset-button:disabled {
-  opacity: 0.4;
-  cursor: default;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--pa-ink) 6%, transparent);
+  color: var(--pa-dim);
+  cursor: not-allowed;
 }
 
 .reminder-custom-time {
@@ -181,10 +187,10 @@
   align-items: center;
   gap: 6px;
   padding: 0 9px;
-  border-radius: 6px;
-  border: 1px solid var(--divider);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
   background: var(--control-bg);
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-size: 11px;
   font-weight: 650;
   font-family: inherit;
@@ -221,13 +227,13 @@
   justify-content: center;
   gap: 4px;
   padding: 3px 5px;
-  border-radius: 6px;
-  border: 1px solid var(--divider);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
   background: var(--control-bg);
 }
 
 .reminder-time-separator {
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   font-size: 14px;
   font-weight: 800;
 }
@@ -238,7 +244,7 @@
   grid-template-rows: 11px 14px 11px;
   align-items: center;
   justify-items: center;
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .time-stepper button {
@@ -248,15 +254,15 @@
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--pa-radius-sm);
   background: transparent;
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   cursor: pointer;
 }
 
 .time-stepper button:hover {
   background: var(--control-bg-hover);
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .time-stepper span {
@@ -275,10 +281,10 @@
 .reminder-time-shortcuts button {
   min-height: 25px;
   padding: 4px 6px;
-  border-radius: 6px;
-  border: 1px solid var(--divider);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
   background: color-mix(in srgb, var(--control-bg) 74%, transparent);
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   font-family: inherit;
   font-size: 10.5px;
   font-weight: 650;
@@ -288,7 +294,7 @@
 
 .reminder-time-shortcuts button:hover {
   background: var(--control-bg-hover);
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .reminder-custom-time .preset-button {
@@ -305,7 +311,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   font-size: 12px;
 }
-
+

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { commands, type ThemeMode } from "./commands";
 import { ThemeContext, type ResolvedTheme } from "./theme-context";
+import { applyThemeAttributes } from "./themeAttributes";
 import { useSystemPrefersDark } from "./useSystemTheme";
 
 const PREVIEW_THEMES: readonly ThemeMode[] = ["light", "dark", "aurora", "sunset", "ocean", "forest", "glacier", "nebula", "ember", "prism"];
@@ -39,9 +40,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const effective: ResolvedTheme = mode === "system" ? (systemDark ? "dark" : "light") : mode;
 
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", effective);
-  }, [effective]);
+  useEffect(() => applyThemeAttributes(document.documentElement, effective), [effective]);
 
   function setMode(next: ThemeMode) {
     setModeState(next);

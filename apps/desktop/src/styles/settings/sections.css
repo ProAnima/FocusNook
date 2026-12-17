@@ -6,7 +6,7 @@
   gap: 2px;
   flex-shrink: 0;
   padding: 3px;
-  border-radius: var(--radius-md);
+  border-radius: var(--pa-radius-md);
   background: var(--control-bg);
 }
 
@@ -18,15 +18,15 @@
 }
 
 .settings-tabs .tab-active {
-  background: var(--surface-solid);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  background: var(--pa-surface-2);
+  box-shadow: var(--pa-elevation-1);
 }
 
 .settings-section-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding-bottom: var(--space-2);
+  gap: var(--pa-space-4);
+  padding-bottom: var(--pa-space-2);
 }
 
 /* Very narrow cards: icons carry the meaning, labels stay for screen readers. */

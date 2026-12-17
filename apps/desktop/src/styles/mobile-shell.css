@@ -17,18 +17,18 @@
   height: calc(64px + env(safe-area-inset-top, 0px));
   min-height: calc(64px + env(safe-area-inset-top, 0px));
   padding: env(safe-area-inset-top, 0px) 20px 0;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--pa-line);
 }
 
 .mobile-topbar-title {
   font-size: 17px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .bottom-nav {
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--pa-line);
   border-bottom: none;
   gap: 0;
 }
@@ -39,11 +39,11 @@
   gap: 3px;
   padding: 8px 4px;
   font-size: 11px;
-  border-radius: 10px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .bottom-nav .tab.tab-active {
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 /* Контент вкладок (День/Заметки/Напоминания/Настройки) общий для десктопа и
@@ -114,7 +114,7 @@
 .mobile-shell .long-running-group {
   gap: 2px;
   padding: 6px 7px 5px;
-  border-radius: 8px;
+  border-radius: var(--pa-radius-md);
 }
 
 .mobile-shell .long-running-heading {
@@ -147,12 +147,12 @@
 
 .mobile-shell .plan-details-actions button {
   min-height: 46px;
-  border-radius: 11px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .plan-long-running-toggle {
   min-height: 64px;
-  border-radius: 14px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .icon-button,
@@ -255,10 +255,10 @@
   align-items: center;
   gap: 10px;
   padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--divider);
+  border-radius: var(--pa-radius-lg);
+  border: 1px solid var(--pa-line);
   background: color-mix(in srgb, var(--control-bg) 88%, transparent);
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -275,9 +275,9 @@
 .mobile-shell .note-folder-mobile-toggle small {
   min-width: 24px;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--pa-radius-pill);
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
   font-size: 11px;
   font-weight: 800;
   text-align: center;
@@ -291,8 +291,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 16px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-  background: rgba(5, 7, 14, 0.42);
-  backdrop-filter: blur(7px);
+  background: var(--pa-scrim);
 }
 
 .mobile-shell .note-folder-mobile-sheet {
@@ -302,18 +301,18 @@
   flex-direction: column;
   gap: 12px;
   padding: 10px 14px 14px;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--surface-border) 72%, rgba(255, 255, 255, 0.14));
-  background: color-mix(in srgb, #12172b 88%, var(--surface-gradient) 12%);
-  box-shadow: 0 -18px 42px rgba(0, 0, 0, 0.34);
+  border-radius: var(--pa-radius-lg);
+  border: 1px solid var(--pa-line);
+  background: var(--pa-surface-2);
+  box-shadow: var(--pa-elevation-3);
 }
 
 .mobile-shell .note-folder-mobile-grip {
   width: 42px;
   height: 4px;
   align-self: center;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-tertiary) 48%, transparent);
+  border-radius: var(--pa-radius-pill);
+  background: color-mix(in srgb, var(--pa-muted) 48%, transparent);
 }
 
 .mobile-shell .note-folder-mobile-header {
@@ -333,13 +332,13 @@
 
 .mobile-shell .note-folder-mobile-header strong {
   font-size: 16px;
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .mobile-shell .note-folder-mobile-header span {
   max-width: 190px;
   overflow: hidden;
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -357,7 +356,7 @@
   min-height: 44px;
   grid-template-columns: 18px minmax(0, 1fr) auto;
   padding: 7px 8px 7px 10px;
-  border-radius: 10px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .note-folder-mobile-list {
@@ -376,10 +375,10 @@
   align-items: center;
   gap: 10px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: var(--pa-radius-lg);
   border: 1px solid transparent;
   background: color-mix(in srgb, var(--control-bg) 84%, transparent);
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -396,9 +395,10 @@
 .mobile-shell .note-folder-mobile-item small {
   min-width: 26px;
   padding: 3px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-tertiary);
+  border-radius: var(--pa-radius-pill);
+  background: var(--control-bg);
+  color: var(--pa-muted);
+  font-family: var(--pa-font-mono);
   font-size: 11px;
   text-align: center;
 }
@@ -406,12 +406,12 @@
 .mobile-shell .note-folder-mobile-item.is-active {
   border-color: var(--accent-soft-border);
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .mobile-shell .note-folder-mobile-item.is-active small {
-  color: var(--accent);
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--pa-accent);
+  background: var(--control-bg-hover);
 }
 
 .mobile-shell .note-list {
@@ -527,4 +527,4 @@
 .mobile-shell .empty-state {
   font-size: 14px;
 }
-
+
