@@ -22,14 +22,15 @@ docs/                 планы, контракты, материалы для 
 |---|---|
 | `App.tsx`, `main.tsx` | Оркестрация shell: вкладки, настройки, слой окна. Без логики фич. |
 | `components/*.tsx` | Экраны и крупные компоненты (`DayView`, `NotesView`, `RemindersView`, `SettingsPanel`, `AccountGate`, `ReminderAlert`, …). Файл верхнего уровня — тонкая точка входа. |
-| `components/settings/` | `SettingsPanel` делит настройки на вкладки «Общие», «Синхронизация», «Поддержка» (стили — `styles/settings/sections.css`). Секции: `PreferenceSections` (тема, язык, микрофон, папки заметок, автозапуск, горячая клавиша, диагностика), `SelectGroup` (общий выпадающий список), `SyncSection` (сборка блока), `SyncReadinessCard` + `useSyncReadiness`, `AccountSyncToggle` (+ `syncErrors.ts`: код ошибки `AccountSyncError` → текст), `ServerAuthForm` / `ServerAccountCard` и хук `useServerAccount` (вход, регистрация, отключение, удаление аккаунта VDS). |
+| `components/settings/` | `SettingsPanel` показывает разделы в порядке бренда (правило `set-order`): Общие, Внешний вид, Заметки и запись, Горячие клавиши, Аккаунт и синхронизация, Обновления, Конфиденциальность, Дополнительно, О программе. Порядок и видимость — `settingsSections.ts` (узкое окно и телефон: список → страница с кнопкой «назад»; от 640 px — рядом), список — `SettingsNav`, названия — `useSectionLabels`, содержимое раздела — `SectionContent`; стили — `styles/settings/` (`layout.css`, `rows.css`, `themes.css`). Секции: `PreferenceSections` (язык, микрофон, папки заметок, автозапуск, горячая клавиша, диагностика), `ThemePicker` (режим и живые темы), `PrivacySection`, `AboutSection` (+ `shared/useAbout`, `shared/aboutDetails.ts`), `SelectGroup` (общий выпадающий список), `SyncSection` (сборка блока), `SyncReadinessCard` + `useSyncReadiness`, `AccountSyncToggle` (+ `syncErrors.ts`: код ошибки `AccountSyncError` → текст), `ServerAuthForm` / `ServerAccountCard` и хук `useServerAccount` (вход, регистрация, отключение, удаление аккаунта VDS). |
 | `components/reminders/` | `ReminderComposer`, `ReminderCustomTimePicker`, `ReminderRow`, `TimeStepper` и чистая логика времени в `reminderTime.ts` (с тестами). |
 | `components/notes/` | Части экрана заметок: `NoteFolders` (+ `DesktopFolderRail`, `MobileFolderSheet`, `FolderCreateForm`, `DropFolderButton`), `NoteList`, `NoteRow` (панель действий и раскрытие), `NoteContent` (полный текст/редактор/аудио), `NoteEditor`, `NoteComposer`; `useNoteEditor` и `useNoteComposer` сохраняют черновик при ошибке и блокируют повторную отправку. Модель папок — `folderModel.ts` (с тестами), хуки `useNoteFolderCreate`, `useMobileSheetLock`, `useFolderOptions`. |
-| `shared/commands/` | Единственное место, где разрешены `invoke`/`listen`/store/window API. По файлу на область: `planItems`, `notes`, `reminders`, `profiles`, `settings`, `sync`, `serverSync`, `overlay`, `diagnostics`, `legal`; `types.ts` — общие типы; `safeListen.ts` — обёртка `listen`; `index.ts` собирает объект `commands`. |
+| `shared/commands/` | Единственное место, где разрешены `invoke`/`listen`/store/window API. По файлу на область: `planItems`, `notes`, `reminders`, `profiles`, `settings`, `sync`, `serverSync`, `overlay`, `diagnostics`, `legal`, `app` (версия, открыть ссылку); `types.ts` — общие типы; `safeListen.ts` — обёртка `listen`; `index.ts` собирает объект `commands`. |
 | `shared/use*.ts` | Хуки состояния: `usePlanItems`, `useNotes`, `useReminders`, `useProfiles`, `useMicrophoneSettings` (на `useMicrophoneDevices`, `useMicrophoneTest`, `microphoneDevices.ts`, `microphoneLevel.ts`), `useReminderAlert`, `useSelectedMicrophone`, `useServerSyncWakeup`, … Общий хук подписки на события — `useEventSubscription`; меню у кнопки — `useAnchoredMenu`; загрузка аудио — `useAudioSource`. |
 | `shared/*.ts(x)` без `use` | Чистые утилиты и контексты: локаль (`locale*`), тема (`theme*`, `themeCatalog`), даты (`dateKeys`, `calendarMarks`), напоминания (`reminderPresets`), звук (`playChime`), микрофон (`microphoneDevices`, `microphoneLevel`), координаты курсора. |
 | `shared/translations/` | Словари: один файл на язык (`ru`, `en`, `es`, `de`, `fr`, `pt`, `zh`, `ja`, `ko`, `hi`), `index.ts` — `translate`, `LOCALES`; `types.ts`, `makeDictionary.ts` — тип словаря и подстановка английского для отсутствующих ключей. |
-| `styles/*.css`, `App.css`, `theme.css` | `App.css` только подключает `theme.css` (токены темы) и файлы из `styles/` в исходном каскадном порядке (порядок важен). |
+| `brand/` | Копия файлов ProAnima Brand без правок: `proanima.css` (токены `--pa-*`), `proanima-components.css` (компоненты `pa-*`), шрифты (`fonts/`, `fonts.css`), общие строки студии (`l10n/`, читаются через `shared/brandStrings.ts` и `useBrandText`), иконка продукта. Версия и источник — `brand/README.md`. Меняются только обновлением из бренда. |
+| `styles/*.css`, `App.css`, `theme.css` | `App.css` только подключает `brand/index.css`, `theme.css` (живые темы поверх токенов бренда) и файлы из `styles/` в исходном каскадном порядке (порядок важен). |
 | `test/setup.ts` | Общая настройка Vitest. |
 
 ### Где что лежит при добавлении фичи
@@ -57,8 +58,12 @@ gate; `useUpdates` → `commands/updates` → Rust `updates/` (подпись, �
 отказывается при их наличии и замораживает ввод на время IPC. Операционные
 команды и формат подписанных пакетов — [docs/updates](updates/README.md).
 
-`styles/tokens.css` задаёт общие отступы, размеры, шрифты, радиусы и состояния
-контролов; `accounts.css` и `controls.css` дополняют тематические поверхности.
+Цвета, отступы, радиусы, тени, шрифты и длительности берутся из токенов бренда
+`--pa-*` (`brand/proanima.css`); `styles/tokens.css` держит только то, чему в
+бренде нет имени: размеры текста `--text-*`, высоты контролов и мягкие подложки,
+смешанные из токенов бренда. Имена `--font-*` заняты брендом (семейства шрифтов)
+и в приложении не переопределяются. `accounts.css` и `controls.css` дополняют
+поверхности.
 `components/liveBackground/` управляет WebGL ресурсами и lifecycle;
 `shared/liveBackground*.ts` — чистое планирование кадров, motion, pointer и
 бюджет разрешения. `styles/live-background.css` содержит только живые слои и
@@ -256,7 +261,7 @@ contracts/assistant/      JSON Schema, фикстуры и Rust-типы (rust/)
 - Продукт в бренде: `focusnook` (FocusNook), линейка Daily, акцент `#6EADFE`.
 - Палитры из каталога бренда (`palettes` в `tokens/tokens.json`): **proanima**, graphite; по умолчанию выделена. Режимы: как в системе, светлый, тёмный.
 - Свои темы, записанные в каталоге: `aurora`, `sunset`, `ocean`, `forest`, `glacier`, `nebula`, `ember`, `prism`.
-- В коде на 6 декабря 2026: светлая, тёмная (#121218, акцент #8E9FFF) и восемь живых тем в apps/desktop/src/theme.css.
+- В коде на 17 декабря 2026: светлая и тёмная — токены бренда 2.13.15 (`apps/desktop/src/brand/`, `data-product="focusnook"`), восемь живых тем — `apps/desktop/src/theme.css` поверх тёмных токенов. Палитра graphite в настройках пока не предлагается.
 - Правило: цвет, палитра, шрифт, длительность или иконка сначала меняются в бренде, затем сюда забираются сгенерированные файлы `dist/`. Новая палитра или тема в этом репозитории не заводится.
 
 ## Стандарт продукта
