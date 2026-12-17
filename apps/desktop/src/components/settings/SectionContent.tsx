@@ -60,7 +60,7 @@ export function SectionContent({ section, shortcutInfo, isDesktop }: SectionCont
     case "notes":
       return <Group><NoteFoldersSection /><MicrophoneSection /></Group>;
     case "hotkeys":
-      return shortcutInfo ? <Group><ShortcutSection info={shortcutInfo} /></Group> : null;
+      return <Group><ShortcutSection info={shortcutInfo} /></Group>;
     case "account":
       return <SyncSection />;
     case "updates":

@@ -115,6 +115,7 @@ export const de = makeDictionary({
   "settings.autostart": "Autostart",
   "settings.autostartLabel": "Mit Windows starten",
   "settings.shortcutLabel": "Hotkey „immer oben“",
+  "settings.shortcutOpenSettings": "Einstellungen öffnen",
   "settings.language": "Sprache",
   "settings.diagnostics": "Diagnose",
   "settings.exportDiagnostics": "Diagnose exportieren",

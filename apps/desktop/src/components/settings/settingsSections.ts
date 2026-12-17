@@ -19,12 +19,11 @@ export type SettingsSectionKey = (typeof SETTINGS_SECTIONS)[number];
 
 export interface SectionAvailability {
   isDesktop: boolean;
-  /** The global "show on top" shortcut is registered (desktop only). */
-  hasShortcut: boolean;
 }
 
-export function visibleSections({ isDesktop, hasShortcut }: SectionAvailability): SettingsSectionKey[] {
-  return SETTINGS_SECTIONS.filter((key) => key !== "hotkeys" || (isDesktop && hasShortcut));
+/** Keyboard shortcuts exist on the desktop only (Ctrl+, and the global shortcut). */
+export function visibleSections({ isDesktop }: SectionAvailability): SettingsSectionKey[] {
+  return SETTINGS_SECTIONS.filter((key) => key !== "hotkeys" || isDesktop);
 }
 
 export interface SettingsView {

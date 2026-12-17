@@ -111,6 +111,7 @@ export const hi = makeDictionary({
   "settings.autostart": "ऑटोस्टार्ट",
   "settings.autostartLabel": "Windows के साथ शुरू करें",
   "settings.shortcutLabel": "“हमेशा ऊपर” हॉटकी",
+  "settings.shortcutOpenSettings": "सेटिंग्स खोलें",
   "settings.language": "भाषा",
   "settings.diagnostics": "डायग्नोस्टिक्स",
   "settings.exportDiagnostics": "डायग्नोस्टिक्स निर्यात करें",

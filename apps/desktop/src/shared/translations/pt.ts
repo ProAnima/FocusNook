@@ -112,6 +112,7 @@ export const pt = makeDictionary({
   "settings.autostart": "Inicialização",
   "settings.autostartLabel": "Iniciar com o Windows",
   "settings.shortcutLabel": "Atalho “sempre no topo”",
+  "settings.shortcutOpenSettings": "Abrir configurações",
   "settings.language": "Idioma",
   "settings.diagnostics": "Diagnóstico",
   "settings.exportDiagnostics": "Exportar diagnóstico",

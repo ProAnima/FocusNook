@@ -111,6 +111,7 @@ export const ja = makeDictionary({
   "settings.autostart": "自動起動",
   "settings.autostartLabel": "Windows と一緒に起動",
   "settings.shortcutLabel": "「常に前面」ホットキー",
+  "settings.shortcutOpenSettings": "設定を開く",
   "settings.language": "言語",
   "settings.diagnostics": "診断",
   "settings.exportDiagnostics": "診断をエクスポート",

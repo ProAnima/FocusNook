@@ -180,18 +180,30 @@ export function DiagnosticsSection() {
   );
 }
 
-export function ShortcutSection({ info }: { info: ShortcutInfo }) {
-  const { t } = useLocale();
-  const keys = info.shortcut.split("+").map((key) => key.trim().toUpperCase());
+function KeysRow({ label, hint, keys }: { label: string; hint?: string; keys: readonly string[] }) {
   return (
     <div className="pa-row settings-row-wrap">
       <div className="pa-row-text">
-        <b>{t("settings.shortcutLabel")}</b>
-        {info.isFallback && <span>{t("settings.shortcutFallback")}</span>}
+        <b>{label}</b>
+        {hint && <span>{hint}</span>}
       </div>
       <span className="settings-keys" aria-label={keys.join(" + ")}>
         {keys.map((key) => <kbd key={key} className="pa-kbd">{key}</kbd>)}
       </span>
     </div>
+  );
+}
+
+/** The global "show on top" shortcut, and Ctrl+, for the settings (brand rule set-shortcut). */
+export function ShortcutSection({ info }: { info: ShortcutInfo | null }) {
+  const { t } = useLocale();
+  const keys = info?.shortcut.split("+").map((key) => key.trim().toUpperCase());
+  return (
+    <>
+      {info && keys && (
+        <KeysRow label={t("settings.shortcutLabel")} hint={info.isFallback ? t("settings.shortcutFallback") : undefined} keys={keys} />
+      )}
+      <KeysRow label={t("settings.shortcutOpenSettings")} keys={["CTRL", ","]} />
+    </>
   );
 }

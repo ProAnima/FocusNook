@@ -111,6 +111,7 @@ export const ko = makeDictionary({
   "settings.autostart": "자동 시작",
   "settings.autostartLabel": "Windows와 함께 시작",
   "settings.shortcutLabel": "“항상 위” 단축키",
+  "settings.shortcutOpenSettings": "설정 열기",
   "settings.language": "언어",
   "settings.diagnostics": "진단",
   "settings.exportDiagnostics": "진단 내보내기",

@@ -175,6 +175,7 @@ export const en: Dictionary = {
   "settings.autostart": "Autostart",
   "settings.autostartLabel": "Launch with Windows",
   "settings.shortcutLabel": "“Always on top” hotkey",
+  "settings.shortcutOpenSettings": "Open settings",
   "settings.shortcutFallback": "— fallback, the primary was taken by another app",
   "settings.language": "Language",
   "settings.noteFolders": "Note folders",

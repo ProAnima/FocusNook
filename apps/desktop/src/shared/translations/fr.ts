@@ -112,6 +112,7 @@ export const fr = makeDictionary({
   "settings.autostart": "Démarrage auto",
   "settings.autostartLabel": "Lancer avec Windows",
   "settings.shortcutLabel": "Raccourci « toujours au-dessus »",
+  "settings.shortcutOpenSettings": "Ouvrir les réglages",
   "settings.language": "Langue",
   "settings.diagnostics": "Diagnostic",
   "settings.exportDiagnostics": "Exporter le diagnostic",

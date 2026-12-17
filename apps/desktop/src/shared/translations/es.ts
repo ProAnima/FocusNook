@@ -126,6 +126,7 @@ export const es = makeDictionary({
   "settings.autostart": "Inicio automático",
   "settings.autostartLabel": "Iniciar con Windows",
   "settings.shortcutLabel": "Atajo “siempre encima”",
+  "settings.shortcutOpenSettings": "Abrir ajustes",
   "settings.shortcutFallback": "— reserva, el principal estaba ocupado por otra app",
   "settings.language": "Idioma",
   "settings.diagnostics": "Diagnóstico",

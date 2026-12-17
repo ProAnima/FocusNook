@@ -111,6 +111,7 @@ export const zh = makeDictionary({
   "settings.autostart": "开机启动",
   "settings.autostartLabel": "随 Windows 启动",
   "settings.shortcutLabel": "“始终置顶”快捷键",
+  "settings.shortcutOpenSettings": "打开设置",
   "settings.language": "语言",
   "settings.diagnostics": "诊断",
   "settings.exportDiagnostics": "导出诊断",

@@ -145,10 +145,13 @@ describe("SettingsPanel", () => {
     expect(screen.getByRole("navigation", { name: "Настройки" })).toBeInTheDocument();
   });
 
-  it("hides the shortcut section when no shortcut is registered", () => {
+  it("lists Ctrl+, for the settings even without a global shortcut", async () => {
+    const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
-    expect(screen.queryByRole("button", { name: "Горячие клавиши" })).not.toBeInTheDocument();
+    await openSection(user, "Горячие клавиши");
+    expect(screen.getByLabelText("CTRL + ,")).toBeInTheDocument();
+    expect(screen.queryByText("Хоткей «поверх окон»")).not.toBeInTheDocument();
   });
 
   it("turns autostart on when the toggle row is clicked", async () => {
@@ -172,12 +175,12 @@ describe("SettingsPanel", () => {
     expect(container.querySelectorAll(".theme-row")).toHaveLength(8);
     await user.click(screen.getByText("Закат"));
     expect(setMode).toHaveBeenCalledWith("sunset");
-  });
-
-  it("hides the autostart row on the mobile shell", async () => {
     expect(screen.getByRole("button", { name: "ProAnima" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Графит" }));
     expect(setPalette).toHaveBeenCalledWith("graphite");
+  });
+
+  it("hides the autostart row on the mobile shell", async () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={{ shortcut: "ctrl+alt+space", isFallback: false }} onClose={() => {}} isDesktop={false} />);
 

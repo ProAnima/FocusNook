@@ -58,7 +58,7 @@ export function SettingsPanel({
   const labels = useSectionLabels();
   const wide = useMediaQuery(WIDE_SETTINGS);
   const [selected, setSelected] = useState<SettingsSectionKey | null>(null);
-  const sections = visibleSections({ isDesktop, hasShortcut: Boolean(shortcutInfo) });
+  const sections = visibleSections({ isDesktop });
   const { showList, page } = settingsView(selected, wide, sections);
 
   return (

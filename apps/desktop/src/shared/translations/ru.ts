@@ -178,6 +178,7 @@ export const ru = {
   "settings.autostart": "Автозапуск",
   "settings.autostartLabel": "Запускать вместе с Windows",
   "settings.shortcutLabel": "Хоткей «поверх окон»",
+  "settings.shortcutOpenSettings": "Открыть настройки",
   "settings.shortcutFallback": "— запасной, основной был занят другой программой",
   "settings.language": "Язык",
   "settings.noteFolders": "Папки заметок",

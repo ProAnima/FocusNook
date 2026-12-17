@@ -8,26 +8,25 @@ describe("settings sections", () => {
     ]);
   });
 
-  it("hides keyboard shortcuts on the phone and without a registered shortcut", () => {
-    expect(visibleSections({ isDesktop: true, hasShortcut: true })).toContain("hotkeys");
-    expect(visibleSections({ isDesktop: true, hasShortcut: false })).not.toContain("hotkeys");
-    expect(visibleSections({ isDesktop: false, hasShortcut: true })).not.toContain("hotkeys");
+  it("shows keyboard shortcuts on the desktop only", () => {
+    expect(visibleSections({ isDesktop: true })).toContain("hotkeys");
+    expect(visibleSections({ isDesktop: false })).not.toContain("hotkeys");
   });
 
   it("shows the list first in a narrow window and one section after a pick", () => {
-    const visible = visibleSections({ isDesktop: true, hasShortcut: true });
+    const visible = visibleSections({ isDesktop: true });
     expect(settingsView(null, false, visible)).toEqual({ showList: true, page: null });
     expect(settingsView("privacy", false, visible)).toEqual({ showList: false, page: "privacy" });
   });
 
   it("shows the list and the first section side by side in a wide window", () => {
-    const visible = visibleSections({ isDesktop: true, hasShortcut: false });
+    const visible = visibleSections({ isDesktop: true });
     expect(settingsView(null, true, visible)).toEqual({ showList: true, page: "general" });
     expect(settingsView("about", true, visible)).toEqual({ showList: true, page: "about" });
   });
 
   it("falls back when the picked section is hidden", () => {
-    const visible = visibleSections({ isDesktop: false, hasShortcut: false });
+    const visible = visibleSections({ isDesktop: false });
     expect(settingsView("hotkeys", false, visible)).toEqual({ showList: true, page: null });
     expect(settingsView("hotkeys", true, visible)).toEqual({ showList: true, page: "general" });
   });
