@@ -3,13 +3,13 @@
 .feedback-form { display: grid; gap: var(--pa-space-2); min-width: 0; }
 .feedback-hint, .feedback-result, .feedback-error {
   margin: 0;
-  font-size: var(--font-caption);
+  font-size: var(--text-caption);
   line-height: var(--line-body);
   overflow-wrap: anywhere;
 }
 .feedback-hint { color: var(--pa-muted); }
 .feedback-section > .feedback-hint { margin-bottom: var(--pa-space-3); }
-.feedback-form label { color: var(--pa-ink); font-size: var(--font-body); }
+.feedback-form label { color: var(--pa-ink); font-size: var(--text-body); }
 .feedback-form textarea, .feedback-form input {
   box-sizing: border-box;
   width: 100%;
@@ -21,7 +21,7 @@
   background: var(--reading-surface);
   color: var(--pa-ink);
   font: inherit;
-  font-size: var(--font-input);
+  font-size: var(--text-input);
   line-height: var(--line-body);
 }
 .feedback-form textarea { resize: vertical; }
@@ -40,7 +40,7 @@
   background: var(--pa-accent);
   color: var(--pa-on-accent);
   font: inherit;
-  font-size: var(--font-body);
+  font-size: var(--text-body);
   white-space: normal;
   cursor: pointer;
 }

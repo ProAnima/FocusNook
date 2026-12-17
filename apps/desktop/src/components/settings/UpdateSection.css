@@ -1,7 +1,7 @@
 .update-section { gap: var(--pa-space-2); }
-.update-section-status, .update-section-help, .update-section-error { margin: 0; font-size: var(--font-body); line-height: var(--line-body); overflow-wrap: anywhere; }
+.update-section-status, .update-section-help, .update-section-error { margin: 0; font-size: var(--text-body); line-height: var(--line-body); overflow-wrap: anywhere; }
 .update-section-status { color: var(--pa-ink); }
-.update-section-help { color: var(--pa-muted); font-size: var(--font-caption); }
+.update-section-help { color: var(--pa-muted); font-size: var(--text-caption); }
 .update-section-error { color: var(--pa-critical); }
 .update-section-actions { display: flex; flex-wrap: wrap; gap: var(--pa-space-2); }
 .update-section-actions button, .update-section-notice button { min-height: var(--touch-target); padding: var(--pa-space-2) var(--pa-space-3); border: 1px solid var(--field-border); border-radius: var(--pa-radius-md); background: var(--pa-surface-2); color: var(--pa-ink); font: inherit; cursor: pointer; transition: background var(--pa-dur-fast) var(--pa-ease-standard); }
@@ -10,4 +10,4 @@
 .update-section-actions button:disabled { opacity: .6; cursor: default; }
 .update-section-actions .update-section-primary { background: var(--pa-accent); color: var(--pa-on-accent); }
 .update-section progress { width: 100%; accent-color: var(--pa-accent); }
-.update-section-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pa-space-2); padding: var(--pa-space-2) var(--pa-space-3); border: 1px solid var(--accent-soft-border); border-radius: var(--pa-radius-md); background: var(--pa-surface-2); color: var(--pa-ink); font-size: var(--font-caption); line-height: var(--line-body); }
+.update-section-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pa-space-2); padding: var(--pa-space-2) var(--pa-space-3); border: 1px solid var(--accent-soft-border); border-radius: var(--pa-radius-md); background: var(--pa-surface-2); color: var(--pa-ink); font-size: var(--text-caption); line-height: var(--line-body); }

@@ -131,7 +131,7 @@
   align-items: center;
   min-width: 0;
   gap: var(--pa-space-2);
-  font: 500 var(--font-body) / 1 var(--pa-font-body);
+  font: 500 var(--text-body) / 1 var(--pa-font-body);
   padding: var(--pa-space-2) var(--pa-space-3);
   border-radius: var(--pa-radius-md);
   border: none;

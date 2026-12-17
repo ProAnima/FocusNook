@@ -4,10 +4,10 @@
    sizes taken from the brand scale. The one fixed colour is --avatar-ink. */
 :root {
   /* Type: brand scale (pa-ui 13, pa-caption 12, pa-h3 20). */
-  --font-caption: 12px;
-  --font-body: 13px;
-  --font-input: 14px;
-  --font-title: 20px;
+  --text-caption: 12px;
+  --text-body: 13px;
+  --text-input: 14px;
+  --text-title: 20px;
   --line-body: 1.45;
   /* Hit targets: 24 px minimum on desktop, 44 on phones (brand accessibility). */
   --control-height: 36px;

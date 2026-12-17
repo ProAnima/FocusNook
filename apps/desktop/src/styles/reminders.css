@@ -136,7 +136,7 @@
 /* Brand secondary button (pa-btn--secondary), compact for preset rows. */
 .preset-button {
   flex: 1;
-  font: 500 var(--font-caption) / 1.2 var(--pa-font-body);
+  font: 500 var(--text-caption) / 1.2 var(--pa-font-body);
   padding: 7px 6px;
   border-radius: var(--pa-radius-md);
   border: 1px solid var(--pa-line-strong);
