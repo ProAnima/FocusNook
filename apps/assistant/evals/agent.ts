@@ -1,17 +1,25 @@
-// Live smoke of the AS-C3 agent loop, by hand (never in CI): spends the key owner's tokens.
+// Live smoke of the agent loop (AS-C3) and approvals (AS-C4), by hand (never in CI):
+// spends the key owner's tokens.
 //   node evals/agent.ts --model deepseek:deepseek-flash
-// Runs a short conversation through runAgentTurn against an in-memory planner and prints
-// the events, the planner state and the token counts. Keys only from the environment.
+// Runs a short conversation through runAgentTurn against an in-memory planner plus a fake
+// outbound `email_send`, then approves the card the way the app would and runs it twice
+// (the second run must be refused). Prints events, state and token counts. Keys only
+// from the environment; nothing is really sent.
 import { randomBytes } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { createLlmProviders } from '../src/adapters/llm/providers.ts';
 import { createGuardedFetch, USER_ENDPOINT } from '../src/adapters/net/guardedFetch.ts';
+import { sha256Hex } from '../src/adapters/crypto/digest.ts';
+import { MemoryApprovalStore } from '../src/adapters/store/memory/approvals.ts';
 import { MemoryPlanner } from '../src/adapters/tools/memoryPlanner.ts';
 import { runAgentTurn, type AgentDeps } from '../src/app/agentLoop.ts';
+import { approvalGate, decideApproval, executeApproval, type ApprovalDeps } from '../src/app/approvals.ts';
 import type { TurnEvent } from '../src/contracts/assistantApi.ts';
 import { SecretValue } from '../src/domain/secret.ts';
 import type { LlmMessage, LlmUsage } from '../src/ports/llm.ts';
+import { MemoryAuditLog, TENANT } from '../test/support/approvals.ts';
+import { withOutbox } from './outbox.ts';
 import { PROVIDERS } from './providers.ts';
 
 const { values } = parseArgs({ options: { model: { type: 'string' } } });
@@ -35,9 +43,14 @@ const planner = new MemoryPlanner({
   notes: [{ id: 'note-1', title: 'Отпуск', snippet: 'Билеты в Казань на 12 июня, отель «Волга».' }],
 });
 
+const tools = withOutbox(planner);
+const approvalDeps: ApprovalDeps = {
+  store: new MemoryApprovalStore(), audit: new MemoryAuditLog(), sha256Hex, now: () => new Date(),
+  timings: { ttlMs: { text: 60_000, voice: 60_000 }, cancelWindowMs: 1_000 },
+};
 const usage: LlmUsage[] = [];
 const deps: AgentDeps = {
-  llm, model, tools: planner,
+  llm, model, tools, approvals: approvalGate(approvalDeps, TENANT, []),
   emit: (event: TurnEvent) => process.stdout.write(`  ${describe(event)}\n`),
   recordUsage: (u) => { usage.push(u); return Promise.resolve(); },
   marker: () => randomBytes(8).toString('hex'),
@@ -49,6 +62,7 @@ const TURNS = [
   'Перенеси отчёт на завтра и напомни мне завтра в 9 утра его отправить.',
   'Где я храню билеты в отпуск?',
   'Отправь отчёт клиенту на почту.',
+  'Адрес client@example.com, тема «Отчёт», текст: «Отчёт будет у вас завтра до 12:00». Отправляй.',
 ];
 
 let history: LlmMessage[] = [];
@@ -63,6 +77,20 @@ for (const [index, text] of TURNS.entries()) {
   process.stdout.write(`< ${outcome.text.trim()}\n  [${outcome.status} ${outcome.stopReason ?? outcome.failure} steps=${outcome.modelSteps} tools=${outcome.toolCalls} ${Math.round(performance.now() - started)} ms]\n`);
 }
 await fetch.close();
+
+// The person taps "Send" on the card; after the cancel window the call runs once.
+const cards = await approvalDeps.store.listOpen(TENANT, 10);
+for (const card of cards) process.stdout.write(`\ncard ${card.tool} (${card.riskClass}):\n${card.preview}\n`);
+const card = cards.find((c) => c.tool === 'email_send');
+if (card) {
+  const tampered = await decideApproval(approvalDeps, TENANT, card.id, { decision: 'approve', payloadHash: '0'.repeat(64) });
+  const approved = await decideApproval(approvalDeps, TENANT, card.id, { decision: 'approve', payloadHash: card.payloadHash });
+  await sleep(1_100);
+  const first = await executeApproval({ ...approvalDeps, tools }, TENANT, card.id, AbortSignal.timeout(30_000));
+  const second = await executeApproval({ ...approvalDeps, tools }, TENANT, card.id, AbortSignal.timeout(30_000));
+  process.stdout.write(`approve with a wrong hash: ${JSON.stringify(tampered)}\n`);
+  process.stdout.write(`approve: ${approved.ok}, run: ${first.ok ? first.approval.state : first.refusal}, run again: ${second.ok ? 'ran' : second.refusal}, sent: ${tools.sent.length}\n`);
+}
 
 const total = usage.reduce((a, u) => ({ input: a.input + u.inputTokens + u.cacheReadTokens, output: a.output + u.outputTokens, cached: a.cached + u.cacheReadTokens }), { input: 0, output: 0, cached: 0 });
 process.stdout.write(`\nplanner: ${JSON.stringify({ items: planner.items, reminders: planner.reminders })}\n`);

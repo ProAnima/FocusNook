@@ -1,12 +1,13 @@
 // One user turn of the assistant (AS-C3): model → tools → model … until the model ends
 // the turn, a limit is reached, the person cancels or the model fails. Streams TurnEvents
-// for the client; returns the new history and counters. Memory (AS-S1) and approvals
-// (AS-C4) plug in later; until then calls that need approval are not run.
+// for the client; returns the new history and counters. Calls the policy does not let
+// run become approval cards (AS-C4, app/approvals.ts). Memory (AS-S1) plugs in later.
 import { DEFAULT_RUN_LIMITS, retryDelayMs, type RunChannel, type RunLimits } from '../domain/runLimits.ts';
 import type { RiskClass, RunOrigin } from '../domain/toolPolicy.ts';
 import type { TurnEvent, TurnFailureCode, TurnStopReason } from '../contracts/assistantApi.ts';
 import { LlmError, type LlmErrorKind, type LlmMessage, type LlmProvider, type LlmToolCallPart, type LlmTurn, type LlmUsage } from '../ports/llm.ts';
 import type { ToolHost } from '../ports/tools.ts';
+import type { ApprovalGate } from './approvals.ts';
 import { runToolCalls } from './toolRunner.ts';
 import { SYSTEM_PROMPT, userMessage, type LocalNow } from './turnContext.ts';
 
@@ -25,6 +26,8 @@ export type AgentDeps = {
   readonly llm: LlmProvider;
   readonly model: string;
   readonly tools: ToolHost;
+  /** The person's autonomy rules and the card store, bound to the tenant. */
+  readonly approvals: ApprovalGate;
   readonly limits?: RunLimits;
   readonly emit: (event: TurnEvent) => void;
   readonly recordUsage: (usage: LlmUsage) => Promise<void>;
@@ -87,9 +90,10 @@ async function loop(run: Run): Promise<TurnStopReason> {
     const calls = turn.message.parts.filter((p): p is LlmToolCallPart => p.type === 'tool_call');
     if (run.toolCalls + calls.length > run.limits.maxToolCalls) return 'run_limit';
     run.toolCalls += calls.length;
+    const { turnId, conversationId, origin, channel } = run.input;
     const results = await runToolCalls({
-      turnId: run.input.turnId, origin: run.input.origin, tools: run.deps.tools, risks: run.risks,
-      limits: run.limits, signal: run.signal, marker: run.deps.marker(), emit: run.deps.emit,
+      turnId, conversationId, origin, channel, approvals: run.deps.approvals, tools: run.deps.tools,
+      risks: run.risks, limits: run.limits, signal: run.signal, marker: run.deps.marker(), emit: run.deps.emit,
     }, calls);
     run.messages.push({ role: 'user', parts: results });
     if (run.signal.aborted) return abortReason(run);

@@ -23,11 +23,17 @@ export type ToolResult =
   | { readonly ok: true; readonly content: string }
   | { readonly ok: false; readonly code: ToolErrorCode };
 
+export type ToolCallOptions = { readonly idempotencyKey?: string };
+
 export interface ToolHost {
   /** Tools enabled for this run, in a stable order (part of the cached prompt prefix). */
   descriptors(): readonly ToolDescriptor[];
   /** Checks the input against the tool's schema; never runs anything. */
   validate(tool: string, input: unknown): boolean;
-  /** Runs a call. Must honour `signal`: the loop aborts on cancel and on timeout. */
-  call(tool: string, input: unknown, signal: AbortSignal): Promise<ToolResult>;
+  /**
+   * Runs a call. Must honour `signal`: the loop aborts on cancel and on timeout. An
+   * approved call carries the approval id as `idempotencyKey`; a host whose service
+   * accepts such a key passes it on, so a retried send is not sent twice.
+   */
+  call(tool: string, input: unknown, signal: AbortSignal, options?: ToolCallOptions): Promise<ToolResult>;
 }
