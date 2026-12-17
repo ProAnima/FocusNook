@@ -1,9 +1,11 @@
 // The PostgreSQL store, wired for the composition root.
 import type { MasterKeyring } from '../../crypto/masterKeys.ts';
+import type { ApprovalStore } from '../../../ports/approvals.ts';
 import type { AuditLog } from '../../../ports/auditLog.ts';
 import type { CredentialStore, ModelProfileStore } from '../../../ports/credentials.ts';
 import type { TenantDirectory } from '../../../ports/tenants.ts';
 import type { UsageLedger } from '../../../ports/usageLedger.ts';
+import { PgApprovalStore } from './approvals.ts';
 import { PgAuditLog } from './auditLog.ts';
 import { PgCredentialStore, PgModelProfileStore } from './credentials.ts';
 import type { Database } from './database.ts';
@@ -18,6 +20,7 @@ export type PostgresStore = {
   readonly usageLedger: UsageLedger;
   readonly credentials: CredentialStore;
   readonly modelProfiles: ModelProfileStore;
+  readonly approvals: ApprovalStore;
 };
 
 export function createPostgresStore(db: Database, keyring: MasterKeyring): PostgresStore {
@@ -29,6 +32,7 @@ export function createPostgresStore(db: Database, keyring: MasterKeyring): Postg
     usageLedger: new PgUsageLedger(db),
     credentials: new PgCredentialStore(db, cipher),
     modelProfiles: new PgModelProfileStore(db),
+    approvals: new PgApprovalStore(db, cipher),
   };
 }
 

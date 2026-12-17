@@ -1,17 +1,22 @@
 // Runs the tool calls of one model turn (docs/assistant-agent.md §3): every input is
-// checked against its schema first; the policy decides what may run without approval;
-// reads run in parallel, other calls one by one in the model's order; each call has a
-// timeout; results go back to the model as data blocks, errors as codes from our code.
+// checked against its schema first; the policy and the person's autonomy rules decide
+// what may run now, the rest becomes an approval card (ADR 0007); reads run in
+// parallel, other calls one by one in the model's order; each call has a timeout;
+// results go back to the model as data blocks, errors as codes from our code.
 import { dataBlock } from '../domain/dataBlock.ts';
-import { toolTimeoutMs, type RunLimits } from '../domain/runLimits.ts';
+import { toolTimeoutMs, type RunChannel, type RunLimits } from '../domain/runLimits.ts';
 import { decide, riskOf, runsInParallel, type RiskClass, type RunOrigin } from '../domain/toolPolicy.ts';
 import type { ToolOutcome, TurnEvent } from '../contracts/assistantApi.ts';
 import type { LlmToolCallPart, LlmToolResultPart } from '../ports/llm.ts';
 import type { ToolErrorCode, ToolHost, ToolResult } from '../ports/tools.ts';
+import { approvalView, type ApprovalGate } from './approvals.ts';
 
 export type ToolRunContext = {
   readonly turnId: string;
+  readonly conversationId: string;
   readonly origin: RunOrigin;
+  readonly channel: RunChannel;
+  readonly approvals: ApprovalGate;
   readonly tools: ToolHost;
   readonly risks: ReadonlyMap<string, RiskClass>;
   readonly limits: RunLimits;
@@ -48,7 +53,7 @@ async function execute(ctx: ToolRunContext, call: LlmToolCallPart, risk: RiskCla
   if (ctx.signal.aborted) return { ok: false, code: 'cancelled' };
   if (!ctx.tools.descriptors().some((d) => d.name === call.name)) return { ok: false, code: 'unknown_tool' };
   if (!ctx.tools.validate(call.name, call.input)) return { ok: false, code: 'invalid_input' };
-  if (decide(risk, ctx.origin) === 'needs_approval') return { ok: false, code: 'awaiting_approval' };
+  if (decide(risk, ctx.origin, call.name, ctx.approvals.rules) === 'needs_approval') return propose(ctx, call, risk);
   const timeout = AbortSignal.timeout(toolTimeoutMs(ctx.limits, risk));
   const signal = AbortSignal.any([ctx.signal, timeout]);
   try {
@@ -58,6 +63,20 @@ async function execute(ctx: ToolRunContext, call: LlmToolCallPart, risk: RiskCla
   } catch {
     if (ctx.signal.aborted) return { ok: false, code: 'cancelled' };
     return { ok: false, code: timeout.aborted ? 'timeout' : 'failed' };
+  }
+}
+
+/** Opens a card for the person; the call itself does not run in this turn. */
+async function propose(ctx: ToolRunContext, call: LlmToolCallPart, riskClass: RiskClass): Promise<ToolResult> {
+  try {
+    const approval = await ctx.approvals.propose({
+      conversationId: ctx.conversationId, turnId: ctx.turnId, tool: call.name, input: call.input,
+      riskClass, origin: ctx.origin, channel: ctx.channel,
+    });
+    ctx.emit({ type: 'approval_requested', turnId: ctx.turnId, approval: approvalView(approval) });
+    return { ok: false, code: 'awaiting_approval' };
+  } catch {
+    return { ok: false, code: 'failed' };
   }
 }
 

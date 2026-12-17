@@ -16,8 +16,22 @@ describe('tool policy', () => {
     ]);
   });
 
-  it('lets inbound content only read', () => {
-    expect(RISK_CLASSES.filter((risk) => decide(risk, 'inbound') === 'run')).toEqual(['read']);
+  it('lets inbound content only read and draft', () => {
+    expect(RISK_CLASSES.filter((risk) => decide(risk, 'inbound') === 'run')).toEqual(['read', 'draft']);
+  });
+
+  it('an autonomy rule opens its own tool for the person, and for inbound only if allowed', () => {
+    const rules = [{ tool: 'slack_send', allowInbound: false }, { tool: 'plan_items_move', allowInbound: true }];
+    expect(decide('outbound', 'user', 'slack_send', rules)).toBe('run');
+    expect(decide('outbound', 'inbound', 'slack_send', rules)).toBe('needs_approval');
+    expect(decide('outbound', 'user', 'email_send', rules)).toBe('needs_approval');
+    expect(decide('reversible', 'inbound', 'plan_items_move', rules)).toBe('run');
+  });
+
+  it('no rule makes a destructive action run on its own', () => {
+    const rules = [{ tool: 'mail_delete', allowInbound: true }];
+    expect(decide('destructive', 'user', 'mail_delete', rules)).toBe('needs_approval');
+    expect(decide('destructive', 'inbound', 'mail_delete', rules)).toBe('needs_approval');
   });
 
   it('runs only reads in parallel', () => {

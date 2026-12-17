@@ -217,6 +217,15 @@ AS-C3 — агентный цикл `src/app/agentLoop.ts` (`runAgentTurn`: мо
 `src/adapters/tools/registry.ts` и планировщик в памяти
 `src/adapters/tools/memoryPlanner.ts` (до `planner-bridge`). Живой прогон —
 `evals/agent.ts`.
+AS-C4 — подтверждения ADR 0007: автомат состояний `src/domain/approval.ts` (шаги
+`approve`/`reject`/`cancel`/`start`/`finish`/`expire`/`supersede`/`void`, окно отмены
+и срок жизни), канонический JSON для `payload_hash` (`canonicalJson.ts`), текст
+карточки из полезной нагрузки (`approvalPreview.ts`), правила автономии в
+`toolPolicy.ts`; сценарии `src/app/approvals.ts` (предложить, решить, отменить,
+выполнить ровно один раз по compare-and-set, аудит без содержимого), порт
+`src/ports/approvals.ts`, хранилища `src/adapters/store/postgres/approvals.ts`
+(таблица `approvals`, миграция `0003`) и `src/adapters/store/memory/approvals.ts`.
+Набор атак (AM3) — `src/app/attacks.test.ts`.
 Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет
