@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { LIVE_THEME_MODES } from "./themeCatalog";
 
 const brandCss = readFileSync("src/brand/proanima.css", "utf8");
+const paletteCss = readFileSync("src/brand/proanima-palettes.css", "utf8");
 const liveCss = readFileSync("src/theme.css", "utf8");
 
 function luminance(hex: string) {
@@ -35,6 +36,15 @@ const accents = block(brandCss, '[data-product="focusnook"]');
 const MODES = {
   dark: { tokens: block(brandCss, ":root"), accent: color(accents, "pa-accent-dark") },
   light: { tokens: block(brandCss, ':root[data-theme="light"]'), accent: color(accents, "pa-accent-light") },
+  // Graphite keeps the product accent (brand: accent "product").
+  "graphite dark": {
+    tokens: block(paletteCss, ':root[data-palette="graphite"]:not([data-theme="light"])'),
+    accent: color(accents, "pa-accent-dark"),
+  },
+  "graphite light": {
+    tokens: block(paletteCss, ':root[data-palette="graphite"][data-theme="light"]'),
+    accent: color(accents, "pa-accent-light"),
+  },
 };
 
 describe("brand theme accessibility", () => {

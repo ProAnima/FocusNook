@@ -25,4 +25,24 @@ describe("applyThemeAttributes", () => {
     expect(root.getAttribute("data-theme")).toBe("dark");
     expect(root.hasAttribute("data-live-theme")).toBe(false);
   });
+
+  it("sets a non-default palette for the plain modes only", () => {
+    const root = document.createElement("html");
+    applyThemeAttributes(root, "light", "graphite");
+    expect(root.getAttribute("data-palette")).toBe("graphite");
+    applyThemeAttributes(root, "light", "proanima");
+    expect(root.hasAttribute("data-palette")).toBe(false);
+    // The palette rules would override a live theme's surfaces.
+    applyThemeAttributes(root, "aurora", "graphite");
+    expect(root.hasAttribute("data-palette")).toBe(false);
+  });
+
+  it("copies the theme canvas into the theme-color meta tag", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    root.style.setProperty("--pa-canvas", "#121214");
+    applyThemeAttributes(root, "dark");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#121214");
+    root.remove();
+  });
 });

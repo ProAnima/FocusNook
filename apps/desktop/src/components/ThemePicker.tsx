@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Check } from "lucide-react";
-import type { ThemeMode } from "../shared/useTheme";
+import { useTheme, type ThemeMode } from "../shared/useTheme";
+import type { Palette } from "../shared/commands";
 import { LIVE_THEMES, type ThemeCatalogItem } from "../shared/themeCatalog";
 import { useLocale } from "../shared/useLocale";
 import { useBrandText } from "../shared/useBrandText";
@@ -39,6 +40,37 @@ function ModeSwitch({ mode, setMode }: { mode: ThemeMode; setMode: (mode: ThemeM
   );
 }
 
+const PALETTES: readonly [Palette, "settings.palette.proanima" | "settings.palette.graphite"][] = [
+  ["proanima", "settings.palette.proanima"],
+  ["graphite", "settings.palette.graphite"],
+];
+
+/**
+ * Brand palette of the light and dark modes (proanima-brand `palettes`,
+ * FocusNook offers proanima and graphite). A live theme paints its own
+ * surfaces, so the switch rests while one is on.
+ */
+function PaletteSwitch({ live }: { live: boolean }) {
+  const { palette, setPalette } = useTheme();
+  const { t } = useLocale();
+  const b = useBrandText();
+  return (
+    <div className="pa-row">
+      <div className="pa-row-text">
+        <b>{b("settings.theme.palette.label")}</b>
+        {live && <span>{t("settings.paletteLiveHint")}</span>}
+      </div>
+      <div className="pa-seg settings-seg" role="group" aria-label={b("settings.theme.palette.label")}>
+        {PALETTES.map(([value, key]) => (
+          <button key={value} type="button" aria-pressed={palette === value} disabled={live} onClick={() => setPalette(value)}>
+            {t(key)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function LiveThemeRow({ option, active, onSelect }: {
   option: ThemeCatalogItem;
   active: boolean;
@@ -63,16 +95,19 @@ function LiveThemeRow({ option, active, onSelect }: {
 }
 
 /**
- * Appearance: the brand theme modes, then FocusNook's own live themes (a live
- * theme replaces the mode; picking a mode again leaves the live theme).
+ * Appearance: the brand theme mode and palette, then FocusNook's own live
+ * themes (a live theme replaces the mode; picking a mode again leaves it).
  */
-export function ThemePicker({ mode, setMode }: { mode: ThemeMode; setMode: (mode: ThemeMode) => void }) {
+export function ThemePicker() {
+  const { mode, setMode } = useTheme();
   const { t } = useLocale();
+  const live = LIVE_THEMES.some((option) => option.mode === mode);
   return (
     <>
       <section className="pa-section">
         <div className="pa-group">
           <ModeSwitch mode={mode} setMode={setMode} />
+          <PaletteSwitch live={live} />
         </div>
       </section>
       <section className="pa-section" aria-labelledby="live-themes-title">

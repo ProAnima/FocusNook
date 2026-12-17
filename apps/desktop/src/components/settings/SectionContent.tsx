@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useTheme } from "../../shared/useTheme";
 import { useLocale } from "../../shared/useLocale";
 import { useAppUpdates } from "../../shared/useAppUpdates";
 import type { ShortcutInfo } from "../../shared/useLayerToggle";
@@ -47,7 +46,6 @@ function AboutContent() {
 
 /** One settings section; the order and visibility live in settingsSections.ts. */
 export function SectionContent({ section, shortcutInfo, isDesktop }: SectionContentProps) {
-  const { mode, setMode } = useTheme();
   switch (section) {
     case "general":
       return (
@@ -58,7 +56,7 @@ export function SectionContent({ section, shortcutInfo, isDesktop }: SectionCont
         </Group>
       );
     case "appearance":
-      return <ThemePicker mode={mode} setMode={setMode} />;
+      return <ThemePicker />;
     case "notes":
       return <Group><NoteFoldersSection /><MicrophoneSection /></Group>;
     case "hotkeys":

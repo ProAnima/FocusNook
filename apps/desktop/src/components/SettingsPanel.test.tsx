@@ -15,6 +15,7 @@ const {
   getAutostart,
   setAutostart,
   setMode,
+  setPalette,
   getLocale,
   setLocale,
   getMicrophoneDeviceId,
@@ -46,6 +47,7 @@ const {
     getAutostart: vi.fn().mockResolvedValue(false),
     setAutostart: vi.fn().mockResolvedValue(undefined),
     setMode: vi.fn(),
+    setPalette: vi.fn(),
     getLocale: vi.fn().mockResolvedValue(null),
     setLocale: vi.fn().mockResolvedValue(undefined),
     getMicrophoneDeviceId: vi.fn().mockResolvedValue(null),
@@ -107,7 +109,7 @@ vi.mock("../shared/commands", () => ({
 }));
 
 vi.mock("../shared/useTheme", () => ({
-  useTheme: () => ({ mode: "system", effective: "dark", setMode }),
+  useTheme: () => ({ mode: "system", effective: "dark", setMode, palette: "proanima", setPalette }),
 }));
 
 async function openSection(user: ReturnType<typeof userEvent.setup>, name: string) {
@@ -173,6 +175,9 @@ describe("SettingsPanel", () => {
   });
 
   it("hides the autostart row on the mobile shell", async () => {
+    expect(screen.getByRole("button", { name: "ProAnima" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Графит" }));
+    expect(setPalette).toHaveBeenCalledWith("graphite");
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={{ shortcut: "ctrl+alt+space", isFallback: false }} onClose={() => {}} isDesktop={false} />);
 
