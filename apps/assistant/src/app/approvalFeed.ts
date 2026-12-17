@@ -17,7 +17,8 @@ export type ApprovalFeedDeps = ApprovalDeps & {
   readonly tools: (tenantId: TenantId) => ToolHost;
   readonly bus: DeviceEventBus;
   /** setTimeout in production; tests run timers by hand. */
-  readonly setTimer: (run: () => void, ms: number) => void;
+  /** `run` settles when the run is over; production timers ignore that, tests await it. */
+  readonly setTimer: (run: () => Promise<void>, ms: number) => void;
   /** Reports a failure of background work (the logger, without content). */
   readonly onError: (err: unknown, approvalId: string) => void;
   readonly limits?: RunLimits;
@@ -95,18 +96,20 @@ export class ApprovalFeed {
     if (this.#scheduled.has(approval.id)) return;
     this.#scheduled.add(approval.id);
     const waitMs = Math.max(0, (approval.executeAfter?.getTime() ?? 0) - this.#deps.now().getTime());
-    this.#deps.setTimer(() => {
-      this.#run(tenantId, approval.id).then(
-        (again) => {
-          this.#scheduled.delete(approval.id);
-          if (again) this.#schedule(tenantId, again);
-        },
-        (err: unknown) => {
-          this.#scheduled.delete(approval.id);
-          this.#deps.onError(err, approval.id);
-        },
-      );
-    }, waitMs);
+    this.#deps.setTimer(
+      () =>
+        this.#run(tenantId, approval.id).then(
+          (again) => {
+            this.#scheduled.delete(approval.id);
+            if (again) this.#schedule(tenantId, again);
+          },
+          (err: unknown) => {
+            this.#scheduled.delete(approval.id);
+            this.#deps.onError(err, approval.id);
+          },
+        ),
+      waitMs,
+    );
   }
 
   /**
