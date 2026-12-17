@@ -469,45 +469,23 @@
   font-size: 12px;
 }
 
-.mobile-shell .toggle-row {
+/* Settings rows and the section list: phone-sized hit targets. */
+.mobile-shell .settings-page .pa-row {
+  min-height: 56px;
+}
+
+.mobile-shell .settings-page .pa-row-text > b,
+.mobile-shell .settings-nav .pa-nav-item {
   font-size: 14px;
-  padding: 12px 14px;
 }
 
-.mobile-shell .theme-option {
-  font-size: 12px;
-  padding: 12px 8px;
-}
-
-.mobile-shell .theme-row {
-  min-height: 66px;
-  grid-template-columns: 44px minmax(0, 1fr) auto 22px;
-  gap: 10px;
-  padding: 10px 12px;
-}
-
-.mobile-shell .theme-summary {
-  min-height: 62px;
-  grid-template-columns: 44px minmax(0, 1fr) 22px;
-  gap: 10px;
-  padding: 10px 12px;
+.mobile-shell .settings-panel:not(.settings-panel--wide) .settings-nav .pa-nav-item {
+  height: 48px;
 }
 
 .mobile-shell .theme-preview {
-  width: 42px;
-  height: 42px;
-}
-
-.mobile-shell .theme-row-title {
-  font-size: 14px;
-}
-
-.mobile-shell .theme-row-description {
-  font-size: 12px;
-}
-
-.mobile-shell .theme-row-kind {
-  font-size: 10px;
+  width: 40px;
+  height: 40px;
 }
 
 .mobile-shell .settings-select-trigger {

@@ -17,11 +17,14 @@ interface SelectGroupProps<T extends string | null> {
   leadingIcon?: ReactNode;
   /** Кнопка рядом с триггером (например, «обновить список»). */
   trailing?: ReactNode;
-  /** Дополнительное содержимое группы под выпадающим меню. */
+  /** Дополнительное содержимое под строкой (отдельная строка группы). */
   children?: ReactNode;
 }
 
-/** Группа настроек с выпадающим списком (listbox) — общая для языка и микрофона. */
+/**
+ * A settings row (pa-row) with a drop-down list (listbox) on the right; shared
+ * by language and microphone. Goes inside a pa-group.
+ */
 export function SelectGroup<T extends string | null>({
   label,
   options,
@@ -36,42 +39,43 @@ export function SelectGroup<T extends string | null>({
   const rootRef = useRef<HTMLDivElement>(null);
   useOutsideClick(rootRef, () => setOpen(false));
 
-  const trigger = (
-    <button
-      className={`settings-select-trigger ${open ? "is-open" : ""}`}
-      type="button"
-      onClick={() => setOpen((value) => !value)}
-      aria-label={label}
-      aria-haspopup="listbox"
-      aria-expanded={open}
-    >
-      {leadingIcon}
-      <span>{selectedLabel}</span>
-      <ChevronDown size={15} />
-    </button>
-  );
-
   return (
-    <div className="settings-group" ref={rootRef}>
-      <span className="settings-group-label">{label}</span>
-      {trailing ? <div className="settings-inline-row">{trigger}{trailing}</div> : trigger}
-      {open && (
-        <div className="settings-select-menu" role="listbox" aria-label={label}>
-          {options.map((option) => (
-            <SelectOptionButton
-              key={option.value ?? "__default"}
-              option={option}
-              active={option.value === selected}
-              onPick={() => {
-                setOpen(false);
-                onSelect(option.value);
-              }}
-            />
-          ))}
+    <>
+      <div className="pa-row settings-select-row" ref={rootRef}>
+        <div className="pa-row-text"><b>{label}</b></div>
+        <div className="settings-select-control">
+          <button
+            className={`settings-select-trigger ${open ? "is-open" : ""}`}
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={label}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+          >
+            {leadingIcon}
+            <span>{selectedLabel}</span>
+            <ChevronDown size={14} />
+          </button>
+          {trailing}
+          {open && (
+            <div className="settings-select-menu" role="listbox" aria-label={label}>
+              {options.map((option) => (
+                <SelectOptionButton
+                  key={option.value ?? "__default"}
+                  option={option}
+                  active={option.value === selected}
+                  onPick={() => {
+                    setOpen(false);
+                    onSelect(option.value);
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
-      {children}
-    </div>
+      </div>
+      {children && <div className="pa-row settings-row-extra">{children}</div>}
+    </>
   );
 }
 

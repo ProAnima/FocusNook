@@ -23,8 +23,8 @@ function SyncConfirmation({ busy, onCancel, onConfirm }: ConfirmProps) {
       <input className="server-sync-input" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t("account.syncConfirm")} />
       <label className="server-privacy-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>{t("account.syncConsent")}</span></label>
       <div className="account-sync-actions">
-        <button className="account-secondary" type="button" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
-        <button className="preset-button" type="button" disabled={busy || !password || !consent} onClick={() => onConfirm(password, consent)}>{t("account.syncEnable")}</button>
+        <button className="pa-btn pa-btn--secondary" type="button" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button className="pa-btn pa-btn--primary" type="button" disabled={busy || !password || !consent} onClick={() => onConfirm(password, consent)}>{t("account.syncEnable")}</button>
       </div>
     </div>
   );
@@ -95,6 +95,7 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
         <span><strong>{t("account.sync")}</strong><small>{t(available ? "account.syncHint" : "account.localOnlySyncHint")}</small></span>
         <input
           type="checkbox"
+          className="pa-toggle"
           role="switch"
           checked={enabled}
           disabled={busy || !available}
@@ -107,7 +108,7 @@ export function AccountSyncToggle({ refreshKey, onConnectionChange }: Props) {
       {enabled && (
         <div className="account-sync-connected">
           <span>{accountEmail}</span>
-          <button className="preset-button" type="button" disabled={busy} onClick={() => void syncNow()}>
+          <button className="pa-btn pa-btn--secondary" type="button" disabled={busy} onClick={() => void syncNow()}>
             {t("settings.syncNow")}
           </button>
         </div>

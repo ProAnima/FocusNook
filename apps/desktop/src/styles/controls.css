@@ -23,7 +23,6 @@ input, textarea, select { accent-color: var(--pa-accent); }
 .tab-view { gap: var(--pa-space-3); }
 .settings-panel { gap: var(--pa-space-4); }
 .settings-group { gap: var(--pa-space-2); }
-.theme-summary, .theme-row { border-radius: var(--pa-radius-md); padding: var(--pa-space-2); }
 .plan-item, .note-item, .reminder-item { background-color: var(--reading-surface); }
 
 /* Reduced motion: see styles/tokens.css. */

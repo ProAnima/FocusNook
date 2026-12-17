@@ -19,8 +19,12 @@ const ACCOUNT_KEYS: TranslationKey[] = [
 ];
 
 const THEME_COPY_KEYS: TranslationKey[] = [
-  "settings.themeLightDesc",
-  "settings.themeDarkDesc",
+  "settings.section.notes",
+  "settings.section.account",
+  "settings.allSections",
+  "about.copied",
+  "privacy.statistics",
+  "privacy.updates",
   "settings.liveThemes",
   "settings.themeAuroraDesc",
   "settings.themeSunsetDesc",

@@ -153,7 +153,6 @@
 .account-sync-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
 .account-sync-toggle-row > span { display: grid; gap: 4px; }
 .account-sync-toggle-row small { color: var(--pa-muted); line-height: 1.35; }
-.account-sync-toggle-row input { width: 36px; height: 20px; flex: 0 0 auto; accent-color: var(--pa-accent); }
 .account-sync-confirm { display: grid; gap: 10px; margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--pa-line); }
 .account-sync-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .account-sync-actions > button { min-height: 36px; }

@@ -5,19 +5,7 @@ import { LOCALES, LOCALE_LABELS } from "../../shared/translations";
 import { useLocale } from "../../shared/useLocale";
 import { useMicrophoneSettings } from "../../shared/useMicrophoneSettings";
 import type { ShortcutInfo } from "../../shared/useLayerToggle";
-import type { ThemeMode } from "../../shared/useTheme";
-import { ThemePicker } from "../ThemePicker";
 import { SelectGroup } from "./SelectGroup";
-
-export function AppearanceSection({ mode, setMode }: { mode: ThemeMode; setMode: (mode: ThemeMode) => void }) {
-  const { t } = useLocale();
-  return (
-    <div className="settings-group">
-      <span className="settings-group-label">{t("settings.theme")}</span>
-      <ThemePicker mode={mode} setMode={setMode} />
-    </div>
-  );
-}
 
 const LOCALE_OPTIONS = LOCALES.map((value) => ({ value: value as Locale, label: LOCALE_LABELS[value] }));
 
@@ -58,13 +46,20 @@ export function AutostartSection() {
   }
 
   return (
-    <div className="settings-group">
-      <span className="settings-group-label">{t("settings.autostart")}</span>
-      <button className="toggle-row" onClick={toggle}>
+    <label className="pa-row settings-toggle-row">
+      <span className="pa-row-text">
+        <b>{t("settings.autostart")}</b>
         <span>{t("settings.autostartLabel")}</span>
-        <span className={`toggle-switch ${autostart ? "is-on" : ""}`} />
-      </button>
-    </div>
+      </span>
+      <input
+        type="checkbox"
+        className="pa-toggle"
+        role="switch"
+        checked={autostart}
+        onChange={() => void toggle()}
+        aria-label={t("settings.autostartLabel")}
+      />
+    </label>
   );
 }
 
@@ -93,7 +88,7 @@ export function MicrophoneSection() {
           title={t("settings.microphoneRefresh")}
           aria-label={t("settings.microphoneRefresh")}
         >
-          <RefreshCw size={13} />
+          <RefreshCw size={14} />
         </button>
       }
     >
@@ -105,22 +100,22 @@ export function MicrophoneSection() {
 function MicrophoneControls({ mic }: { mic: ReturnType<typeof useMicrophoneSettings> }) {
   const { t } = useLocale();
   return (
-    <>
+    <div className="microphone-controls">
       {mic.permissionNeeded && (
-        <button className="preset-button" type="button" onClick={() => void mic.requestPermission()} disabled={mic.loading}>
+        <button className="pa-btn pa-btn--secondary" type="button" onClick={() => void mic.requestPermission()} disabled={mic.loading}>
           {t("settings.microphonePermission")}
         </button>
       )}
       <div className={`microphone-test ${mic.testing ? "is-active" : ""}`}>
-        <button className="preset-button" type="button" onClick={() => void mic.toggleMicrophoneTest()}>
+        <button className="pa-btn pa-btn--secondary" type="button" onClick={() => void mic.toggleMicrophoneTest()}>
           {mic.testing ? t("settings.microphoneTestStop") : t("settings.microphoneTestStart")}
         </button>
         <div className="microphone-meter" aria-label={t("settings.microphoneLevel")}>
           <span style={{ transform: `scaleX(${Math.max(0.03, mic.testLevel)})` }} />
         </div>
       </div>
-      {mic.testFailed && <p className="note-error">{t("settings.microphoneTestFailed")}</p>}
-    </>
+      {mic.testFailed && <p className="pa-help pa-help--err">{t("settings.microphoneTestFailed")}</p>}
+    </div>
   );
 }
 
@@ -143,16 +138,11 @@ export function NoteFoldersSection() {
   ];
 
   return (
-    <div className="settings-group">
-      <span className="settings-group-label">{t("settings.noteFolders")}</span>
-      <div className="settings-choice-grid" role="group" aria-label={t("settings.noteFolderSort")}>
+    <div className="pa-row">
+      <div className="pa-row-text"><b>{t("settings.noteFolders")}</b></div>
+      <div className="pa-seg settings-seg" role="group" aria-label={t("settings.noteFolderSort")}>
         {choices.map(([value, label]) => (
-          <button
-            key={value}
-            className={`preset-button ${sort === value ? "is-active" : ""}`}
-            type="button"
-            onClick={() => void select(value)}
-          >
+          <button key={value} type="button" aria-pressed={sort === value} onClick={() => void select(value)}>
             {label}
           </button>
         ))}
@@ -177,30 +167,31 @@ export function DiagnosticsSection() {
   }
 
   return (
-    <div className="settings-group">
-      <span className="settings-group-label">{t("settings.diagnostics")}</span>
-      <button className="preset-button" onClick={() => void handleExport()}>
+    <div className="pa-row settings-row-wrap">
+      <div className="pa-row-text">
+        <b>{t("settings.diagnostics")}</b>
+        {savedPath && <span className="settings-path">{t("settings.diagnosticsSaved")}: {savedPath}</span>}
+        {failed && <span className="pa-help pa-help--err" role="alert">{t("settings.diagnosticsError")}</span>}
+      </div>
+      <button className="pa-btn pa-btn--secondary" type="button" onClick={() => void handleExport()}>
         {t("settings.exportDiagnostics")}
       </button>
-      {savedPath && (
-        <p className="settings-hint">
-          {t("settings.diagnosticsSaved")}: {savedPath}
-        </p>
-      )}
-      {failed && <p className="note-error">{t("settings.diagnosticsError")}</p>}
     </div>
   );
 }
 
 export function ShortcutSection({ info }: { info: ShortcutInfo }) {
   const { t } = useLocale();
+  const keys = info.shortcut.split("+").map((key) => key.trim().toUpperCase());
   return (
-    <div className="settings-group">
-      <span className="settings-group-label">{t("settings.shortcutLabel")}</span>
-      <p className="settings-hint">
-        {info.shortcut.replace(/\+/g, " + ").toUpperCase()}
-        {info.isFallback && ` ${t("settings.shortcutFallback")}`}
-      </p>
+    <div className="pa-row settings-row-wrap">
+      <div className="pa-row-text">
+        <b>{t("settings.shortcutLabel")}</b>
+        {info.isFallback && <span>{t("settings.shortcutFallback")}</span>}
+      </div>
+      <span className="settings-keys" aria-label={keys.join(" + ")}>
+        {keys.map((key) => <kbd key={key} className="pa-kbd">{key}</kbd>)}
+      </span>
     </div>
   );
 }

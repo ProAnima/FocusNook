@@ -363,15 +363,7 @@
   letter-spacing: 0.04em;
 }
 
-.mobile-shell .theme-list {
-  max-height: min(46vh, 360px);
-  gap: 8px;
-}
-
-.mobile-shell .theme-summary,
-.mobile-shell .theme-row,
 .mobile-shell .settings-select-trigger,
-.mobile-shell .toggle-row,
 .mobile-shell .account-sync-summary,
 .mobile-shell .sync-readiness-card,
 .mobile-shell .sync-provider-row,
@@ -395,18 +387,13 @@
   min-height: 48px;
 }
 
-.mobile-shell .settings-inline-row {
-  grid-template-columns: minmax(0, 1fr) 44px;
-}
-
 .mobile-shell .microphone-test {
   grid-template-columns: 1fr;
   gap: 10px;
 }
 
-.mobile-shell .microphone-test .preset-button,
-.mobile-shell .settings-choice-grid .preset-button {
-  min-height: 46px;
+.mobile-shell .microphone-test .pa-btn {
+  height: var(--touch-target);
 }
 
 .mobile-shell .sync-readiness-card {
