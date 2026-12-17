@@ -27,13 +27,14 @@ export type UpdateSectionProps = {
   prepareForInstall: () => Promise<boolean>;
 };
 
+const SECONDARY = "pa-btn pa-btn--secondary";
+
 export function UpdateSection({ updates, t, prepareForInstall }: UpdateSectionProps) {
   const { snapshot: state, actionError } = updates;
   const working = ["checking", "downloading", "installing"].includes(state.phase);
   const kind = state.offer?.kind;
   return (
-    <section className="settings-group update-section" aria-label={t("updates.title")}>
-      <span className="settings-group-label">{t("updates.title")}</span>
+    <section className="pa-group update-section" aria-label={t("updates.title")}>
       <p className="update-section-status" role="status" aria-live="polite">
         {t(statusKey(state))}{state.offer && ` · ${state.offer.version}`}
       </p>
@@ -42,11 +43,11 @@ export function UpdateSection({ updates, t, prepareForInstall }: UpdateSectionPr
       {kind === "store" && <p className="update-section-help">{t("updates.storeHelp")}</p>}
       {actionError && <p className="update-section-error" role="alert">{t(actionError === "drafts" ? "updates.drafts" : "updates.failed")}</p>}
       <div className="update-section-actions">
-        <button type="button" onClick={() => void updates.check()} disabled={working}>{t("updates.check")}</button>
-        {state.phase === "downloading" && <button type="button" onClick={updates.cancel}>{t("updates.cancel")}</button>}
-        {state.phase === "error" && kind === "windows" && <button type="button" onClick={() => void updates.download()}>{t("updates.retry")}</button>}
-        {state.phase === "ready" && <button className="update-section-primary" type="button" onClick={() => void updates.install(prepareForInstall)}>{t("updates.install")}</button>}
-        {state.offer && kind !== "windows" && !working && <button type="button" onClick={() => void updates.openDownload()}>{t(kind === "store" ? "updates.openStore" : "updates.openManual")}</button>}
+        <button className={SECONDARY} type="button" onClick={() => void updates.check()} disabled={working}>{t("updates.check")}</button>
+        {state.phase === "downloading" && <button className={SECONDARY} type="button" onClick={updates.cancel}>{t("updates.cancel")}</button>}
+        {state.phase === "error" && kind === "windows" && <button className={SECONDARY} type="button" onClick={() => void updates.download()}>{t("updates.retry")}</button>}
+        {state.phase === "ready" && <button className="pa-btn pa-btn--primary" type="button" onClick={() => void updates.install(prepareForInstall)}>{t("updates.install")}</button>}
+        {state.offer && kind !== "windows" && !working && <button className={SECONDARY} type="button" onClick={() => void updates.openDownload()}>{t(kind === "store" ? "updates.openStore" : "updates.openManual")}</button>}
       </div>
     </section>
   );

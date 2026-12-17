@@ -465,10 +465,6 @@
   font-size: 16px;
 }
 
-.mobile-shell .settings-group-label {
-  font-size: 12px;
-}
-
 /* Settings rows and the section list: phone-sized hit targets. */
 .mobile-shell .settings-page .pa-row {
   min-height: 56px;

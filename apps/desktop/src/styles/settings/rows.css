@@ -22,11 +22,6 @@ p.pa-row {
   flex-wrap: wrap;
 }
 
-/* The page title already names the section. */
-.settings-page .update-section > .settings-group-label {
-  display: none;
-}
-
 .settings-row-extra {
   display: block;
 }

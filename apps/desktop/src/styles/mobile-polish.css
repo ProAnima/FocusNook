@@ -357,12 +357,6 @@
   gap: 10px;
 }
 
-.mobile-shell .settings-group-label {
-  font-size: 14px;
-  font-weight: 760;
-  letter-spacing: 0.04em;
-}
-
 .mobile-shell .settings-select-trigger,
 .mobile-shell .account-sync-summary,
 .mobile-shell .sync-readiness-card,

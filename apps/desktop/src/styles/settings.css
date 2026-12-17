@@ -11,13 +11,6 @@
   gap: var(--pa-space-2);
 }
 
-.settings-group-label {
-  color: var(--pa-muted);
-  font: 500 11px/1.3 var(--pa-font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .account-sync-summary {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
