@@ -136,6 +136,13 @@ async function current(deps: ApprovalDeps, tenantId: TenantId, id: string): Prom
   return expired.ok ? { ok: false, refusal: 'expired' } : expired;
 }
 
+/** For lists: a card past its life is shown, and stored, as expired. */
+export async function refreshApproval(deps: ApprovalDeps, tenantId: TenantId, record: ApprovalRecord): Promise<ApprovalRecord> {
+  if (!isStale(record, deps.now())) return record;
+  const expired = await apply(deps, tenantId, record, { type: 'expire' }, 'system', { finishedAt: deps.now() });
+  return expired.ok ? expired.approval : ((await deps.store.get(tenantId, record.id)) ?? record);
+}
+
 type Extra = Omit<ApprovalPatch, 'state' | 'executeAfter'>;
 
 async function apply(

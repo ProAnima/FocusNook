@@ -2,11 +2,13 @@
 import type { MasterKeyring } from '../../crypto/masterKeys.ts';
 import type { ApprovalStore } from '../../../ports/approvals.ts';
 import type { AuditLog } from '../../../ports/auditLog.ts';
+import type { ConversationStore } from '../../../ports/conversations.ts';
 import type { CredentialStore, ModelProfileStore } from '../../../ports/credentials.ts';
 import type { TenantDirectory } from '../../../ports/tenants.ts';
 import type { UsageLedger } from '../../../ports/usageLedger.ts';
 import { PgApprovalStore } from './approvals.ts';
 import { PgAuditLog } from './auditLog.ts';
+import { PgConversationStore } from './conversations.ts';
 import { PgCredentialStore, PgModelProfileStore } from './credentials.ts';
 import type { Database } from './database.ts';
 import { FieldCipher } from './fieldCipher.ts';
@@ -21,6 +23,7 @@ export type PostgresStore = {
   readonly credentials: CredentialStore;
   readonly modelProfiles: ModelProfileStore;
   readonly approvals: ApprovalStore;
+  readonly conversations: ConversationStore;
 };
 
 export function createPostgresStore(db: Database, keyring: MasterKeyring): PostgresStore {
@@ -33,10 +36,12 @@ export function createPostgresStore(db: Database, keyring: MasterKeyring): Postg
     credentials: new PgCredentialStore(db, cipher),
     modelProfiles: new PgModelProfileStore(db),
     approvals: new PgApprovalStore(db, cipher),
+    conversations: new PgConversationStore(db, cipher),
   };
 }
 
 export { createPgDatabase, postgresReadiness } from './pgDatabase.ts';
 export { loadMigrations, migrate, MigrationError } from './migrate.ts';
 export { rewrapTenantKeys } from './tenantKeys.ts';
+export { approvedApprovals, failInterruptedTurns } from './maintenance.ts';
 export type { Database } from './database.ts';

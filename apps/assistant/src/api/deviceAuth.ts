@@ -10,7 +10,11 @@ declare module 'fastify' {
   }
 }
 
-export type DeviceRoutesDeps = { readonly access: DeviceAccess };
+export type DeviceRoutesDeps = {
+  readonly access: DeviceAccess;
+  /** More routes behind the same check (the assistant API, AS-C5). */
+  readonly deviceRoutes?: readonly ((scope: FastifyInstance) => void)[];
+};
 
 function bearerToken(request: FastifyRequest): string | null {
   const header = request.headers.authorization;
@@ -48,6 +52,7 @@ export function registerDeviceRoutes(app: FastifyInstance, deps: DeviceRoutesDep
       if (session === null) return reply.code(401).send({ error: 'unauthenticated' } satisfies ApiError);
       return { tenantId: session.tenantId, deviceId: session.deviceId } satisfies Me;
     });
+    for (const register of deps.deviceRoutes ?? []) register(scope);
     done();
   });
 }

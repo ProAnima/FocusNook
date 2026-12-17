@@ -34,6 +34,7 @@ fn registry() -> BTreeMap<&'static str, Check> {
     );
     checks.insert("api/UserTurnRequest", roundtrip::<api::UserTurnRequest>);
     checks.insert("api/TurnEvent", roundtrip::<api::TurnEvent>);
+    checks.insert("api/DeviceEvent", roundtrip::<api::DeviceEvent>);
     checks.insert("api/Approval", roundtrip::<api::Approval>);
     checks.insert("api/ApprovalDecision", roundtrip::<api::ApprovalDecision>);
     checks.insert("api/ConnectionSummary", roundtrip::<api::ConnectionSummary>);
