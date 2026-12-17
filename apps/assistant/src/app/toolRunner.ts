@@ -98,6 +98,13 @@ const ERROR_TEXT: Record<ToolErrorCode, string> = {
   failed: 'failed: the tool failed; tell the person.',
 };
 
+const NOT_RUN = 'not_run: the run limit was reached before this call; it was not made. Tell the person what is left to do.';
+
+/** Results for calls that were never made, so every call in the history has its result. */
+export function notRunResults(calls: readonly LlmToolCallPart[]): LlmToolResultPart[] {
+  return calls.map((call) => ({ type: 'tool_result', callId: call.id, content: NOT_RUN, isError: true }));
+}
+
 function errorText(code: ToolErrorCode): string {
   return ERROR_TEXT[code];
 }

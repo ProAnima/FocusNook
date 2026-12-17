@@ -9,7 +9,7 @@ import { createKeyring } from './adapters/crypto/masterKeys.ts';
 import { createLlmProviders } from './adapters/llm/providers.ts';
 import { createGuardedFetch, USER_ENDPOINT } from './adapters/net/guardedFetch.ts';
 import {
-  approvedApprovals,
+  unfinishedApprovals,
   createPgDatabase,
   failInterruptedTurns,
   createPostgresStore,
@@ -70,6 +70,7 @@ async function assistantRoutes(config: AssistantConfig, logger: Logger, db: Data
     store: store.approvals, audit: store.auditLog, sha256Hex, now: () => new Date(), tools: () => NO_TOOLS, bus,
     setTimer: (run, ms) => void setTimeout(run, ms).unref(),
     onError: (err, approvalId) => logger.error({ err, approvalId }, 'approval run failed'),
+    onAuditError: (err, approvalId) => logger.error({ err, approvalId }, 'approval audit write failed'),
   });
   const turns = new TurnService({
     conversations: store.conversations, resolveModel: (tenantId) => resolveModel(credentials, tenantId, 'chat'),
@@ -78,11 +79,13 @@ async function assistantRoutes(config: AssistantConfig, logger: Logger, db: Data
     marker: () => randomBytes(8).toString('hex'), sleep: (ms, signal) => sleep(ms, undefined, { signal }),
   });
   const interrupted = await failInterruptedTurns(db, new Date());
-  const approved = await approvedApprovals(db);
-  await approvals.resume(approved);
-  logger.info({ interruptedTurns: interrupted, resumedApprovals: approved.length }, 'assistant state recovered');
+  const unfinished = await unfinishedApprovals(db);
+  await approvals.resume(unfinished);
+  logger.info({ interruptedTurns: interrupted, resumedApprovals: unfinished.length }, 'assistant state recovered');
   return (scope: Parameters<typeof registerAssistantRoutes>[0]) =>
-    registerAssistantRoutes(scope, { turns, approvals, bus, conversations: store.conversations });
+    registerAssistantRoutes(scope, {
+      turns, approvals, bus, conversations: store.conversations, eventStreamLifetimeMs: config.authCacheTtlMs,
+    });
 }
 
 async function serve(config: AssistantConfig, logger: Logger, db: Database): Promise<void> {

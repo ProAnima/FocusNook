@@ -91,6 +91,20 @@ describe('turn service', () => {
     expect(app.turns.cancel(app.tenant, turn.turnId)).toBe(false);
   });
 
+  it('a fault before the model still gives the client a start and an end', async () => {
+    app = await createAssistantApp({ script: [], brokenModelLookup: true });
+    const turn = await app.turns.start(app.tenant, turnRequest('Привет'));
+    if (typeof turn === 'string') throw new Error(turn);
+    const events: TurnEvent[] = [];
+    await expect(turn.run((e) => events.push(e))).rejects.toThrow('keyring down');
+    expect(events).toEqual([
+      { type: 'turn_started', turnId: turn.turnId, conversationId: turn.conversationId },
+      { type: 'turn_failed', turnId: turn.turnId, error: 'internal' },
+    ]);
+    const again = await app.turns.start(app.tenant, turnRequest('Ещё', { conversationId: turn.conversationId }));
+    expect(typeof again).toBe('object'); // the conversation is free again
+  });
+
   it('without a model: says so and keeps no messages', async () => {
     app = await createAssistantApp({ script: [], noModel: true });
     const turn = await app.turns.start(app.tenant, turnRequest('Привет'));

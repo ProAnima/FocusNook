@@ -43,5 +43,5 @@ export function createPostgresStore(db: Database, keyring: MasterKeyring): Postg
 export { createPgDatabase, postgresReadiness } from './pgDatabase.ts';
 export { loadMigrations, migrate, MigrationError } from './migrate.ts';
 export { rewrapTenantKeys } from './tenantKeys.ts';
-export { approvedApprovals, failInterruptedTurns } from './maintenance.ts';
+export { unfinishedApprovals, failInterruptedTurns } from './maintenance.ts';
 export type { Database } from './database.ts';

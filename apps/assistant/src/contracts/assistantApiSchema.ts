@@ -9,9 +9,9 @@ export const ASSISTANT_API_SCHEMA = {
   "description": "Request and response bodies of the assistant HTTP/WebSocket API (AS-F2). Source of truth: TypeScript and Rust types are generated from this file (docs/adr/0010-assistant-contract-codegen.md).",
   "$defs": {
     "Id": {
-      "description": "Server-assigned identifier (UUID).",
+      "description": "Identifier: a UUID in canonical lower-case form (no braces, no urn:uuid: prefix), so one id has one spelling.",
       "type": "string",
-      "format": "uuid"
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
     "Timestamp": {
       "description": "RFC 3339 date-time in UTC.",

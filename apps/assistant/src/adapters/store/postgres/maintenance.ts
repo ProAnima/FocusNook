@@ -15,11 +15,14 @@ export async function failInterruptedTurns(db: Database, at: Date): Promise<numb
   return rows.length;
 }
 
-/** Approved cards waiting for their call: the executor picks them up after a restart. */
-export async function approvedApprovals(db: Database): Promise<{ tenantId: TenantId; id: string }[]> {
+/**
+ * Cards the stopped process left unfinished: approved ones wait for their call, and
+ * executing ones were cut off mid-call. The feed picks both up after a restart.
+ */
+export async function unfinishedApprovals(db: Database): Promise<{ tenantId: TenantId; id: string }[]> {
   const rows = await db.transaction((client) =>
     client.query<{ tenant_id: string; id: string }>(
-      "SELECT tenant_id::text AS tenant_id, id::text AS id FROM approvals WHERE state = 'approved' ORDER BY created_at",
+      "SELECT tenant_id::text AS tenant_id, id::text AS id FROM approvals WHERE state IN ('approved', 'executing') ORDER BY created_at",
     ),
   );
   return rows.map((r) => ({ tenantId: r.tenant_id as TenantId, id: r.id }));

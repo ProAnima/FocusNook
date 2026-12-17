@@ -44,6 +44,8 @@ export type AssistantAppOptions = {
   /** A real provider for the live smoke (evals/api.ts) instead of the fake model. */
   readonly llm?: LlmProvider;
   readonly model?: string;
+  /** The model lookup throws (a keyring or database fault). */
+  readonly brokenModelLookup?: boolean;
 };
 
 export type AssistantApp = Awaited<ReturnType<typeof createAssistantApp>>;
@@ -65,7 +67,7 @@ export async function createAssistantApp(options: AssistantAppOptions) {
   });
   const turns = new TurnService({
     conversations: fx.store.conversations, tools: () => account, rules: () => Promise.resolve([]), approvals,
-    resolveModel: () => Promise.resolve(options.noModel ? null : { provider: options.llm ?? llm, model: options.llm ? options.model ?? '' : 'fake-model', credentialId: 'c1' }),
+    resolveModel: () => options.brokenModelLookup ? Promise.reject(new Error('keyring down')) : Promise.resolve(options.noModel ? null : { provider: options.llm ?? llm, model: options.llm ? options.model ?? '' : 'fake-model', credentialId: 'c1' }),
     usage: fx.store.usageLedger, dailyTokenQuota: options.dailyTokenQuota ?? 1_000_000, now: () => clock.now,
     marker: () => 'feedface', sleep: async () => {},
   });

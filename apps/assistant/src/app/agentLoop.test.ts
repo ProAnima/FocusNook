@@ -169,6 +169,37 @@ describe('agent loop', () => {
     expect(await runAgentTurn(calls.input('цикл'), calls.deps)).toMatchObject({ stopReason: 'run_limit', toolCalls: 2 });
   });
 
+  it('answers every call it did not make, so the saved history replays', async () => {
+    const two = { toolCalls: [
+      { name: 'plan_items_list', input: { from: '2026-12-17', to: '2026-12-17' } },
+      { name: 'plan_items_list', input: { from: '2026-12-18', to: '2026-12-18' } },
+    ] };
+    const over = setup([two], seededPlanner(), { ...DEFAULT_RUN_LIMITS, maxToolCalls: 1 });
+    const limited = await runAgentTurn(over.input('Покажи'), over.deps);
+    expect(limited).toMatchObject({ stopReason: 'run_limit', toolCalls: 0 });
+    const cut = setup([{ ...two, stopReason: 'max_tokens' }]);
+    const truncated = await runAgentTurn(cut.input('Покажи'), cut.deps);
+    for (const outcome of [limited, truncated]) {
+      const calls = outcome.messages.flatMap((m) => m.parts.flatMap((p) => (p.type === 'tool_call' ? [p.id] : [])));
+      const answered = outcome.messages.flatMap((m) => m.parts.flatMap((p) => (p.type === 'tool_result' ? [p.callId] : [])));
+      expect(calls).toHaveLength(2);
+      expect(answered).toEqual(calls);
+      expect(outcome.messages.at(-1)).toMatchObject({ role: 'user', parts: [{ isError: true }, { isError: true }] });
+    }
+  });
+
+  it('reports a stop during the retry pause as cancelled, not as a failure', async () => {
+    const controller = new AbortController();
+    const { deps, input, events } = setup([{ fail: 'overloaded' }, { text: ['Ок.'] }]);
+    const sleep = (_ms: number, signal: AbortSignal) => new Promise<void>((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      controller.abort(); // the person presses stop while the loop waits
+    });
+    const outcome = await runAgentTurn(input('Привет', { signal: controller.signal }), { ...deps, sleep });
+    expect(outcome).toMatchObject({ status: 'completed', stopReason: 'cancelled' });
+    expect(events.at(-1)).toEqual({ type: 'turn_completed', turnId: 'turn-1', stopReason: 'cancelled' });
+  });
+
   it('retries a retryable model error before any text, then gives up honestly', async () => {
     const retried = setup([{ fail: 'overloaded' }, { text: ['Ок.'] }]);
     expect(await runAgentTurn(retried.input('Привет'), retried.deps)).toMatchObject({ status: 'completed', text: 'Ок.' });

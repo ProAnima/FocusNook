@@ -3,7 +3,7 @@
 /* eslint-disable */
 
 /**
- * Server-assigned identifier (UUID).
+ * Identifier: a UUID in canonical lower-case form (no braces, no urn:uuid: prefix), so one id has one spelling.
  *
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
  * via the `definition` "Id".
@@ -189,7 +189,7 @@ export interface ConversationMessage {
 export interface UserTurnRequest {
   clientTurnId: Id;
   /**
-   * Server-assigned identifier (UUID).
+   * Identifier: a UUID in canonical lower-case form (no braces, no urn:uuid: prefix), so one id has one spelling.
    */
   conversationId?: string;
   text: string;

@@ -8,7 +8,7 @@ import type { AutonomyRule } from '../domain/toolPolicy.ts';
 import type { ApprovalRecord } from '../ports/approvals.ts';
 import type { ToolHost } from '../ports/tools.ts';
 import {
-  approvalView, cancelApproval, decideApproval, executeApproval, proposeApproval, refreshApproval,
+  approvalView, cancelApproval, decideApproval, executeApproval, failInterruptedApproval, proposeApproval, refreshApproval,
   type ApprovalDeps, type ApprovalGate, type ApprovalResult,
 } from './approvals.ts';
 import type { DeviceEventBus } from './eventBus.ts';
@@ -22,6 +22,9 @@ export type ApprovalFeedDeps = ApprovalDeps & {
   readonly onError: (err: unknown, approvalId: string) => void;
   readonly limits?: RunLimits;
 };
+
+/** Approved calls are not stopped from outside: they end by the tool's time limit. */
+const NEVER = new AbortController().signal;
 
 export class ApprovalFeed {
   readonly #deps: ApprovalFeedDeps;
@@ -73,11 +76,18 @@ export class ApprovalFeed {
     return result;
   }
 
-  /** After a restart: approved cards found in the store get their timers back. */
+  /**
+   * After a restart: approved cards get their timers back; cards cut off mid-call end as
+   * failed (`interrupted`), because nobody knows whether the call went out.
+   */
   async resume(cards: readonly { tenantId: TenantId; id: string }[]): Promise<void> {
     for (const { tenantId, id } of cards) {
       const record = await this.#deps.store.get(tenantId, id);
       if (record?.state === 'approved') this.#schedule(tenantId, record);
+      if (record?.state === 'executing') {
+        const result = await failInterruptedApproval(this.#deps, tenantId, record);
+        if (result.ok) this.#updated(tenantId, result.approval);
+      }
     }
   }
 
@@ -87,7 +97,10 @@ export class ApprovalFeed {
     const waitMs = Math.max(0, (approval.executeAfter?.getTime() ?? 0) - this.#deps.now().getTime());
     this.#deps.setTimer(() => {
       this.#run(tenantId, approval.id).then(
-        () => this.#scheduled.delete(approval.id),
+        (again) => {
+          this.#scheduled.delete(approval.id);
+          if (again) this.#schedule(tenantId, again);
+        },
         (err: unknown) => {
           this.#scheduled.delete(approval.id);
           this.#deps.onError(err, approval.id);
@@ -96,16 +109,21 @@ export class ApprovalFeed {
     }, waitMs);
   }
 
-  /** A card cancelled meanwhile is refused by the state machine and stays as it is. */
-  async #run(tenantId: TenantId, id: string): Promise<void> {
+  /**
+   * A card cancelled meanwhile is refused by the state machine and stays as it is. A timer
+   * that fired early (timers and the wall clock drift apart) returns the card to wait
+   * again. The call is bounded by the tool's own time limit.
+   */
+  async #run(tenantId: TenantId, id: string): Promise<ApprovalRecord | null> {
     const deps = { ...this.#deps, tools: this.#deps.tools(tenantId) };
-    const result = await executeApproval(deps, tenantId, id, AbortSignal.timeout(60_000));
+    const result = await executeApproval(deps, tenantId, id, NEVER);
     if (result.ok) {
       this.#updated(tenantId, result.approval);
-      return;
+      return null;
     }
     const record = await this.#deps.store.get(tenantId, id);
     if (record?.state === 'failed') this.#updated(tenantId, record);
+    return result.refusal === 'too_early' && record?.state === 'approved' ? record : null;
   }
 
   #updated(tenantId: TenantId, approval: ApprovalRecord): void {

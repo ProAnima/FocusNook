@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createAssistantApp, turnRequest, type AssistantApp } from '../../test/support/assistantApp.ts';
 import type { DeviceAccess } from '../app/deviceAccess.ts';
+import type { ConversationReader } from '../app/turns.ts';
 import type { DeviceEvent, TurnEvent } from '../contracts/assistantApi.ts';
 import { createLogger } from '../log/logger.ts';
 import { registerAssistantRoutes } from './assistantRoutes.ts';
@@ -17,7 +18,9 @@ afterEach(async () => {
   await app.fx.db.close();
 });
 
-async function serve(options: Parameters<typeof createAssistantApp>[0]) {
+type RouteOverrides = { readonly eventStreamLifetimeMs?: number; readonly conversations?: ConversationReader };
+
+async function serve(options: Parameters<typeof createAssistantApp>[0], overrides: RouteOverrides = {}) {
   app = await createAssistantApp(options);
   const sessions = new Map([
     ['laptop-token', { tenantId: app.tenant, syncUserId: 'user-a', deviceId: 'laptop' }],
@@ -33,7 +36,9 @@ async function serve(options: Parameters<typeof createAssistantApp>[0]) {
   const server = buildServer({
     logger: createLogger('silent'), readiness: () => Promise.resolve({ ready: true, failing: [] }), access, trustedProxies: [],
     deviceRoutes: [(scope) => registerAssistantRoutes(scope, {
-      turns: app.turns, approvals: app.approvals, bus: app.bus, conversations: app.fx.store.conversations,
+      turns: app.turns, approvals: app.approvals, bus: app.bus,
+      conversations: overrides.conversations ?? app.fx.store.conversations,
+      eventStreamLifetimeMs: overrides.eventStreamLifetimeMs ?? 60_000,
     })],
   });
   await server.listen({ host: '127.0.0.1', port: 0 });
@@ -56,7 +61,7 @@ async function serve(options: Parameters<typeof createAssistantApp>[0]) {
     void readEvents(response, (e) => events.push(e as DeviceEvent)).catch(() => {});
     return events;
   }
-  return { call, listen };
+  return { call, listen, base };
 }
 
 async function readEvents(response: Response, onEvent: (event: unknown) => void): Promise<void> {
@@ -153,5 +158,48 @@ describe('assistant API', () => {
     expect([broke.status, await broke.json()]).toEqual([429, { error: 'quota_exceeded' }]);
     expect((await call('laptop-token', 'POST', '/v1/approvals/nope/decision', { decision: 'approve', payloadHash: 'a'.repeat(64) })).status).toBe(404);
     expect((await call('laptop-token', 'POST', '/v1/turns/nope/cancel')).status).toBe(404);
+  });
+
+  it('never hands out an error text, and refuses ids that are not canonical', async () => {
+    const leaky = new Error('invalid input syntax for type uuid: "Купить хлеб"');
+    const { call, base } = await serve({ script: [] }, {
+      conversations: { list: () => Promise.reject(leaky), messages: () => Promise.reject(leaky) },
+    });
+    const broken = await call('laptop-token', 'GET', '/v1/conversations');
+    expect([broken.status, await broken.text()]).toEqual([500, '{"error":"internal"}']);
+    const upper = turnRequest('Привет');
+    const shouting = await call('laptop-token', 'POST', '/v1/turns', { ...upper, clientTurnId: upper.clientTurnId.toUpperCase() });
+    expect([shouting.status, await shouting.json()]).toEqual([400, { error: 'invalid_request', field: 'clientTurnId' }]);
+    const urn = await call('laptop-token', 'POST', '/v1/turns', turnRequest('Привет', { conversationId: `urn:uuid:${upper.clientTurnId}` }));
+    expect([urn.status, await urn.json()]).toEqual([400, { error: 'invalid_request', field: 'conversationId' }]);
+    for (const path of ['/v1/conversations/not-an-id/messages', `/v1/approvals/${upper.clientTurnId.toUpperCase()}/cancel`, '/v1/turns/x/cancel']) {
+      const method = path.endsWith('/messages') ? 'GET' : 'POST';
+      const response = await call('laptop-token', method, path);
+      expect([path, response.status, await response.json()]).toEqual([path, 404, { error: 'not_found' }]);
+    }
+    const garbled = await fetch(`${base}/v1/turns`, {
+      method: 'POST', headers: { authorization: 'Bearer laptop-token', 'content-type': 'application/json' }, body: '{"text": ',
+    });
+    expect([garbled.status, await garbled.json()]).toEqual([400, { error: 'invalid_request' }]);
+  });
+
+  it('ends an event stream at its lifetime and caps the streams of one account', async () => {
+    const { call, base } = await serve({ script: [] }, { eventStreamLifetimeMs: 50 });
+    const response = await fetch(`${base}/v1/events`, { headers: { authorization: 'Bearer laptop-token' } });
+    expect(response.status).toBe(200);
+    await expect(response.text()).resolves.toBe(''); // the server closed it; the client reconnects
+    const held: AbortController[] = [];
+    try {
+      for (let i = 0; i < 20; i += 1) {
+        const controller = new AbortController();
+        held.push(controller);
+        const open = await fetch(`${base}/v1/events`, { headers: { authorization: 'Bearer phone-token' }, signal: controller.signal });
+        expect(open.status).toBe(200);
+      }
+      const extra = await call('phone-token', 'GET', '/v1/events');
+      expect([extra.status, await extra.json()]).toEqual([429, { error: 'rate_limited' }]);
+    } finally {
+      for (const controller of held) controller.abort();
+    }
   });
 });

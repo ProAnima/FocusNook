@@ -44,7 +44,7 @@ const access: DeviceAccess = {
 const server = buildServer({
   logger: createLogger('warn'), readiness: () => Promise.resolve({ ready: true, failing: [] }), access, trustedProxies: [],
   deviceRoutes: [(scope) => registerAssistantRoutes(scope, {
-    turns: app.turns, approvals: app.approvals, bus: app.bus, conversations: app.fx.store.conversations,
+    turns: app.turns, approvals: app.approvals, bus: app.bus, conversations: app.fx.store.conversations, eventStreamLifetimeMs: 60_000,
   })],
 });
 await server.listen({ host: '127.0.0.1', port: 0 });

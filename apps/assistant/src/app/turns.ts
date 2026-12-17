@@ -14,6 +14,9 @@ import { runAgentTurn, type AgentTurnOutcome } from './agentLoop.ts';
 import type { ApprovalFeed } from './approvalFeed.ts';
 import type { ResolvedModel } from './credentials.ts';
 
+/** Ids on the wire have one spelling (the contract's `Id`); the API refuses any other. */
+export { isCanonicalId } from '../domain/ids.ts';
+
 export type TurnServiceDeps = {
   readonly conversations: ConversationStore;
   readonly resolveModel: (tenantId: TenantId) => Promise<ResolvedModel | null>;
@@ -110,32 +113,47 @@ export class TurnService {
   }
 
   async #run(tenantId: TenantId, t: TurnRun, emit: (event: TurnEvent) => void): Promise<void> {
+    let begun = false;
+    const send = (event: TurnEvent): void => {
+      begun ||= event.type === 'turn_started';
+      emit(event);
+    };
+    let done: { outcome: AgentTurnOutcome; previous: number } | null;
+    try {
+      done = await this.#agent(tenantId, t, send);
+    } catch (err) {
+      // The client always gets a start and an end, even when the store or the keys fail.
+      if (!begun) send({ type: 'turn_started', turnId: t.turnId, conversationId: t.conversationId });
+      send({ type: 'turn_failed', turnId: t.turnId, error: 'internal' });
+      await this.#save(tenantId, t, [], { status: 'failed', stopReason: null, failure: 'internal' });
+      throw err;
+    }
+    if (done === null) return this.#save(tenantId, t, [], { status: 'failed', stopReason: null, failure: 'no_model' });
+    const { outcome, previous } = done;
+    // A failed turn keeps no messages: the next turn must not start after a dangling question.
+    const fresh = outcome.status === 'completed' ? visible(outcome.messages.slice(previous), t.request.text) : [];
+    return this.#save(tenantId, t, fresh, { status: outcome.status, stopReason: outcome.stopReason, failure: outcome.failure });
+  }
+
+  /** The agent loop over the saved history; null (after telling the client) when no model is set. */
+  async #agent(tenantId: TenantId, t: TurnRun, emit: (event: TurnEvent) => void): Promise<{ outcome: AgentTurnOutcome; previous: number } | null> {
     const model = await this.#deps.resolveModel(tenantId);
     if (!model) {
       emit({ type: 'turn_started', turnId: t.turnId, conversationId: t.conversationId });
       emit({ type: 'turn_failed', turnId: t.turnId, error: 'no_model' });
-      return this.#save(tenantId, t, [], { status: 'failed', stopReason: null, failure: 'no_model' });
+      return null;
     }
     const history = await this.#deps.conversations.history(tenantId, t.conversationId, this.#deps.historyMessages ?? 60);
-    let outcome: AgentTurnOutcome;
-    try {
-      outcome = await runAgentTurn({
-        turnId: t.turnId, conversationId: t.conversationId, history, text: t.request.text,
-        origin: 'user', channel: 'text', now: t.clock, signal: t.signal,
-      }, {
-        llm: model.provider, model: model.model, tools: this.#deps.tools(tenantId),
-        approvals: this.#deps.approvals.gate(tenantId, await this.#deps.rules(tenantId)),
-        emit, marker: this.#deps.marker, sleep: this.#deps.sleep, ...(this.#deps.limits ? { limits: this.#deps.limits } : {}),
-        recordUsage: (u) => this.#deps.usage.record(tenantId, { kind: 'llm', provider: model.provider.id, model: model.model, ...u, audioMs: 0 }),
-      });
-    } catch (err) {
-      emit({ type: 'turn_failed', turnId: t.turnId, error: 'internal' });
-      await this.#save(tenantId, t, [], { status: 'failed', stopReason: null, failure: 'internal' });
-      throw err;
-    }
-    // A failed turn keeps no messages: the next turn must not start after a dangling question.
-    const fresh = outcome.status === 'completed' ? visible(outcome.messages.slice(history.length), t.request.text) : [];
-    return this.#save(tenantId, t, fresh, { status: outcome.status, stopReason: outcome.stopReason, failure: outcome.failure });
+    const outcome = await runAgentTurn({
+      turnId: t.turnId, conversationId: t.conversationId, history, text: t.request.text,
+      origin: 'user', channel: 'text', now: t.clock, signal: t.signal,
+    }, {
+      llm: model.provider, model: model.model, tools: this.#deps.tools(tenantId),
+      approvals: this.#deps.approvals.gate(tenantId, await this.#deps.rules(tenantId)),
+      emit, marker: this.#deps.marker, sleep: this.#deps.sleep, ...(this.#deps.limits ? { limits: this.#deps.limits } : {}),
+      recordUsage: (u) => this.#deps.usage.record(tenantId, { kind: 'llm', provider: model.provider.id, model: model.model, ...u, audioMs: 0 }),
+    });
+    return { outcome, previous: history.length };
   }
 
   #save(tenantId: TenantId, t: TurnRun, messages: readonly NewMessage[], end: Parameters<ConversationStore['finishTurn']>[1]['end']): Promise<void> {
