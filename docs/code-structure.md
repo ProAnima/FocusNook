@@ -261,7 +261,7 @@ contracts/assistant/      JSON Schema, фикстуры и Rust-типы (rust/)
 - Продукт в бренде: `focusnook` (FocusNook), линейка Daily, акцент `#6EADFE`.
 - Палитры из каталога бренда (`palettes` в `tokens/tokens.json`): **proanima**, graphite; по умолчанию выделена. Режимы: как в системе, светлый, тёмный.
 - Свои темы, записанные в каталоге: `aurora`, `sunset`, `ocean`, `forest`, `glacier`, `nebula`, `ember`, `prism`.
-- В коде на 17 декабря 2026: светлая и тёмная — токены бренда 2.13.15 (`apps/desktop/src/brand/`, `data-product="focusnook"`), восемь живых тем — `apps/desktop/src/theme.css` поверх тёмных токенов. Палитра graphite в настройках пока не предлагается.
+- В коде на 17 декабря 2026: светлая и тёмная — токены бренда 2.13.15 (`apps/desktop/src/brand/`, `data-product="focusnook"`), восемь живых тем — `apps/desktop/src/theme.css` поверх тёмных токенов. Палитра выбирается в «Внешнем виде» (ключ `palette` в `settings.json`, атрибут `data-palette` из `shared/themeAttributes.ts`); живая тема снимает палитру, потому что селекторы палитр специфичнее правил живых тем. `<meta name="theme-color">` следует за `--pa-canvas`. Ctrl+, открывает настройки (`shared/useSettingsShortcut.ts`).
 - Правило: цвет, палитра, шрифт, длительность или иконка сначала меняются в бренде, затем сюда забираются сгенерированные файлы `dist/`. Новая палитра или тема в этом репозитории не заводится.
 
 ## Стандарт продукта
