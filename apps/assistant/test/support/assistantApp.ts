@@ -57,7 +57,7 @@ export async function createAssistantApp(options: AssistantAppOptions) {
   const llm = new FakeLlm(options.script);
   const account = new TestAccount();
   const clock = { now: new Date('2026-12-17T07:00:00Z'), advance(ms: number) { this.now = new Date(this.now.getTime() + ms); } };
-  const timers: { run: () => void; ms: number }[] = [];
+  const timers: { run: () => Promise<void>; ms: number }[] = [];
   const errors: unknown[] = [];
   const bus = new DeviceEventBus();
   const approvals = new ApprovalFeed({
@@ -73,8 +73,8 @@ export async function createAssistantApp(options: AssistantAppOptions) {
   });
   /** Runs the timers set so far (the executor's cancel-window waits). */
   async function runTimers(): Promise<void> {
-    for (const timer of timers.splice(0)) timer.run();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // Wait for the runs themselves, not for a guess at how long they take (slow CI).
+    await Promise.all(timers.splice(0).map((timer) => timer.run()));
   }
   return { fx, tenant: tenant.id, other: other.id, llm, account, clock, bus, approvals, turns, timers, runTimers, errors };
 }

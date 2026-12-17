@@ -68,7 +68,7 @@ async function assistantRoutes(config: AssistantConfig, logger: Logger, db: Data
   const bus = new DeviceEventBus();
   const approvals = new ApprovalFeed({
     store: store.approvals, audit: store.auditLog, sha256Hex, now: () => new Date(), tools: () => NO_TOOLS, bus,
-    setTimer: (run, ms) => void setTimeout(run, ms).unref(),
+    setTimer: (run, ms) => void setTimeout(() => void run(), ms).unref(),
     onError: (err, approvalId) => logger.error({ err, approvalId }, 'approval run failed'),
     onAuditError: (err, approvalId) => logger.error({ err, approvalId }, 'approval audit write failed'),
   });
