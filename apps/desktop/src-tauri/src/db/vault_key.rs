@@ -27,7 +27,7 @@ pub(crate) fn generate_key_hex() -> String {
 // добавить apple-native / linux-native соответствующим фичам в Cargo.toml.
 #[cfg(not(target_os = "android"))]
 pub(super) fn vault_key(keyring_user: &str) -> Result<String, String> {
-    let entry = keyring::Entry::new(KEYRING_SERVICE, keyring_user).map_err(|e| e.to_string())?;
+    let entry = crate::os_keyring::entry(KEYRING_SERVICE, keyring_user)?;
     match entry.get_password() {
         Ok(existing) => {
             log::debug!("vault: используем существующий ключ из OS keychain");

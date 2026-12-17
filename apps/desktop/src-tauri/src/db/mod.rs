@@ -30,8 +30,7 @@ pub struct Db(pub Mutex<Connection>);
 
 #[cfg(not(target_os = "android"))]
 pub(crate) fn delete_vault_key(keyring_user: &str) -> Result<(), String> {
-    let entry =
-        keyring::Entry::new(vault_key::KEYRING_SERVICE, keyring_user).map_err(|e| e.to_string())?;
+    let entry = crate::os_keyring::entry(vault_key::KEYRING_SERVICE, keyring_user)?;
     match entry.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(error) => Err(error.to_string()),

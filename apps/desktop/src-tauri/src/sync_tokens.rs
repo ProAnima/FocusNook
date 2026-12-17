@@ -19,8 +19,8 @@ pub fn store_refresh_token(
     provider: ProviderId,
     refresh_token: &str,
 ) -> Result<(), String> {
-    let entry = keyring::Entry::new(SYNC_KEYRING_SERVICE, &keyring_user(profile_id, provider))
-        .map_err(|e| e.to_string())?;
+    let entry =
+        crate::os_keyring::entry(SYNC_KEYRING_SERVICE, &keyring_user(profile_id, provider))?;
     entry.set_password(refresh_token).map_err(|e| e.to_string())
 }
 
@@ -30,8 +30,8 @@ pub fn load_refresh_token(
     profile_id: &str,
     provider: ProviderId,
 ) -> Result<Option<String>, String> {
-    let entry = keyring::Entry::new(SYNC_KEYRING_SERVICE, &keyring_user(profile_id, provider))
-        .map_err(|e| e.to_string())?;
+    let entry =
+        crate::os_keyring::entry(SYNC_KEYRING_SERVICE, &keyring_user(profile_id, provider))?;
     match entry.get_password() {
         Ok(token) => Ok(Some(token)),
         Err(keyring::Error::NoEntry) => Ok(None),
@@ -40,8 +40,8 @@ pub fn load_refresh_token(
 }
 
 pub fn delete_refresh_token(profile_id: &str, provider: ProviderId) -> Result<(), String> {
-    let entry = keyring::Entry::new(SYNC_KEYRING_SERVICE, &keyring_user(profile_id, provider))
-        .map_err(|e| e.to_string())?;
+    let entry =
+        crate::os_keyring::entry(SYNC_KEYRING_SERVICE, &keyring_user(profile_id, provider))?;
     match entry.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(e) => Err(e.to_string()),
@@ -53,12 +53,9 @@ mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
 
-    // db::vault_key (единственный до этого keyring-код в проекте) не имел
-    // ни одного прямого юнит-теста — только ручная проверка через cmdkey (см.
-    // архитектурный документ). Этот модуль закрывает тот пробел здесь, а не
-    // повторяет его молча. Реальный Windows Credential Manager, не мок —
-    // медленнее и с другими режимами сбоя, чем in-memory тесты остального
-    // проекта, но это и есть код, который реально исполняется в проде.
+    // В тестах os_keyring::entry отдаёт хранилище в памяти процесса, а не
+    // Windows Credential Manager: прогон тестов не оставляет записей в keyring
+    // разработчика. Настоящий backend проверяет smoke-тест в os_keyring.rs.
     fn unique_profile_id() -> String {
         format!("sync-tokens-test-{}", uuid::Uuid::now_v7())
     }

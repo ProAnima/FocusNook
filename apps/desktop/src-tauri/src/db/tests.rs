@@ -2,7 +2,6 @@
 use super::plaintext_migration::{
     looks_like_plaintext_sqlite, migrate_plaintext_if_needed, verify_encrypted_sqlite,
 };
-use super::vault_key::KEYRING_SERVICE;
 use super::*;
 use rusqlite::Connection;
 use std::fs;
@@ -173,10 +172,10 @@ fn migrate_plaintext_if_needed_resumes_an_interrupted_migration() {
     fs::remove_file(&path).unwrap();
 }
 
-// Настоящий keyring (Windows Credential Manager), не мок — тот же принцип,
-// что и в sync_tokens.rs: это и есть код, который реально исполняется в
-// проде, а не только его форма. Проверяет весь путь open() целиком, а не
-// только изолированный migrate_plaintext_if_needed выше.
+// Весь путь open() целиком, а не только изолированный
+// migrate_plaintext_if_needed выше. Ключ vault в тестах лежит в хранилище
+// os_keyring в памяти процесса (не в Credential Manager разработчика), но
+// повторный open() так же получает тот же ключ, что и в проде.
 #[test]
 fn open_migrates_a_legacy_plaintext_vault_transparently() {
     let path = temp_path("open-real");
@@ -194,5 +193,5 @@ fn open_migrates_a_legacy_plaintext_vault_transparently() {
     drop(conn2);
 
     fs::remove_file(&path).unwrap();
-    let _ = keyring::Entry::new(KEYRING_SERVICE, &keyring_user).and_then(|e| e.delete_credential());
+    delete_vault_key(&keyring_user).unwrap();
 }
