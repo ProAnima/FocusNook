@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { describe, expect, it } from 'vitest';
-import { CONTRACTS_DIR, generate, OUTPUT_DIR, TARGETS } from '../../scripts/contractsCodegen.ts';
+import { CONTRACTS_DIR, generate, generateSchemaModule, OUTPUT_DIR, SCHEMA_TARGETS, TARGETS } from '../../scripts/contractsCodegen.ts';
 
 const GROUPS = { api: TARGETS[0].schema, 'planner-tools': TARGETS[1].schema } as const;
 type Group = keyof typeof GROUPS;
@@ -46,6 +46,11 @@ describe('generated contract types', () => {
   it.each(TARGETS)('$output is what $schema generates (run npm run contracts:generate)', async (target) => {
     const committed = readFileSync(new URL(target.output, OUTPUT_DIR), 'utf8').replaceAll('\r\n', '\n');
     expect(committed).toBe(await generate(target));
+  });
+
+  it.each(SCHEMA_TARGETS)('$output embeds $schema (run npm run contracts:generate)', async (target) => {
+    const committed = readFileSync(new URL(target.output, OUTPUT_DIR), 'utf8').replaceAll('\r\n', '\n');
+    expect(committed).toBe(await generateSchemaModule(target));
   });
 });
 

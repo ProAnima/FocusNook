@@ -32,3 +32,13 @@ export async function generate(target: (typeof TARGETS)[number]): Promise<string
   // Drop the empty root interface; keep the definitions.
   return code.replace(/export interface __Root \{\}\n?/, '');
 }
+
+/** Schemas the core needs at run time (tool input validation), embedded as modules. */
+export const SCHEMA_TARGETS = [
+  { schema: 'planner-tools/planner-tools.schema.json', output: 'plannerToolsSchema.ts', name: 'PLANNER_TOOLS_SCHEMA' },
+] as const;
+
+export async function generateSchemaModule(target: (typeof SCHEMA_TARGETS)[number]): Promise<string> {
+  const schema = JSON.parse(await readFile(new URL(target.schema, CONTRACTS_DIR), 'utf8')) as unknown;
+  return `${BANNER(target.schema)}\n\nexport const ${target.name} = ${JSON.stringify(schema, null, 2)} as const;\n`;
+}

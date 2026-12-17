@@ -21,7 +21,7 @@ const TOOLS: Record<string, { input: string; description: string }> = {
   notes_search: { input: 'NotesSearchInput', description: 'Full-text search over the user\'s notes.' },
   notes_create: { input: 'NotesCreateInput', description: 'Create a note.' },
   reminders_list: { input: 'RemindersListInput', description: 'List reminders that fire between two UTC moments.' },
-  reminders_create: { input: 'RemindersCreateInput', description: 'Create a reminder at a UTC moment.' },
+  reminders_create: { input: 'RemindersCreateInput', description: "Create a reminder at the user's local wall-clock time, YYYY-MM-DDTHH:MM without an offset." },
 };
 
 export const MUTATING_TOOLS: ReadonlySet<string> = new Set([
