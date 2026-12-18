@@ -67,8 +67,11 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   case, a compact calendar popover, drawn checkmarks, a word for deferred
   items, "2 из 4" counters, the core dot for update progress, brand press
   feedback, uncut reminder countdowns, whole tab labels at the default 380 px
-  window. Checked in the Vite preview only. Open: eight of ten locales miss
-  100-118 strings each and fall back to English.
+  window. Checked in the Vite preview only. All ten locales now carry every
+  string (branch `feat/l10n-fill-locales`; a missing key fails `tsc` and the
+  locale test). The de, es, fr, pt, zh, ja, ko and hi strings added there are
+  machine translations: **not yet reviewed by native speakers**, and the
+  privacy and consent strings also need a legal read.
 - Settings data rules (brand `set-data`, branch `feat/settings-data-gaps`):
   Privacy has «Выгрузить мои данные» (JSON + decrypted voice recordings into a
   new folder in Downloads, format in [data-export.md](data-export.md)) and the
