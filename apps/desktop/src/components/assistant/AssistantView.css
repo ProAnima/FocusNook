@@ -1,9 +1,13 @@
+/* Written for both style layers until the assistant stack meets the brand
+   layer (PR #20): the brand name comes first, the pre-brand name is the
+   fallback. On the brand layer --font-* are font families, so sizes go
+   through --text-* there. Drop the fallbacks once both are on main. */
 /* --- Assistant (AS-C6): theme variables only, so every theme and the brand layer apply --- */
 
 .assistant {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--pa-space-2, var(--space-2));
   flex: 1;
   min-height: 0;
 }
@@ -16,9 +20,9 @@
 .assistant-gate,
 .assistant-empty {
   margin: auto 0;
-  padding: var(--space-4);
-  color: var(--text-secondary);
-  font-size: var(--font-body);
+  padding: var(--pa-space-4, var(--space-4));
+  color: var(--pa-muted, var(--text-secondary));
+  font-size: var(--text-body, var(--font-body));
   line-height: var(--line-body);
   text-align: center;
 }
@@ -29,7 +33,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--pa-space-2, var(--space-2));
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -37,13 +41,13 @@
 
 .assistant-line {
   max-width: 88%;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--font-body);
+  padding: var(--pa-space-2, var(--space-2)) var(--pa-space-3, var(--space-3));
+  border-radius: var(--pa-radius-md, var(--radius-md));
+  font-size: var(--text-body, var(--font-body));
   line-height: var(--line-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: var(--text-primary);
+  color: var(--pa-ink, var(--text-primary));
 }
 
 .assistant-line.from-user {
@@ -58,7 +62,7 @@
 }
 
 .assistant-thinking {
-  color: var(--text-secondary);
+  color: var(--pa-muted, var(--text-secondary));
 }
 
 .assistant-log-end {
@@ -67,14 +71,14 @@
 
 .assistant-notice {
   margin: 0;
-  font-size: var(--font-caption);
-  color: var(--text-secondary);
+  font-size: var(--text-caption, var(--font-caption));
+  color: var(--pa-muted, var(--text-secondary));
 }
 
 .assistant-composer {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-2);
+  gap: var(--pa-space-2, var(--space-2));
 }
 
 .assistant-input {
@@ -82,19 +86,19 @@
   min-width: 0;
   resize: none;
   max-height: 160px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  padding: var(--pa-space-2, var(--space-2)) var(--pa-space-3, var(--space-3));
+  border-radius: var(--pa-radius-md, var(--radius-md));
   border: 1px solid var(--field-border);
   background: var(--control-bg);
-  color: var(--text-primary);
+  color: var(--pa-ink, var(--text-primary));
   font: inherit;
-  font-size: var(--font-input);
+  font-size: var(--text-input, var(--font-input));
 }
 
 .assistant-input:focus-visible,
 .assistant-send:focus-visible,
 .approval-card button:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--pa-accent, var(--focus-ring));
   outline-offset: 2px;
 }
 
@@ -106,8 +110,8 @@
   place-items: center;
   border-radius: 999px;
   border: 0;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--pa-accent, var(--accent));
+  color: var(--pa-on-accent, var(--accent-contrast));
   cursor: pointer;
 }
 
@@ -119,7 +123,7 @@
 .approval-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--pa-space-2, var(--space-2));
   max-height: 55%;
   overflow-y: auto;
   flex: none;
@@ -128,44 +132,44 @@
 .approval-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
+  gap: var(--pa-space-2, var(--space-2));
+  padding: var(--pa-space-3, var(--space-3));
+  border-radius: var(--pa-radius-md, var(--radius-md));
   border: 1px solid var(--accent-soft-border);
   background: var(--reading-surface);
 }
 
 .approval-card.risk-destructive {
-  border-color: var(--danger);
+  border-color: var(--pa-critical, var(--danger));
 }
 
 .approval-card-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  font-size: var(--font-caption);
+  gap: var(--pa-space-2, var(--space-2));
+  font-size: var(--text-caption, var(--font-caption));
 }
 
 .approval-risk {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--pa-accent, var(--accent));
 }
 
 .risk-destructive .approval-risk {
-  color: var(--danger);
+  color: var(--pa-critical, var(--danger));
 }
 
 .approval-tool {
-  font-size: var(--font-caption);
-  color: var(--text-secondary);
+  font-size: var(--text-caption, var(--font-caption));
+  color: var(--pa-muted, var(--text-secondary));
 }
 
 .approval-origin {
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--danger-soft-bg);
-  color: var(--danger);
+  color: var(--pa-critical, var(--danger));
 }
 
 .approval-preview {
@@ -173,29 +177,29 @@
   max-height: 180px;
   overflow: auto;
   font-family: inherit;
-  font-size: var(--font-body);
+  font-size: var(--text-body, var(--font-body));
   line-height: var(--line-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: var(--text-primary);
+  color: var(--pa-ink, var(--text-primary));
 }
 
 .approval-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--pa-space-2, var(--space-2));
 }
 
 .approval-actions .preset-button {
   flex: 0 0 auto;
   padding: 6px 14px;
-  font-size: var(--font-caption);
+  font-size: var(--text-caption, var(--font-caption));
 }
 
 .approval-state,
 .approval-finished {
-  font-size: var(--font-caption);
-  color: var(--text-secondary);
+  font-size: var(--text-caption, var(--font-caption));
+  color: var(--pa-muted, var(--text-secondary));
 }
 
 .approval-recent {
@@ -204,14 +208,14 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--pa-space-1, var(--space-1));
 }
 
 .approval-finished {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--pa-space-2, var(--space-2));
 }
 
 .approval-finished.state-failed {
-  color: var(--danger);
+  color: var(--pa-critical, var(--danger));
 }
