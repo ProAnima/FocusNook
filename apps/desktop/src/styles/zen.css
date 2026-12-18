@@ -13,7 +13,7 @@
 .plan-rename-form { display: flex; flex-direction: column; gap: 12px; }
 .plan-rename-form label { display: flex; flex-direction: column; gap: 8px; color: var(--pa-ink); }
 .plan-rename-form input { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--pa-line); border-radius: var(--pa-radius-md); background: var(--control-bg); color: var(--pa-ink); font: inherit; }
-.is-zen .plan-details-backdrop { position: fixed; padding: 4px; }
+.is-zen .plan-details-dialog { width: calc(100% - 8px); max-height: calc(100% - 8px); }
 .is-zen .plan-details-dialog { padding: 24px 10px 10px; border-radius: var(--pa-radius-md); }
 .is-zen .plan-details-close { top: 3px; right: 3px; }
 .is-zen .plan-rename-form { gap: 7px; }
