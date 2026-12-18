@@ -22,6 +22,12 @@ export type ApprovalDeps = {
   readonly sha256Hex: (text: string) => string;
   readonly now: () => Date;
   readonly timings?: ApprovalTimings;
+  /**
+   * The audit write after a state change failed. The change stands (rolling it back is
+   * not possible here), so the card keeps moving instead of getting stuck; the failure
+   * goes to the operator. Without it the error is thrown, as tests want.
+   */
+  readonly onAuditError?: (err: unknown, approvalId: string) => void;
 };
 
 export type ExecutionDeps = ApprovalDeps & { readonly tools: ToolHost; readonly limits?: RunLimits };
@@ -114,8 +120,8 @@ async function callApproved(deps: ExecutionDeps, approval: ApprovalRecord, signa
   try {
     return await deps.tools.call(approval.tool, input, AbortSignal.any([signal, timeout]), { idempotencyKey: approval.id });
   } catch {
-    if (signal.aborted) return { ok: false, code: 'cancelled' };
-    return { ok: false, code: timeout.aborted ? 'timeout' : 'failed' };
+    if (timeout.aborted) return { ok: false, code: 'timeout' };
+    return { ok: false, code: signal.aborted ? 'cancelled' : 'failed' };
   }
 }
 
@@ -136,6 +142,21 @@ async function current(deps: ApprovalDeps, tenantId: TenantId, id: string): Prom
   return expired.ok ? { ok: false, refusal: 'expired' } : expired;
 }
 
+/** For lists: a card past its life is shown, and stored, as expired. */
+/**
+ * A card a stopped process left `executing`: whether the call went out is unknown, so it
+ * ends as failed with outcome `interrupted` and is never run again on its own.
+ */
+export async function failInterruptedApproval(deps: ApprovalDeps, tenantId: TenantId, record: ApprovalRecord): Promise<ApprovalResult> {
+  return apply(deps, tenantId, record, { type: 'finish', ok: false }, 'system', finished(deps, 'interrupted'));
+}
+
+export async function refreshApproval(deps: ApprovalDeps, tenantId: TenantId, record: ApprovalRecord): Promise<ApprovalRecord> {
+  if (!isStale(record, deps.now())) return record;
+  const expired = await apply(deps, tenantId, record, { type: 'expire' }, 'system', { finishedAt: deps.now() });
+  return expired.ok ? expired.approval : ((await deps.store.get(tenantId, record.id)) ?? record);
+}
+
 type Extra = Omit<ApprovalPatch, 'state' | 'executeAfter'>;
 
 async function apply(
@@ -152,7 +173,12 @@ async function apply(
     return { ok: false, refusal: 'wrong_state' };
   }
   const approval: ApprovalRecord = { ...record, ...patch };
-  await audit(deps, tenantId, approval, actor, `approval.${s.type}`, null);
+  try {
+    await audit(deps, tenantId, approval, actor, `approval.${s.type}`, null);
+  } catch (err) {
+    if (!deps.onAuditError) throw err;
+    deps.onAuditError(err, record.id);
+  }
   return { ok: true, approval };
 }
 

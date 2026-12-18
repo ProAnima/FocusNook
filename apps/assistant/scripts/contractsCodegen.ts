@@ -36,6 +36,7 @@ export async function generate(target: (typeof TARGETS)[number]): Promise<string
 /** Schemas the core needs at run time (tool input validation), embedded as modules. */
 export const SCHEMA_TARGETS = [
   { schema: 'planner-tools/planner-tools.schema.json', output: 'plannerToolsSchema.ts', name: 'PLANNER_TOOLS_SCHEMA' },
+  { schema: 'api/assistant-api.schema.json', output: 'assistantApiSchema.ts', name: 'ASSISTANT_API_SCHEMA' },
 ] as const;
 
 export async function generateSchemaModule(target: (typeof SCHEMA_TARGETS)[number]): Promise<string> {

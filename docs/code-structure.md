@@ -226,6 +226,13 @@ AS-C4 — подтверждения ADR 0007: автомат состояний
 `src/ports/approvals.ts`, хранилища `src/adapters/store/postgres/approvals.ts`
 (таблица `approvals`, миграция `0003`) и `src/adapters/store/memory/approvals.ts`.
 Набор атак (AM3) — `src/app/attacks.test.ts`.
+AS-C5 — API ассистента `src/api/assistantRoutes.ts` (реплики потоком SSE, беседы,
+лента подтверждений, поток событий устройств; `sse.ts`, проверка тел по контракту
+`validate.ts`), сценарии `src/app/turns.ts` (`TurnService`: идемпотентность, одна
+реплика на беседу, квота, отмена, сохранение), `src/app/approvalFeed.ts` (решения,
+события всем устройствам, выполнение после окна отмены и после перезапуска),
+`src/app/eventBus.ts`; хранилище бесед `src/adapters/store/postgres/conversations.ts`
+(миграция `0004`), задачи старта `maintenance.ts`. Живой прогон по HTTP — `evals/api.ts`.
 Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет

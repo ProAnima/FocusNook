@@ -3,7 +3,7 @@
 /* eslint-disable */
 
 /**
- * Server-assigned identifier (UUID).
+ * Identifier: a UUID in canonical lower-case form (no braces, no urn:uuid: prefix), so one id has one spelling.
  *
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
  * via the `definition` "Id".
@@ -17,11 +17,20 @@ export type Id = string;
  */
 export type Timestamp = string;
 /**
+ * quota_exceeded: the tenant used its model budget for today (UTC); conflict: the request no longer fits the state (a repeated clientTurnId, a running turn, a decided approval).
+ *
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
  * via the `definition` "ApiErrorCode".
  */
 export type ApiErrorCode =
-  'unauthenticated' | 'rate_limited' | 'auth_unavailable' | 'invalid_request' | 'not_found' | 'conflict' | 'internal';
+  | 'unauthenticated'
+  | 'rate_limited'
+  | 'auth_unavailable'
+  | 'invalid_request'
+  | 'not_found'
+  | 'conflict'
+  | 'quota_exceeded'
+  | 'internal';
 /**
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
  * via the `definition` "MessageRole".
@@ -90,6 +99,13 @@ export type ApprovalState =
  */
 export type TurnEvent =
   TurnStarted | TextDelta | ToolStarted | ToolFinished | ApprovalRequested | TurnCompleted | TurnFailed;
+/**
+ * GET /v1/events: a text/event-stream of these for all devices of the account, discriminated by `type`. Carries ids and states, never message text.
+ *
+ * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
+ * via the `definition` "DeviceEvent".
+ */
+export type DeviceEvent = ApprovalRequested | ApprovalUpdated;
 /**
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
  * via the `definition` "ConnectionKind".
@@ -165,7 +181,7 @@ export interface ConversationMessage {
   createdAt: Timestamp;
 }
 /**
- * POST a user turn. clientTurnId makes a retried request idempotent.
+ * POST /v1/turns: a user turn; the answer is a text/event-stream of TurnEvent. clientTurnId makes a retried request idempotent: a repeat gets 409 (429 once today's budget is spent), never a second run. localTime and utcOffset are the person's clock: the server has no other source of their time zone.
  *
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
  * via the `definition` "UserTurnRequest".
@@ -173,10 +189,18 @@ export interface ConversationMessage {
 export interface UserTurnRequest {
   clientTurnId: Id;
   /**
-   * Server-assigned identifier (UUID).
+   * Identifier: a UUID in canonical lower-case form (no braces, no urn:uuid: prefix), so one id has one spelling.
    */
   conversationId?: string;
   text: string;
+  /**
+   * The person's local date and time, minutes precision.
+   */
+  localTime: string;
+  /**
+   * Offset of the person's zone from UTC.
+   */
+  utcOffset: string;
 }
 /**
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
@@ -271,6 +295,16 @@ export interface TurnFailed {
 export interface ApprovalDecision {
   decision: 'approve' | 'reject';
   payloadHash: PayloadHash;
+}
+/**
+ * An approval card changed state (decided on any device, expired, executed): clients replace their copy.
+ *
+ * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
+ * via the `definition` "ApprovalUpdated".
+ */
+export interface ApprovalUpdated {
+  type: 'approval_updated';
+  approval: Approval;
 }
 /**
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema

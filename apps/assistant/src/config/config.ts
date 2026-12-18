@@ -37,6 +37,8 @@ const envSchema = z.object({
   ASSISTANT_AUTH_CACHE_TTL_MS: z.coerce.number().int().min(1000).max(60_000).default(30_000),
   ASSISTANT_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(120),
   ASSISTANT_AUTH_CHECKS_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(30),
+  // Model tokens one account may spend per UTC day (all counters), AS-C5.
+  ASSISTANT_DAILY_TOKEN_QUOTA: z.coerce.number().int().min(1).default(2_000_000),
   // Comma-separated addresses/CIDRs of reverse proxies whose X-Forwarded-For is trusted.
   ASSISTANT_TRUSTED_PROXIES: z
     .string()
@@ -63,6 +65,7 @@ export type AssistantConfig = {
   readonly rateLimitPerMinute: number;
   readonly authChecksPerMinute: number;
   readonly trustedProxies: readonly string[];
+  readonly dailyTokenQuota: number;
 };
 
 export class ConfigError extends Error {
@@ -96,5 +99,6 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     rateLimitPerMinute: values.ASSISTANT_RATE_LIMIT_PER_MINUTE,
     authChecksPerMinute: values.ASSISTANT_AUTH_CHECKS_PER_MINUTE,
     trustedProxies: values.ASSISTANT_TRUSTED_PROXIES,
+    dailyTokenQuota: values.ASSISTANT_DAILY_TOKEN_QUOTA,
   };
 }

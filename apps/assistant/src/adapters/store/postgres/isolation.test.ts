@@ -23,8 +23,8 @@ describe('tenant isolation', () => {
     b = await fx.store.tenants.ensure('user-b');
     await fx.store.auditLog.record(a.id, { actor: 'user', action: 'planner.move_item', outcome: 'ok', details: 'A: встреча с врачом' });
     await fx.store.auditLog.record(b.id, { actor: 'user', action: 'planner.move_item', outcome: 'ok', details: 'B: секрет' });
-    await fx.store.usageLedger.record(a.id, llmCall);
-    await fx.store.usageLedger.record(b.id, { ...llmCall, inputTokens: 1000 });
+    await fx.store.usageLedger.record(a.id, llmCall, new Date());
+    await fx.store.usageLedger.record(b.id, { ...llmCall, inputTokens: 1000 }, new Date());
   });
 
   afterEach(() => fx.db.close());

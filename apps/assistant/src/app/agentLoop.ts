@@ -8,7 +8,7 @@ import type { TurnEvent, TurnFailureCode, TurnStopReason } from '../contracts/as
 import { LlmError, type LlmErrorKind, type LlmMessage, type LlmProvider, type LlmToolCallPart, type LlmTurn, type LlmUsage } from '../ports/llm.ts';
 import type { ToolHost } from '../ports/tools.ts';
 import type { ApprovalGate } from './approvals.ts';
-import { runToolCalls } from './toolRunner.ts';
+import { notRunResults, runToolCalls } from './toolRunner.ts';
 import { SYSTEM_PROMPT, userMessage, type LocalNow } from './turnContext.ts';
 
 export type AgentTurnInput = {
@@ -122,7 +122,10 @@ async function callModel(run: Run): Promise<LlmTurn> {
     } catch (err) {
       if (!(err instanceof LlmError) || !err.retryable || streamed || attempt >= run.limits.modelRetries) throw err;
       if (run.signal.aborted) throw new LlmError('cancelled');
-      await run.deps.sleep(retryDelayMs(attempt + 1), run.signal);
+      // The sleep rejects on abort: a stop or the deadline during the pause is a cancel.
+      await run.deps.sleep(retryDelayMs(attempt + 1), run.signal).catch(() => {
+        throw new LlmError('cancelled');
+      });
     }
   }
 }
@@ -142,8 +145,20 @@ function abortReason(run: Run): TurnStopReason {
 }
 
 function finish(run: Run, stopReason: TurnStopReason): AgentTurnOutcome {
+  closeOpenCalls(run.messages);
   run.deps.emit({ type: 'turn_completed', turnId: run.input.turnId, stopReason });
   return outcome(run, 'completed', stopReason, null);
+}
+
+/**
+ * Calls left without a result (the run limit, an answer cut off) get a "not run" result:
+ * the saved history is replayed next turn, and providers refuse a call with no result.
+ */
+function closeOpenCalls(messages: LlmMessage[]): void {
+  const last = messages.at(-1);
+  if (last?.role !== 'assistant') return;
+  const open = last.parts.filter((p): p is LlmToolCallPart => p.type === 'tool_call');
+  if (open.length > 0) messages.push({ role: 'user', parts: notRunResults(open) });
 }
 
 function fail(run: Run, failure: TurnFailureCode): AgentTurnOutcome {

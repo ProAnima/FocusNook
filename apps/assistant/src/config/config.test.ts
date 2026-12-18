@@ -51,6 +51,8 @@ describe('loadConfig', () => {
     const config = loadConfig(REQUIRED);
     expect(config).toMatchObject({ authCacheTtlMs: 30_000, rateLimitPerMinute: 120, authChecksPerMinute: 30, trustedProxies: [] });
     expect(loadConfig({ ...REQUIRED, ASSISTANT_TRUSTED_PROXIES: '127.0.0.1, 10.0.0.0/8' }).trustedProxies).toEqual(['127.0.0.1', '10.0.0.0/8']);
+    expect(loadConfig(REQUIRED).dailyTokenQuota).toBe(2_000_000);
+    expect(invalidKeys({ ...REQUIRED, ASSISTANT_DAILY_TOKEN_QUOTA: '0' })).toEqual(['ASSISTANT_DAILY_TOKEN_QUOTA']);
     expect(invalidKeys({ ...REQUIRED, ASSISTANT_AUTH_CACHE_TTL_MS: '60001' })).toEqual(['ASSISTANT_AUTH_CACHE_TTL_MS']);
     expect(invalidKeys({ ...REQUIRED, ASSISTANT_SYNC_INTERNAL_SECRET: 'short' })).toEqual(['ASSISTANT_SYNC_INTERNAL_SECRET']);
     expect(invalidKeys({ ...REQUIRED, ASSISTANT_SYNC_INTERNAL_URL: 'file:///etc/passwd' })).toEqual(['ASSISTANT_SYNC_INTERNAL_URL']);
