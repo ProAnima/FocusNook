@@ -125,7 +125,7 @@ describe("note editing and keyboard actions", () => {
     const editor = await startEditing(user);
     await user.type(editor, "漢字");
     fireEvent.keyDown(editor, { key: "Enter", ctrlKey: true, isComposing: true });
-    const composer = screen.getByRole("textbox", { name: "Новая заметка..." });
+    const composer = screen.getByRole("textbox", { name: "Новая заметка…" });
     await user.type(composer, "漢字");
     fireEvent.keyDown(composer, { key: "Enter", isComposing: true });
     expect(api.update).not.toHaveBeenCalled();
@@ -152,7 +152,7 @@ describe("note editing and keyboard actions", () => {
     render(<NotesView />);
     (await screen.findByRole("button", { name: "Удалить" })).focus();
     await user.keyboard("{Enter}");
-    const composer = screen.getByRole("textbox", { name: "Новая заметка..." });
+    const composer = screen.getByRole("textbox", { name: "Новая заметка…" });
     expect(composer).toHaveFocus();
     await user.type(composer, "Новая мысль{Enter}");
     await screen.findByText("Новая мысль");
@@ -166,7 +166,7 @@ describe("note editing and keyboard actions", () => {
     api.create.mockRejectedValueOnce(new Error("create failed")).mockResolvedValueOnce(note("new", "Не потерять"));
     const user = userEvent.setup();
     render(<NotesView />);
-    const composer = await screen.findByRole("textbox", { name: "Новая заметка..." });
+    const composer = await screen.findByRole("textbox", { name: "Новая заметка…" });
     await user.type(composer, "Не потерять{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent("Не удалось создать заметку");
     expect(composer).toHaveValue("Не потерять");

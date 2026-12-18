@@ -24,4 +24,6 @@ How the app uses them:
   `proanima` sets no attribute. A live theme drops the palette attribute: the palette selectors are more
   specific than the live-theme rules and would override them.
 - Not taken (yet): `proanima-motion.css` (brand notes), `pa-icons.js` (icons come from `lucide-react`,
-  same Lucide set).
+  same Lucide set). The notes the app uses so far live in `src/styles/motion.css` on brand tokens:
+  popovers rise in, checkmarks draw (`DrawnCheck`), long processes pulse the `pa-core` dot from
+  `proanima-components.css`.

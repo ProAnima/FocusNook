@@ -46,4 +46,13 @@ describe("update UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "updates.cancel" }));
     expect(updates.cancel).toHaveBeenCalledOnce();
   });
+
+  it("pulses the brand core dot beside the word only while it works", () => {
+    const { container, rerender } = render(<UpdateSection updates={model({ phase: "checking" })} t={t} prepareForInstall={async () => true} />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("updates.checking");
+    expect(status.querySelector(".pa-core--pulse")).toHaveAttribute("aria-hidden", "true");
+    rerender(<UpdateSection updates={model({ phase: "idle", lastChecked: 1 })} t={t} prepareForInstall={async () => true} />);
+    expect(container.querySelector(".pa-core")).toBeNull();
+  });
 });

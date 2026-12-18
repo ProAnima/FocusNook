@@ -63,6 +63,12 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   14 px card radius, folder rail) or on an Android device (status and
   navigation bar insets on Android 15+; `MainActivity` does not call
   `enableEdgeToEdge()` yet). Brand gaps still open are listed in the PR.
+  Polish on top (branch `feat/brand-ui-polish`): dates and months in sentence
+  case, a compact calendar popover, drawn checkmarks, a word for deferred
+  items, "2 из 4" counters, the core dot for update progress, brand press
+  feedback, uncut reminder countdowns, whole tab labels at the default 380 px
+  window. Checked in the Vite preview only. Open: eight of ten locales miss
+  100-118 strings each and fall back to English.
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the
