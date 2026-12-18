@@ -334,21 +334,21 @@
   text-decoration: line-through;
 }
 
-.plan-details-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 160;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  border-radius: var(--pa-radius-md);
+/* Item windows are native modal <dialog>s (ItemDetailsDialog, UnsavedQuestion): the top layer centres
+   them in the window over a backdrop that takes clicks and does nothing with them. */
+.plan-details-dialog::backdrop {
   background: color-mix(in srgb, var(--pa-ink) 10%, transparent);
 }
 
 .plan-details-dialog {
-  position: relative;
-  width: 100%;
-  max-height: 100%;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 24px);
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100% - 24px);
+  color: inherit;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--pa-line) transparent;
@@ -455,6 +455,33 @@
   position: absolute;
   top: 9px;
   right: 9px;
+}
+
+.unsaved-question {
+  width: min(360px, calc(100% - 24px));
+  padding: 20px;
+}
+
+.unsaved-question h2 {
+  margin: 0 0 6px;
+  color: var(--pa-ink);
+  font-size: 15px;
+}
+
+.unsaved-question p {
+  color: var(--pa-muted);
+  font-size: 13px;
+}
+
+.unsaved-question-actions {
+  margin-top: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.unsaved-question-actions .is-primary {
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft-bg);
+  color: var(--pa-accent);
 }
 
 .plan-progress {
