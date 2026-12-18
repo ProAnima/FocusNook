@@ -57,7 +57,7 @@ function DayHeader({
       <div className="day-date-block">
         <span className="day-date">{formatDayLabel(selectedDate, locale)}</span>
         <span className="day-count">
-          {doneCount}/{total}
+          {t("day.progress").replace("{done}", String(doneCount)).replace("{total}", String(total))}
         </span>
       </div>
       <div className="day-nav">

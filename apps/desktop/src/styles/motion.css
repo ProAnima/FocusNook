@@ -1,0 +1,41 @@
+/* Brand motion shared by the app (proanima-brand, "Движение" and "Ноты бренда").
+   Curves and durations are the brand tokens; nothing here bounces. The global
+   reduced-motion rule in tokens.css stops all of it. */
+
+/* Popovers and menus: appear over 200 ms with the enter curve and an 8 px rise. */
+@keyframes pa-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.calendar-popover.is-placement-up {
+  animation-name: pa-popover-in-up;
+}
+
+@keyframes pa-popover-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Checkmarks draw in along their stroke (DrawnCheck). */
+.drawn-check path {
+  stroke-dasharray: 1;
+  animation: pa-draw-stroke var(--pa-dur-draw) var(--pa-ease-draw) both;
+}
+
+.drawn-check.is-still path {
+  animation: none;
+}
+
+@keyframes pa-draw-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

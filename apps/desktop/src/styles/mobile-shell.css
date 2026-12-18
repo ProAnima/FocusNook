@@ -73,6 +73,8 @@
 
 .mobile-shell .calendar-popover {
   top: 48px;
+  left: 0;
+  width: auto;
   padding: 9px;
 }
 

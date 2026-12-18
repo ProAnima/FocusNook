@@ -206,11 +206,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-transform: capitalize;
+}
+
+.reminder-date-button span::first-letter {
+  text-transform: uppercase;
 }
 
 .reminder-calendar-field .calendar-popover {
   top: 34px;
+  left: 0;
   right: auto;
   width: min(326px, calc(100vw - 42px));
 }

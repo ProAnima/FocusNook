@@ -36,6 +36,8 @@ export function UpdateSection({ updates, t, prepareForInstall }: UpdateSectionPr
   return (
     <section className="pa-group update-section" aria-label={t("updates.title")}>
       <p className="update-section-status" role="status" aria-live="polite">
+        {/* A long process: the brand core dot pulses next to the word, not a spinner. */}
+        {working && <i className="pa-core pa-core--pulse update-section-core" aria-hidden="true" />}
         {t(statusKey(state))}{state.offer && ` · ${state.offer.version}`}
       </p>
       {state.phase === "downloading" && state.offer && <progress aria-label={t("updates.progress")} max={state.offer.size} value={state.received} />}

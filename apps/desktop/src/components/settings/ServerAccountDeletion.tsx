@@ -49,7 +49,7 @@ export function ServerAccountDeletion({ refreshKey, onConnectionChange }: Props)
         <p className="settings-hint">{t("settings.syncServerDeleteHint")}</p>
         <input className="server-sync-input" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t("settings.syncServerPassword")} autoComplete="current-password" type="password" />
         <button className="danger-button" type="button" onClick={() => void deleteAccount()} disabled={busy || !password}>
-          {busy ? t("settings.syncConnecting") : t("settings.syncServerDeleteConfirm")}
+          {busy ? t("settings.syncServerDeleting") : t("settings.syncServerDeleteConfirm")}
         </button>
         {error && <p className="note-error">{t("settings.syncServerDeleteError")}</p>}
       </div>

@@ -118,7 +118,7 @@ describe("RemindersView", () => {
     const presetButton = screen.getByText("Через 15 мин");
     expect(presetButton).toBeDisabled();
 
-    await user.type(screen.getByPlaceholderText("Напомнить о..."), "Позвонить клиенту");
+    await user.type(screen.getByPlaceholderText("Напомнить о…"), "Позвонить клиенту");
     expect(presetButton).not.toBeDisabled();
 
     await user.click(presetButton);
@@ -139,7 +139,7 @@ describe("RemindersView", () => {
     render(<RemindersView />);
     await screen.findByText("Нет активных напоминаний");
 
-    await user.type(screen.getByPlaceholderText("Напомнить о..."), "Встреча с командой");
+    await user.type(screen.getByPlaceholderText("Напомнить о…"), "Встреча с командой");
     await user.click(screen.getByText("Своё время"));
 
     expect(screen.getByLabelText("Дата и время напоминания")).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("RemindersView", () => {
     render(<RemindersView />);
     await screen.findByText("Нет активных напоминаний");
 
-    await user.type(screen.getByPlaceholderText("Напомнить о..."), "Просроченное");
+    await user.type(screen.getByPlaceholderText("Напомнить о…"), "Просроченное");
     await user.click(screen.getByText("Своё время"));
 
     await user.click(screen.getByLabelText("Дата и время напоминания"));

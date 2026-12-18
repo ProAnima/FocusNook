@@ -109,7 +109,7 @@ describe("NotesView", () => {
 
     await openFolders();
     await user.click(await screen.findByTitle("Проект"));
-    await user.type(screen.getByPlaceholderText("Новая заметка..."), "Новая заметка{Enter}");
+    await user.type(screen.getByPlaceholderText("Новая заметка…"), "Новая заметка{Enter}");
 
     expect(create).toHaveBeenCalledWith("Новая заметка", "g1");
     expect(await screen.findByText("Новая заметка")).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe("NotesView", () => {
 
     await openFolders();
     await user.click(await screen.findByTitle("Создать папку"));
-    await user.type(await screen.findByPlaceholderText("Новая папка..."), "Идеи{Enter}");
+    await user.type(await screen.findByPlaceholderText("Новая папка…"), "Идеи{Enter}");
 
     expect(createGroup).toHaveBeenCalledWith("Идеи");
     expect(await screen.findByTitle("Идеи")).toBeInTheDocument();
@@ -136,7 +136,7 @@ describe("NotesView", () => {
 
     await user.click(await screen.findByRole("button", { name: "Папки" }));
     await user.click(await screen.findByRole("button", { name: /Мобильное/ }));
-    await user.type(screen.getByPlaceholderText("Новая заметка..."), "Заметка с телефона{Enter}");
+    await user.type(screen.getByPlaceholderText("Новая заметка…"), "Заметка с телефона{Enter}");
 
     expect(create).toHaveBeenCalledWith("Заметка с телефона", "g1");
   });
@@ -223,7 +223,7 @@ describe("NotesView", () => {
     const user = userEvent.setup();
     render(<NotesView />);
 
-    const composer = await screen.findByPlaceholderText("Новая заметка...");
+    const composer = await screen.findByPlaceholderText("Новая заметка…");
     await user.type(composer, "Первая{Shift>}{Enter}{/Shift}Вторая{Enter}");
 
     expect(create).toHaveBeenCalledWith("Первая\nВторая", null);
