@@ -162,14 +162,14 @@ describe("NotesView", () => {
     await user.click(await screen.findByRole("button", { name: "Папки" }));
     const sheet = screen.getByRole("dialog", { name: "Папки" });
     await user.click(within(sheet).getByRole("button", { name: "Создать папку" }));
-    await user.type(screen.getByPlaceholderText("Новая папка..."), "Черновик");
+    await user.type(screen.getByPlaceholderText("Новая папка…"), "Черновик");
     await user.click(sheet.parentElement as HTMLElement);
     expect(screen.getByRole("dialog", { name: "Папки" })).toBeInTheDocument();
 
     await user.keyboard("{Escape}");
     expect(screen.getByRole("alertdialog", { name: "Закрыть без сохранения?" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Продолжить ввод" }));
-    expect(screen.getByPlaceholderText("Новая папка...")).toHaveValue("Черновик");
+    expect(screen.getByPlaceholderText("Новая папка…")).toHaveValue("Черновик");
 
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Закрыть без сохранения" }));
