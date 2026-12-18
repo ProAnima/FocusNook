@@ -48,9 +48,26 @@ describe("McpSection", () => {
     status.mockResolvedValue(snapshot());
     render(<McpSection />);
     const toggle = await screen.findByRole("switch", { name: "Разрешить добавлять задачи" });
-    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(toggle).not.toBeChecked();
     expect(screen.getByText('claude mcp add focusnook -- "C:\\FocusNook\\focusnook-mcp.exe"')).toBeInTheDocument();
     expect(screen.getByText("Агенты пока ничего не добавили.")).toBeInTheDocument();
+  });
+
+  it("copies the Claude Code command and says it did", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    status.mockResolvedValue(snapshot());
+    render(<McpSection />);
+    fireEvent.click(await screen.findByRole("button", { name: "Скопировать: Команда для Claude Code" }));
+    expect(writeText).toHaveBeenCalledWith('claude mcp add focusnook -- "C:\\FocusNook\\focusnook-mcp.exe"');
+    expect(await screen.findByRole("status")).toHaveTextContent("Скопировано");
+  });
+
+  it("says what to do when the bridge is missing", async () => {
+    status.mockResolvedValue(snapshot({ bridgePath: null }));
+    render(<McpSection />);
+    expect(await screen.findByText(/Переустановите FocusNook/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Скопировать/ })).not.toBeInTheDocument();
   });
 
   it("turns a switch on and rolls it back when saving fails", async () => {
@@ -60,13 +77,13 @@ describe("McpSection", () => {
     const notes = await screen.findByRole("switch", { name: "Разрешить добавлять заметки" });
     fireEvent.click(notes);
     expect(setPermission).toHaveBeenCalledWith("notes", true);
-    await waitFor(() => expect(notes).toHaveAttribute("aria-checked", "true"));
+    await waitFor(() => expect(notes).toBeChecked());
 
     setPermission.mockRejectedValueOnce(new Error("db"));
     const reminders = screen.getByRole("switch", { name: "Разрешить добавлять напоминания" });
     fireEvent.click(reminders);
     await screen.findByRole("alert");
-    expect(reminders).toHaveAttribute("aria-checked", "false");
+    expect(reminders).not.toBeChecked();
   });
 
   it("lists what agents added and undoes an entry", async () => {
@@ -83,9 +100,9 @@ describe("McpSection", () => {
     undo.mockResolvedValue(snapshot({ allowPlanItems: true, journal: [{ ...entry, undone: true }] }));
     render(<McpSection />);
     expect(await screen.findByText("Проверить выкладку")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Отменить" }));
+    fireEvent.click(screen.getByRole("button", { name: "Отменить: Проверить выкладку" }));
     expect(undo).toHaveBeenCalledWith(7);
     expect(await screen.findByText("Отменено")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Отменить" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Отменить/ })).not.toBeInTheDocument();
   });
 });

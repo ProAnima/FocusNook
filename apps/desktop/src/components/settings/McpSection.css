@@ -1,53 +1,62 @@
-.mcp-connect {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+/* Settings → Agents (MCP): brand rows (pa-group / pa-row) and pa-copy. */
+
+.mcp-intro {
+  margin: 0 0 var(--pa-space-2);
+  padding: 0 var(--pa-space-1);
+  line-height: var(--line-body);
 }
 
+.mcp-command-row {
+  align-items: flex-start;
+}
+
+/* Commands are read and copied whole, never cut: they wrap anywhere. */
 .mcp-command {
   display: block;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted, rgba(127, 127, 127, 0.12));
+  margin-top: var(--pa-space-1);
+  padding: var(--pa-space-1) var(--pa-space-2);
+  border-radius: var(--pa-radius-sm);
+  background: var(--control-bg);
+  color: var(--pa-ink);
+  font-family: var(--pa-font-mono);
   font-size: 12px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   user-select: all;
 }
 
-.mcp-journal ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.mcp-command-row .pa-copy {
+  margin-top: 2px;
+}
+
+.mcp-journal {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.mcp-journal-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.mcp-journal-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mcp-journal-title {
+.mcp-journal-row .pa-row-text > b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.mcp-journal-meta {
-  font-size: 12px;
-  opacity: 0.7;
+.mcp-journal-row.is-gone .pa-row-text > b {
+  color: var(--pa-muted);
 }
 
-.mcp-journal-row .preset-button {
-  flex: 0 0 auto;
-  padding: 6px 12px;
+.mcp-journal-row .pa-btn {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+}
+
+/* Read by screen readers, not drawn ("Скопировано" after a copy). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
