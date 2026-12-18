@@ -65,12 +65,11 @@
 
 .reminder-time,
 .reminder-countdown {
-  max-width: 88px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Never cut: "через 1 ч 59 мин" lost its unit at 88 px. The title gives way. */
   white-space: nowrap;
-  font-size: 10px;
-  line-height: 1.1;
+  font-size: 11px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .reminder-time {
@@ -148,6 +147,18 @@
 
 .preset-button:hover:not(:disabled) {
   background: color-mix(in srgb, var(--pa-ink) 6%, transparent);
+}
+
+.preset-button.is-primary {
+  border-color: transparent;
+  background: var(--pa-accent);
+  color: var(--pa-on-accent);
+  box-shadow: inset 0 1px 0 var(--pa-highlight);
+  font-weight: 600;
+}
+
+.preset-button.is-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pa-accent) 86%, var(--pa-ink));
 }
 
 .preset-button:active:not(:disabled) {

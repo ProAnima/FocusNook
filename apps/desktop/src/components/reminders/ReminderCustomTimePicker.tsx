@@ -118,7 +118,7 @@ export function ReminderCustomTimePicker({ disabled, onSubmit, onCancel }: Remin
         <span className="reminder-time-separator">:</span>
         <TimeStepper label={t("reminders.minuteLabel")} value={time.minute} min={0} max={59} step={5} onChange={time.setMinute} />
       </div>
-      <button type="submit" className="preset-button" disabled={disabled || !time.triggerIso}>
+      <button type="submit" className="preset-button is-primary" disabled={disabled || !time.triggerIso}>
         {t("reminders.add")}
       </button>
       <button type="button" className="icon-button" onClick={onCancel} title={t("common.cancel")} aria-label={t("common.cancel")}>

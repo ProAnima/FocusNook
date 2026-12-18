@@ -156,8 +156,10 @@
   background: var(--pa-surface-4);
   color: var(--pa-ink);
   font-family: var(--pa-font-mono);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   box-shadow: var(--pa-elevation-1);
 }
@@ -167,7 +169,11 @@
   background: color-mix(in srgb, var(--pa-ink) 8%, var(--pa-surface-2));
   border-color: var(--pa-line-strong);
   color: var(--pa-ink);
-  transform: translateY(-1px);
+}
+
+/* Brand press: square icon buttons settle to 0.92; hover never lifts. */
+.note-folder-chip:active {
+  transform: scale(0.92);
 }
 
 .note-folder-chip.is-active,
@@ -434,6 +440,14 @@
 
 .note-composer {
   align-items: flex-end;
+}
+
+/* One line while empty, growing with the text up to six lines; the buttons
+   stay on the last line. Two fixed rows left the placeholder floating above
+   the plus and the microphone. */
+.note-composer textarea {
+  field-sizing: content;
+  max-height: calc(6lh + 4px);
 }
 
 .note-submit-button {
