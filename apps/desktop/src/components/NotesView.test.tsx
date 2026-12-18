@@ -156,6 +156,27 @@ describe("NotesView", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
+  it("keeps the folder sheet open on a tap beside it while a folder name is typed, and asks on escape", async () => {
+    const user = userEvent.setup();
+    render(<NotesView isDesktop={false} />);
+
+    await user.click(await screen.findByRole("button", { name: "Папки" }));
+    const sheet = screen.getByRole("dialog", { name: "Папки" });
+    await user.click(within(sheet).getByRole("button", { name: "Создать папку" }));
+    await user.type(screen.getByPlaceholderText("Новая папка..."), "Черновик");
+    await user.click(sheet.parentElement as HTMLElement);
+    expect(screen.getByRole("dialog", { name: "Папки" })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("alertdialog", { name: "Закрыть без сохранения?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Продолжить ввод" }));
+    expect(screen.getByPlaceholderText("Новая папка...")).toHaveValue("Черновик");
+
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Закрыть без сохранения" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Папки" })).not.toBeInTheDocument());
+  });
+
   it("moves a note to a folder with drag and drop", async () => {
     list.mockResolvedValue([note({ id: "n1", body: "Перетащи меня" })]);
     listGroups.mockResolvedValue([{ id: "g1", name: "Архив" }]);

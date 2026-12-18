@@ -6,12 +6,12 @@ button:disabled { opacity: 0.52; cursor: default; }
 input:disabled, textarea:disabled, select:disabled { opacity: 0.7; }
 
 :where(button, input, textarea, select, summary, a):focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--pa-accent);
   outline-offset: 2px;
 }
 
-input::placeholder, textarea::placeholder { color: var(--text-tertiary); opacity: 1; }
-input, textarea, select { accent-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--pa-muted); opacity: 1; }
+input, textarea, select { accent-color: var(--pa-accent); }
 
 .account-card, .account-window-body, .settings-panel, .theme-list,
 .plan-list, .plan-groups, .note-list, .reminder-list {
@@ -20,15 +20,9 @@ input, textarea, select { accent-color: var(--accent); }
 }
 
 .account-card, .account-window-body, .settings-panel { overscroll-behavior: contain; }
-.tab-view { gap: var(--space-3); }
-.settings-panel { gap: var(--space-4); }
-.settings-group { gap: var(--space-2); }
-.theme-summary, .theme-row { border-radius: var(--radius-md); padding: var(--space-2); }
+.tab-view { gap: var(--pa-space-3); }
+.settings-panel { gap: var(--pa-space-4); }
+.settings-group { gap: var(--pa-space-2); }
 .plan-item, .note-item, .reminder-item { background-color: var(--reading-surface); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+/* Reduced motion: see styles/tokens.css. */

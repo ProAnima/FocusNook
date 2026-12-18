@@ -1,0 +1,158 @@
+/* ProAnima Brand 2.13.22 — palette catalogue, generated from tokens/tokens.json (palettes). Do not edit. */
+/* Load after proanima.css. Put data-palette="<id>" on the root next to data-theme and data-product. */
+/* No attribute, or data-palette="proanima", is the base palette of proanima.css. */
+/* ProAnima: the product accent */
+/* Graphite (Graphite / Frost): the product accent */
+:root[data-palette="graphite"]:not([data-theme="light"]) {
+  --pa-canvas: #121214;
+  --pa-surface-1: #17171A;
+  --pa-surface-2: #1B1B1E;
+  --pa-surface-3: #222226;
+  --pa-surface-4: #2A2A2F;
+  --pa-line: rgba(255,255,255,0.12);
+  --pa-line-strong: rgba(255,255,255,0.28);
+  --pa-ink: #ECECEF;
+  --pa-muted: #A3A3AD;
+  --pa-dim: #74747F;
+  --pa-on-accent: #121214;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-palette="graphite"]:not([data-theme="dark"]) {
+    --pa-canvas: #F3F4F6;
+    --pa-surface-1: #FAFAFB;
+    --pa-surface-2: #FFFFFF;
+    --pa-surface-3: #FFFFFF;
+    --pa-surface-4: #E8EAEE;
+    --pa-line: rgba(20,24,32,0.12);
+    --pa-line-strong: rgba(20,24,32,0.28);
+    --pa-ink: #1D1F24;
+    --pa-muted: #555A64;
+    --pa-dim: #7C818B;
+    --pa-on-accent: #FFFFFF;
+    --pa-info: #09768E;
+    color-scheme: light;
+  }
+}
+:root[data-palette="graphite"][data-theme="light"] {
+  --pa-canvas: #F3F4F6;
+  --pa-surface-1: #FAFAFB;
+  --pa-surface-2: #FFFFFF;
+  --pa-surface-3: #FFFFFF;
+  --pa-surface-4: #E8EAEE;
+  --pa-line: rgba(20,24,32,0.12);
+  --pa-line-strong: rgba(20,24,32,0.28);
+  --pa-ink: #1D1F24;
+  --pa-muted: #555A64;
+  --pa-dim: #7C818B;
+  --pa-on-accent: #FFFFFF;
+  --pa-info: #09768E;
+  color-scheme: light;
+}
+/* Obsidian (Obsidian / Parchment): the product accent */
+:root[data-palette="obsidian"]:not([data-theme="light"]) {
+  --pa-canvas: #0E0D0B;
+  --pa-surface-1: #15130F;
+  --pa-surface-2: #1B1914;
+  --pa-surface-3: #22201A;
+  --pa-surface-4: #2A2720;
+  --pa-line: rgba(236,230,216,0.14);
+  --pa-line-strong: rgba(236,230,216,0.30);
+  --pa-ink: #ECE6D8;
+  --pa-muted: #B3AA98;
+  --pa-dim: #7F7768;
+  --pa-on-accent: #0E0D0B;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-palette="obsidian"]:not([data-theme="dark"]) {
+    --pa-canvas: #F7F3EA;
+    --pa-surface-1: #FBF8F1;
+    --pa-surface-2: #FFFDF8;
+    --pa-surface-3: #FFFDF8;
+    --pa-surface-4: #ECE6D9;
+    --pa-line: rgba(60,40,20,0.12);
+    --pa-line-strong: rgba(60,40,20,0.28);
+    --pa-ink: #2A2620;
+    --pa-muted: #655C50;
+    --pa-dim: #857C6F;
+    --pa-on-accent: #FFFFFF;
+    --pa-success: #087B55;
+    --pa-info: #09768E;
+    color-scheme: light;
+  }
+}
+:root[data-palette="obsidian"][data-theme="light"] {
+  --pa-canvas: #F7F3EA;
+  --pa-surface-1: #FBF8F1;
+  --pa-surface-2: #FFFDF8;
+  --pa-surface-3: #FFFDF8;
+  --pa-surface-4: #ECE6D9;
+  --pa-line: rgba(60,40,20,0.12);
+  --pa-line-strong: rgba(60,40,20,0.28);
+  --pa-ink: #2A2620;
+  --pa-muted: #655C50;
+  --pa-dim: #857C6F;
+  --pa-on-accent: #FFFFFF;
+  --pa-success: #087B55;
+  --pa-info: #09768E;
+  color-scheme: light;
+}
+/* Lavender: own accent #C6B8F2 / #6D4FD0, surfaces of proanima */
+:root[data-palette="lavender"] {
+  --pa-accent-dark: #C6B8F2;
+  --pa-accent-light: #6D4FD0;
+}
+/* Amber: own accent #E3BB76 / #8A5F17, surfaces of obsidian */
+:root[data-palette="amber"]:not([data-theme="light"]) {
+  --pa-canvas: #0E0D0B;
+  --pa-surface-1: #15130F;
+  --pa-surface-2: #1B1914;
+  --pa-surface-3: #22201A;
+  --pa-surface-4: #2A2720;
+  --pa-line: rgba(236,230,216,0.14);
+  --pa-line-strong: rgba(236,230,216,0.30);
+  --pa-ink: #ECE6D8;
+  --pa-muted: #B3AA98;
+  --pa-dim: #7F7768;
+  --pa-on-accent: #0E0D0B;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-palette="amber"]:not([data-theme="dark"]) {
+    --pa-canvas: #F7F3EA;
+    --pa-surface-1: #FBF8F1;
+    --pa-surface-2: #FFFDF8;
+    --pa-surface-3: #FFFDF8;
+    --pa-surface-4: #ECE6D9;
+    --pa-line: rgba(60,40,20,0.12);
+    --pa-line-strong: rgba(60,40,20,0.28);
+    --pa-ink: #2A2620;
+    --pa-muted: #655C50;
+    --pa-dim: #857C6F;
+    --pa-on-accent: #FFFFFF;
+    --pa-success: #087B55;
+    --pa-info: #09768E;
+    color-scheme: light;
+  }
+}
+:root[data-palette="amber"][data-theme="light"] {
+  --pa-canvas: #F7F3EA;
+  --pa-surface-1: #FBF8F1;
+  --pa-surface-2: #FFFDF8;
+  --pa-surface-3: #FFFDF8;
+  --pa-surface-4: #ECE6D9;
+  --pa-line: rgba(60,40,20,0.12);
+  --pa-line-strong: rgba(60,40,20,0.28);
+  --pa-ink: #2A2620;
+  --pa-muted: #655C50;
+  --pa-dim: #857C6F;
+  --pa-on-accent: #FFFFFF;
+  --pa-success: #087B55;
+  --pa-info: #09768E;
+  color-scheme: light;
+}
+:root[data-palette="amber"] {
+  --pa-accent-dark: #E3BB76;
+  --pa-accent-light: #8A5F17;
+}

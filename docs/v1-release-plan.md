@@ -52,6 +52,17 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   behind the `cloud-providers` feature), `plan_items.rs` (~315 production lines,
   marginally over budget) and test-heavy modules whose production code is within
   budget.
+- Brand visual layer (branch `feat/brand-visual-layer`, stacked on
+  `fix/sync-enable-and-layout`): ProAnima Brand 2.13.15 tokens, fonts and
+  components replace the app's own tokens; Settings follow the brand section
+  order with About and Privacy pages; the brand Graphite palette, Ctrl+, for
+  the settings, the feedback form and update block on brand components, and
+  edge-to-edge phone layout with the brand safe-area insets. Checked in the
+  Vite preview (light, dark, Graphite, live theme; card, wide and phone
+  widths). **Not yet checked** in a real `desktop.exe` run (transparency,
+  14 px card radius, folder rail) or on an Android device (status and
+  navigation bar insets on Android 15+; `MainActivity` does not call
+  `enableEdgeToEdge()` yet). Brand gaps still open are listed in the PR.
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the
@@ -62,7 +73,7 @@ letting it drift the way the old Iteration 0-3 roadmap did.
 
 ## Security design review (2026-10-07) — owner decision needed
 
-- **Resolved by X1 (ADR 0012, 2026-12-02) — not yet rolled out.** The client no
+- **Resolved by X1 (ADR 0012, 2026-12-02); server rolled out 2026-12-02** ([record](releases/2026-12-02-x1-rollout.md)). The client no
   longer sends the password: it sends an Argon2id/HKDF-derived auth key, and the
   account's random data key is stored on the server only wrapped with a key the
   server never sees. Nonces come from the OS CSPRNG, there is no SHA-256
@@ -70,8 +81,11 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   test accounts only, no data migration by decision): deploy server and
   clients together; the operator deletes format-1 accounts (their login gets
   409 `account_reset_required`); devices sign out and sign up again, the
-  device holding the data first. Not verified yet: the rollout itself, a real
-  two-device round trip on the new format, the Android build. Legal texts are
+  device holding the data first. Done: server deployed, format-1 accounts
+  deleted, 0.1.21 Windows and Android debug builds verified; sign-up on the new
+  format confirmed by the owner on Windows 0.1.22 (2026-12-02,
+  [record](releases/2026-12-02-0.1.22-sync-enable-layout.md)). Not verified yet:
+  Android 0.1.22 and a real two-device round trip on the new format. Legal texts are
   unchanged; strengthening them to "the operator cannot read data" needs legal
   review. The original finding, for the record:
 - **Sync media key is derivable by the server operator.** The client sends the

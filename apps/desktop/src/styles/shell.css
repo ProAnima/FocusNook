@@ -15,9 +15,10 @@ body,
 }
 
 body {
-  font-family: "Segoe UI", Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--pa-font-body);
   font-size: 13px;
-  color: var(--text-primary);
+  line-height: var(--line-body);
+  color: var(--pa-ink);
   -webkit-font-smoothing: antialiased;
   /* Виджет ведёт себя как нативное окно, не веб-страница: без этого клик-протяг
      по любой карточке (заметка, задача, напоминание) уходит в text-selection
@@ -148,13 +149,13 @@ textarea {
   width: 12px;
   height: 12px;
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
-  background: color-mix(in srgb, var(--text-tertiary) 72%, transparent);
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  background: color-mix(in srgb, var(--pa-muted) 72%, transparent);
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard), transform var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .window-resize-grip:hover span,
 .window-resize-grip:focus-visible span {
-  background: var(--accent);
+  background: var(--pa-accent);
   transform: scale(1.08);
 }
 
@@ -173,10 +174,10 @@ textarea {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--surface-gradient);
-  border: 1px solid color-mix(in srgb, var(--surface-border) 42%, transparent);
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius-lg);
+  box-shadow: var(--pa-elevation-1);
   overflow: hidden;
 }
 
@@ -197,7 +198,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   padding: 0 8px 0 14px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--pa-line);
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
@@ -213,7 +214,7 @@ textarea {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--text-secondary);
+  color: var(--pa-muted);
 }
 
 .header-actions {
@@ -221,4 +222,4 @@ textarea {
   align-items: center;
   gap: 4px;
 }
-
+

@@ -1,5 +1,8 @@
 // aurora/sunset/ocean/forest — "живые" темы с анимированным фоном (см.
 // theme.css и useLiveBackgroundPointer), а не просто другая палитра.
+/** Brand palette (proanima-brand `palettes`): the surfaces of the light and dark modes. */
+export type Palette = "proanima" | "graphite";
+
 export type ThemeMode =
   | "system"
   | "light"

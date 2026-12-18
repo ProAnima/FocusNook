@@ -1,6 +1,6 @@
 /* --- Общий layout вкладок со списком + quick-add (День, Заметки) --- */
 
-@media (max-width: 320px) {
+@media (max-width: 376px) { /* card ≤ 320 px plus the 56 px folder margin */
   .desktop-stage .drag-zone {
     padding-left: 10px;
   }
@@ -45,7 +45,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 2px 2px 6px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--pa-line);
 }
 
 .day-date-block {
@@ -58,7 +58,7 @@
 .day-date {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   text-transform: capitalize;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -67,7 +67,7 @@
 
 .day-count {
   font-size: 11px;
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
 }
 
 .day-nav {
@@ -80,10 +80,10 @@
 .day-today-button {
   min-height: 26px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--pa-radius-pill);
   border: 1px solid var(--accent-soft-border);
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
   font-family: inherit;
   font-size: 10px;
   font-weight: 700;
@@ -91,7 +91,7 @@
 }
 
 .day-today-button:hover {
-  background: color-mix(in srgb, var(--accent-soft-bg) 72%, var(--accent));
+  background: color-mix(in srgb, var(--accent-soft-bg) 72%, var(--pa-accent));
 }
 
 .calendar-popover {
@@ -101,11 +101,10 @@
   right: 0;
   z-index: 7;
   padding: 10px;
-  border-radius: 8px;
-  border: 1px solid var(--divider);
-  background: var(--surface-gradient);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(18px);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
+  background: var(--pa-surface-2);
+  box-shadow: var(--pa-elevation-2);
 }
 
 .calendar-popover.is-placement-up {
@@ -127,7 +126,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-size: 12px;
   font-weight: 700;
   text-transform: capitalize;
@@ -144,7 +143,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   font-size: 9px;
   font-weight: 700;
   text-transform: uppercase;
@@ -158,10 +157,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--pa-radius-md);
   border: 1px solid transparent;
   background: var(--control-bg);
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -170,7 +169,7 @@
 
 .calendar-day:hover {
   background: var(--control-bg-hover);
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .calendar-day.is-muted {
@@ -183,7 +182,7 @@
 
 .calendar-day.is-selected {
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
   border-color: var(--accent-soft-border);
 }
 
@@ -203,11 +202,11 @@
 }
 
 .calendar-dot.is-task {
-  background: var(--accent);
+  background: var(--pa-accent);
 }
 
 .calendar-dot.is-reminder {
-  background: var(--warning);
+  background: var(--pa-warning);
 }
 
 .plan-groups {
@@ -215,7 +214,7 @@
   flex: 1;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--divider) transparent;
+  scrollbar-color: var(--pa-line) transparent;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -236,8 +235,8 @@
   gap: 1px;
   padding: 4px 5px 3px;
   border: 0;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 68%, var(--divider));
-  border-radius: 5px;
+  border-left: 2px solid color-mix(in srgb, var(--pa-accent) 68%, var(--pa-line));
+  border-radius: var(--pa-radius-sm);
   background: color-mix(in srgb, var(--accent-soft-bg) 34%, transparent);
 }
 
@@ -248,16 +247,15 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 3px;
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .long-running-heading {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.035em;
+  font: 500 11px/1.3 var(--pa-font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -275,9 +273,9 @@
   align-items: center;
   gap: 10px;
   padding: 8px 6px;
-  border-radius: 6px;
+  border-radius: var(--pa-radius-md);
   border: 1px solid transparent;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard), border-color var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .plan-item:hover {
@@ -301,17 +299,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 5px;
-  border: 1.5px solid var(--divider);
+  border-radius: var(--pa-radius-sm);
+  border: 1.5px solid var(--pa-line);
   background: transparent;
-  color: #fff;
+  color: var(--pa-canvas);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard), border-color var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .plan-item.status-done .plan-checkbox {
-  background: var(--success);
-  border-color: var(--success);
+  background: var(--pa-success);
+  border-color: var(--pa-success);
 }
 
 .plan-title {
@@ -323,7 +321,7 @@
   background: transparent;
   font-size: 13px;
   font-family: inherit;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -332,38 +330,38 @@
 }
 
 .plan-item.status-done .plan-title {
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   text-decoration: line-through;
 }
 
-.plan-details-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 160;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+/* Item windows are native modal <dialog>s (ItemDetailsDialog, UnsavedQuestion): the top layer centres
+   them in the window over a backdrop that takes clicks and does nothing with them. */
+.plan-details-dialog::backdrop {
+  background: color-mix(in srgb, var(--pa-ink) 10%, transparent);
 }
 
 .plan-details-dialog {
-  position: relative;
-  width: 100%;
-  max-height: 100%;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 24px);
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100% - 24px);
+  color: inherit;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--divider) transparent;
+  scrollbar-color: var(--pa-line) transparent;
   padding: 42px 20px 22px;
-  border: 1px solid var(--surface-border);
-  border-radius: 14px;
-  background: var(--surface-gradient);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius-lg);
+  background: var(--pa-surface-2);
+  box-shadow: var(--pa-elevation-3);
 }
 
 .plan-details-dialog p {
   margin: 0;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-size: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -378,7 +376,7 @@
 
 .plan-details-dialog .item-details-meta {
   margin-top: 8px;
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   font-size: 12px;
 }
 
@@ -390,10 +388,10 @@
   align-items: center;
   gap: 11px;
   padding: 10px 12px;
-  border: 1px solid var(--divider);
-  border-radius: 10px;
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius-lg);
   background: var(--control-bg);
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -403,7 +401,7 @@
 .plan-long-running-toggle.is-active {
   border-color: var(--accent-soft-border);
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .plan-long-running-toggle > span {
@@ -414,12 +412,12 @@
 }
 
 .plan-long-running-toggle strong {
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-size: 12px;
 }
 
 .plan-long-running-toggle small {
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   font-size: 11px;
   line-height: 1.3;
 }
@@ -439,10 +437,10 @@
   justify-content: center;
   gap: 6px;
   padding: 7px 8px;
-  border: 1px solid var(--divider);
-  border-radius: 8px;
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius-md);
   background: var(--control-bg);
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
@@ -450,7 +448,7 @@
 
 .plan-details-actions button:hover {
   border-color: var(--accent-soft-border);
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .plan-details-close {
@@ -459,14 +457,41 @@
   right: 9px;
 }
 
+.unsaved-question {
+  width: min(360px, calc(100% - 24px));
+  padding: 20px;
+}
+
+.unsaved-question h2 {
+  margin: 0 0 6px;
+  color: var(--pa-ink);
+  font-size: 15px;
+}
+
+.unsaved-question p {
+  color: var(--pa-muted);
+  font-size: 13px;
+}
+
+.unsaved-question-actions {
+  margin-top: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.unsaved-question-actions .is-primary {
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft-bg);
+  color: var(--pa-accent);
+}
+
 .plan-progress {
   flex: none;
   font-size: 10px;
   font-weight: 600;
-  color: var(--warning);
+  color: var(--pa-warning);
   background: var(--warning-soft-bg);
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: var(--pa-radius-pill);
   border: none;
   cursor: pointer;
   font-family: inherit;
@@ -483,7 +508,7 @@
   flex: none;
   margin-left: auto;
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .plan-item:hover .plan-item-actions,
@@ -529,10 +554,10 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 7px;
-  border: 1px solid var(--divider);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
   background: var(--control-bg);
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
 }
 
 .quick-add input,
@@ -543,7 +568,7 @@
   outline: none;
   background: transparent;
   font-size: 13px;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-family: inherit;
 }
 
@@ -556,6 +581,6 @@
 
 .quick-add input::placeholder,
 .quick-add textarea::placeholder {
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
 }
-
+

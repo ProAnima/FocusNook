@@ -9,6 +9,26 @@ const AREA_FIELD: Record<McpArea, "allowPlanItems" | "allowNotes" | "allowRemind
   reminders: "allowReminders",
 };
 
+/**
+ * Whether this build has the local MCP server, so Settings can list Agents.
+ * Asked once; phones never ask (the server is Windows desktop only).
+ */
+export function useMcpAvailable(isDesktop: boolean): boolean {
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    if (!isDesktop) return;
+    let live = true;
+    commands.mcp
+      .status()
+      .then((status) => live && setAvailable(status.available))
+      .catch(() => live && setAvailable(false));
+    return () => {
+      live = false;
+    };
+  }, [isDesktop]);
+  return available;
+}
+
 /** MCP settings: switches flip optimistically and roll back if the command fails. */
 export function useMcp() {
   const [status, setStatus] = useState<McpStatus | null>(null);

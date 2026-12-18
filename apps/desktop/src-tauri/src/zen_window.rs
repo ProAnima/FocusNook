@@ -16,12 +16,12 @@ fn apply_geometry(window: &WebviewWindow, zen: bool, size: LogicalSize<f64>) -> 
     let position = window.outer_position()?;
     window.set_max_size(None::<LogicalSize<f64>>)?;
     window.set_min_size(Some(LogicalSize::new(
-        280.0,
+        f64::from(crate::window_state::MIN_WIDTH),
         if zen { 72.0 } else { 260.0 },
     )))?;
     window.set_size(size)?;
     window.set_max_size(Some(LogicalSize::new(
-        520.0,
+        f64::from(crate::window_state::MAX_WIDTH),
         if zen { 180.0 } else { 1200.0 },
     )))?;
     window.set_position(position)?;

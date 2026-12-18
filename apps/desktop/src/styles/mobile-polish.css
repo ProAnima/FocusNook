@@ -5,8 +5,9 @@
   max-width: none;
   max-height: none;
   overflow: clip;
-  background: var(--surface-gradient);
-  --mobile-side-padding: clamp(14px, 4.2vw, 20px);
+  background: var(--pa-surface-2);
+  /* Brand sys-edge-landscape: a side cutout adds its inset on both sides. */
+  --mobile-side-padding: calc(clamp(14px, 4.2vw, 20px) + var(--pa-safe-x));
 }
 
 .mobile-shell .live-background {
@@ -15,13 +16,13 @@
 
 .mobile-topbar {
   align-items: flex-end;
-  height: calc(56px + env(safe-area-inset-top, 0px));
-  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  height: calc(56px + var(--pa-safe-top));
+  min-height: calc(56px + var(--pa-safe-top));
   padding:
-    calc(env(safe-area-inset-top, 0px) + 6px)
+    calc(var(--pa-safe-top) + 6px)
     var(--mobile-side-padding)
     12px;
-  background: color-mix(in srgb, var(--surface-solid) 92%, transparent);
+  background: color-mix(in srgb, var(--pa-surface-2) 92%, transparent);
 }
 
 .mobile-topbar-title {
@@ -43,10 +44,10 @@
 }
 
 .bottom-nav {
-  min-height: calc(72px + env(safe-area-inset-bottom, 0px));
-  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-  background: color-mix(in srgb, var(--surface-solid) 94%, transparent);
-  box-shadow: 0 -10px 28px rgba(16, 18, 32, 0.05);
+  min-height: calc(72px + var(--pa-safe-bottom));
+  padding: 6px 8px calc(8px + var(--pa-safe-bottom));
+  background: color-mix(in srgb, var(--pa-surface-2) 94%, transparent);
+  border-top: 1px solid var(--pa-line);
 }
 
 .bottom-nav .tab {
@@ -55,8 +56,8 @@
   justify-content: center;
   gap: 4px;
   padding: 7px 3px;
-  border-radius: 16px;
-  color: var(--text-secondary);
+  border-radius: var(--pa-radius-lg);
+  color: var(--pa-muted);
   font-size: clamp(11px, 3.2vw, 13px);
   line-height: 1.08;
 }
@@ -120,8 +121,8 @@
 .mobile-shell .plan-item,
 .mobile-shell .note-item,
 .mobile-shell .reminder-item {
-  border: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
-  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--pa-line) 76%, transparent);
+  border-radius: var(--pa-radius-lg);
   background: color-mix(in srgb, var(--control-bg) 78%, transparent);
   box-shadow: none;
 }
@@ -137,7 +138,7 @@
 .mobile-shell .plan-checkbox {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .plan-title {
@@ -153,7 +154,7 @@
 .mobile-shell .plan-item-actions .icon-button {
   min-width: 38px;
   min-height: 38px;
-  border-radius: 11px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .plan-progress {
@@ -165,7 +166,7 @@
 .mobile-shell .quick-add {
   flex: none;
   min-height: 58px;
-  border-radius: 16px;
+  border-radius: var(--pa-radius-lg);
   background: color-mix(in srgb, var(--control-bg) 82%, transparent);
 }
 
@@ -180,7 +181,7 @@
 
 .mobile-shell .note-folder-mobile-toggle {
   min-height: 56px;
-  border-radius: 16px;
+  border-radius: var(--pa-radius-lg);
   padding: 0 16px;
   background: color-mix(in srgb, var(--control-bg) 82%, transparent);
 }
@@ -217,7 +218,7 @@
 .mobile-shell .note-item-actions .icon-button {
   min-width: 44px;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .note-audio-card {
@@ -336,7 +337,7 @@
   min-width: 0;
   min-height: 54px;
   padding: 8px 6px;
-  border-radius: 12px;
+  border-radius: var(--pa-radius-lg);
   font-size: clamp(12px, 3.5vw, 14px);
   line-height: 1.12;
   white-space: normal;
@@ -357,26 +358,12 @@
   gap: 10px;
 }
 
-.mobile-shell .settings-group-label {
-  font-size: 14px;
-  font-weight: 760;
-  letter-spacing: 0.04em;
-}
-
-.mobile-shell .theme-list {
-  max-height: min(46vh, 360px);
-  gap: 8px;
-}
-
-.mobile-shell .theme-summary,
-.mobile-shell .theme-row,
 .mobile-shell .settings-select-trigger,
-.mobile-shell .toggle-row,
 .mobile-shell .account-sync-summary,
 .mobile-shell .sync-readiness-card,
 .mobile-shell .sync-provider-row,
 .mobile-shell .server-account-card {
-  border-radius: 16px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .settings-select-menu {
@@ -384,19 +371,15 @@
   left: var(--mobile-side-padding);
   right: var(--mobile-side-padding);
   top: auto;
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(88px + var(--pa-safe-bottom));
   z-index: 90;
   max-height: min(52vh, 430px);
-  border-radius: 18px;
-  background: var(--surface-gradient);
+  border-radius: var(--pa-radius-lg);
+  background: var(--pa-surface-2);
 }
 
 .mobile-shell .settings-select-option {
   min-height: 48px;
-}
-
-.mobile-shell .settings-inline-row {
-  grid-template-columns: minmax(0, 1fr) 44px;
 }
 
 .mobile-shell .microphone-test {
@@ -404,9 +387,8 @@
   gap: 10px;
 }
 
-.mobile-shell .microphone-test .preset-button,
-.mobile-shell .settings-choice-grid .preset-button {
-  min-height: 46px;
+.mobile-shell .microphone-test .pa-btn {
+  height: var(--touch-target);
 }
 
 .mobile-shell .sync-readiness-card {
@@ -441,7 +423,7 @@
 .mobile-shell .sync-provider-icon {
   width: 42px;
   height: 42px;
-  border-radius: 13px;
+  border-radius: var(--pa-radius-lg);
 }
 
 .mobile-shell .sync-provider-info {
@@ -473,7 +455,7 @@
 
 @media (max-width: 380px) {
   .mobile-shell {
-    --mobile-side-padding: 12px;
+    --mobile-side-padding: calc(12px + var(--pa-safe-x));
   }
 
   .mobile-shell .plan-item {

@@ -26,6 +26,7 @@ version as `major * 1_000_000 + minor * 1_000 + patch`.
 
 | 0.1.19 | 1019 | universal debug APK built; manifest, v2 signature and both ARM libraries verified; physical upgrade/two-device acceptance pending | not uploaded | not uploaded | same debug certificate as 0.1.16 |
 | 0.1.20 | 1020 | desktop folder rail restoration; Windows artifact only, no Android build | not uploaded | not uploaded | no Android artifact |
+| 0.1.21 | 1021 | X1 key hierarchy (ADR 0012): auth key instead of password, wrapped data key; universal ARM debug APK built and verified 2026-12-02, physical acceptance pending | not uploaded | not uploaded | same debug certificate as 0.1.16 |
 
 Before each upload, record the artifact SHA-256 and store submission id in the
 release evidence file created from `docs/releases/release-evidence-template.md`.

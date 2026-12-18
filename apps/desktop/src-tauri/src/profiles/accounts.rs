@@ -15,8 +15,9 @@ pub(super) fn normalize_email(value: &str) -> Result<String, String> {
 }
 
 pub(super) fn hash_password(password: &str) -> Result<String, String> {
-    if password.chars().count() < 10 {
-        return Err("account password must contain at least 10 characters".to_string());
+    // One rule for the local profile and the sync account (planner-sync, ADR 0012).
+    if !planner_sync::crypto::is_acceptable_new_password(password) {
+        return Err("account password must contain 6 to 256 characters".to_string());
     }
     hash_authenticated_password(password)
 }
@@ -35,18 +36,9 @@ pub(super) fn hash_authenticated_password(password: &str) -> Result<String, Stri
         .map_err(|e| e.to_string())
 }
 
-fn password_matches(record: &ProfileRecord, password: &str) -> Result<bool, String> {
-    let encoded = record
-        .password_hash
-        .as_deref()
-        .ok_or_else(|| "account is not configured".to_string())?;
-    let parsed = PasswordHash::new(encoded).map_err(|e| e.to_string())?;
-    Ok(Argon2::default()
-        .verify_password(password.as_bytes(), &parsed)
-        .is_ok())
-}
-
-pub fn verify_active_password(state: &ProfilesState, password: &str) -> Result<(), String> {
+/// Whether `password` unlocks the active profile. `Ok(false)` is a wrong password;
+/// `Err` is a broken profile store, so callers can tell the two apart by type.
+pub fn active_password_matches(state: &ProfilesState, password: &str) -> Result<bool, String> {
     let file = state.file.lock().map_err(|e| e.to_string())?;
     let active_id = file
         .active_profile_id
@@ -57,11 +49,18 @@ pub fn verify_active_password(state: &ProfilesState, password: &str) -> Result<(
         .iter()
         .find(|record| record.id == active_id)
         .ok_or_else(|| "active account not found".to_string())?;
-    if password_matches(record, password)? {
-        Ok(())
-    } else {
-        Err("invalid account password".to_string())
-    }
+    password_matches(record, password)
+}
+
+fn password_matches(record: &ProfileRecord, password: &str) -> Result<bool, String> {
+    let encoded = record
+        .password_hash
+        .as_deref()
+        .ok_or_else(|| "account is not configured".to_string())?;
+    let parsed = PasswordHash::new(encoded).map_err(|e| e.to_string())?;
+    Ok(Argon2::default()
+        .verify_password(password.as_bytes(), &parsed)
+        .is_ok())
 }
 
 pub fn verify_account_password(

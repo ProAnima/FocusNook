@@ -30,10 +30,10 @@
   flex-direction: column;
   gap: 3px;
   padding: 7px;
-  border-radius: var(--radius-md);
+  border-radius: var(--pa-radius-md);
   border: 1px solid var(--field-border);
-  background: color-mix(in srgb, var(--surface-solid) 96%, var(--accent));
-  box-shadow: var(--shadow-soft);
+  background: color-mix(in srgb, var(--pa-surface-2) 96%, var(--pa-accent));
+  box-shadow: var(--pa-elevation-2);
   /* Меню — не часть drag-зоны и не должно наследовать её user-select:none
      ради текстового поля создания профиля внутри (см. .quick-add input). */
   cursor: default;
@@ -45,10 +45,10 @@
   gap: 8px;
   min-width: 0;
   padding: 7px 8px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--pa-radius-md);
   border: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-size: 12px;
   font-family: inherit;
   text-align: left;
@@ -64,7 +64,7 @@
 
 .profile-menu-item.is-active {
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .profile-menu-dot {
@@ -77,16 +77,16 @@
 .profile-menu-new {
   margin-top: 4px;
   padding-top: 6px;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--pa-line);
 }
 
 .profile-menu-new input {
   width: 100%;
   padding: 6px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--divider);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
   background: var(--control-bg);
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-size: 12px;
   font-family: inherit;
 }
@@ -97,24 +97,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--pa-radius-md);
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease,
-    border-color 0.15s ease;
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard), color var(--pa-dur-fast) var(--pa-ease-standard),
+    border-color var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .icon-button:hover {
   background: var(--control-bg-hover);
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .icon-button.is-active {
   background: var(--accent-soft-bg);
   border-color: var(--accent-soft-border);
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .tabs {
@@ -122,23 +122,23 @@
   z-index: 2;
   display: flex;
   min-width: 0;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4) 0;
+  gap: var(--pa-space-1);
+  padding: var(--pa-space-3) var(--pa-space-4) 0;
 }
 
 .tab {
   display: flex;
   align-items: center;
   min-width: 0;
-  gap: var(--space-2);
-  font-size: var(--font-caption);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  gap: var(--pa-space-2);
+  font: 500 var(--text-body) / 1 var(--pa-font-body);
+  padding: var(--pa-space-2) var(--pa-space-3);
+  border-radius: var(--pa-radius-md);
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard), color var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .tab span {
@@ -149,19 +149,24 @@
 }
 
 .tab:hover {
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
+/* Current tab: the brand nav item (ink 8%), with the accent on the icon. */
 .tab-active {
-  background: var(--control-bg);
-  color: var(--text-primary);
+  background: var(--control-bg-hover);
+  color: var(--pa-ink);
+}
+
+.tab-active svg {
+  color: var(--pa-accent);
 }
 
 .body {
   position: relative;
   z-index: 2;
   flex: 1;
-  padding: var(--space-4);
+  padding: var(--pa-space-4);
   display: flex;
   flex-direction: column;
   min-height: 0;

@@ -84,19 +84,17 @@
   place-items: center;
   position: relative;
   padding: 0;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--surface-border) 72%, rgba(255, 255, 255, 0.14));
-  background: color-mix(in srgb, #12172b 84%, var(--control-bg) 16%);
-  color: color-mix(in srgb, var(--text-secondary) 82%, #ffffff 18%);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
+  background: var(--pa-surface-2);
+  color: var(--pa-muted);
   font-family: inherit;
   font-size: 11px;
   cursor: pointer;
-  box-shadow:
-    0 3px 7px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.075);
-  backdrop-filter: blur(16px) saturate(1.08);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
-    box-shadow 0.15s ease, transform 0.15s ease;
+  box-shadow: var(--pa-elevation-1);
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard),
+    border-color var(--pa-dur-fast) var(--pa-ease-standard), color var(--pa-dur-fast) var(--pa-ease-standard),
+    box-shadow var(--pa-dur-fast) var(--pa-ease-standard), transform var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .note-folder-rail .note-folder-chip {
@@ -104,7 +102,7 @@
   min-width: 34px;
   max-width: 34px;
   min-height: 34px;
-  border-radius: 9px;
+  border-radius: var(--pa-radius-md);
 }
 
 .note-folder-label {
@@ -117,10 +115,10 @@
   max-width: 86px;
   min-height: 23px;
   padding: 4px 7px;
-  border-radius: 7px;
-  border: 1px solid color-mix(in srgb, var(--surface-border) 78%, rgba(255, 255, 255, 0.15));
-  background: color-mix(in srgb, #101529 90%, var(--accent) 10%);
-  color: #f4f6ff;
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
+  background: var(--pa-surface-3);
+  color: var(--pa-ink);
   font-size: 11px;
   font-weight: 650;
   line-height: 1.25;
@@ -128,11 +126,11 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  box-shadow: 0 7px 14px rgba(0, 0, 0, 0.32);
+  box-shadow: var(--pa-elevation-2);
   opacity: 0;
   pointer-events: none;
   transform: translate(-4px, -50%);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity var(--pa-dur-fast) var(--pa-ease-standard), transform var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .desktop-stage[data-folder-rail-side="right"] .note-folder-label {
@@ -154,50 +152,46 @@
   min-width: 16px;
   height: 16px;
   padding: 1px 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, #202642 80%, var(--accent-soft-bg) 20%);
-  color: #dfe5ff;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-surface-4);
+  color: var(--pa-ink);
+  font-family: var(--pa-font-mono);
   font-size: 9px;
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--pa-elevation-1);
 }
 
 .note-folder-chip:hover,
 .note-folder-chip.is-drop-target {
-  background: color-mix(in srgb, #1a2140 78%, var(--accent-soft-bg) 22%);
-  border-color: color-mix(in srgb, var(--accent-soft-border) 64%, rgba(255, 255, 255, 0.16));
-  color: #ffffff;
+  background: color-mix(in srgb, var(--pa-ink) 8%, var(--pa-surface-2));
+  border-color: var(--pa-line-strong);
+  color: var(--pa-ink);
   transform: translateY(-1px);
 }
 
 .note-folder-chip.is-active,
 .note-folder-chip.is-drop-target {
   border-color: var(--accent-soft-border);
-  background: color-mix(in srgb, #222454 72%, var(--accent-soft-bg) 28%);
-  color: var(--accent);
-  box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.28),
-    0 0 0 1px color-mix(in srgb, var(--accent-soft-border) 58%, transparent);
+  background: color-mix(in srgb, var(--pa-accent) 14%, var(--pa-surface-2));
+  color: var(--pa-accent);
+  box-shadow: var(--pa-elevation-1);
 }
 
 .note-folder-chip.is-active small,
 .note-folder-chip.is-drop-target small {
-  color: var(--accent);
-  background: rgba(255, 255, 255, 0.075);
+  color: var(--pa-accent);
+  background: var(--pa-surface-3);
 }
 
 .note-folder-add {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  border-color: color-mix(in srgb, var(--surface-border) 72%, rgba(255, 255, 255, 0.14));
-  background: color-mix(in srgb, #12172b 84%, var(--control-bg) 16%);
-  color: #dfe5ff;
-  box-shadow:
-    0 3px 7px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.075);
-  backdrop-filter: blur(16px) saturate(1.08);
+  border-radius: var(--pa-radius-md);
+  border-color: var(--pa-line);
+  background: var(--pa-surface-2);
+  color: var(--pa-muted);
+  box-shadow: var(--pa-elevation-1);
 }
 
 .note-folder-controls {
@@ -215,14 +209,11 @@
 .note-folder-scroll {
   width: 34px;
   height: 22px;
-  border-radius: 8px;
-  border-color: color-mix(in srgb, var(--surface-border) 68%, rgba(255, 255, 255, 0.12));
-  background: color-mix(in srgb, #12172b 84%, var(--control-bg) 16%);
-  color: #dfe5ff;
-  box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px) saturate(1.08);
+  border-radius: var(--pa-radius-md);
+  border-color: var(--pa-line);
+  background: var(--pa-surface-2);
+  color: var(--pa-muted);
+  box-shadow: var(--pa-elevation-1);
 }
 
 .note-folder-scroll:disabled {
@@ -232,11 +223,11 @@
 
 .note-folder-scroll:disabled:hover {
   background: color-mix(in srgb, var(--control-bg) 62%, transparent);
-  color: var(--text-secondary);
+  color: var(--pa-muted);
 }
 
 .note-folder-add.is-active {
-  color: var(--accent);
+  color: var(--pa-accent);
   border-color: var(--accent-soft-border);
   background: var(--accent-soft-bg);
 }
@@ -252,12 +243,11 @@
   gap: 6px;
   min-height: 32px;
   padding: 5px 6px 5px 8px;
-  border-radius: 7px;
+  border-radius: var(--pa-radius-md);
   border: 1px solid var(--accent-soft-border);
-  color: var(--text-tertiary);
-  background: color-mix(in srgb, #12182f 88%, var(--accent) 12%);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(18px) saturate(1.1);
+  color: var(--pa-muted);
+  background: var(--pa-surface-2);
+  box-shadow: var(--pa-elevation-2);
 }
 
 .desktop-stage[data-folder-rail-side="right"] .note-folder-create {
@@ -271,13 +261,13 @@
   border: none;
   outline: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-family: inherit;
   font-size: 12px;
 }
 
 .note-folder-create input::placeholder {
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
 }
 
 .note-folder-create-actions {
@@ -298,11 +288,10 @@
   max-height: 184px;
   overflow-y: auto;
   padding: 4px;
-  border-radius: 7px;
-  border: 1px solid var(--divider);
-  background: var(--surface-gradient);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
-  backdrop-filter: blur(18px);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
+  background: var(--pa-surface-2);
+  box-shadow: var(--pa-elevation-2);
 }
 
 .note-folder-menu-item {
@@ -314,9 +303,9 @@
   gap: 8px;
   padding: 6px 8px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--pa-radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   font-family: inherit;
   font-size: 11px;
   text-align: left;
@@ -332,12 +321,12 @@
 
 .note-folder-menu-item:hover {
   background: var(--control-bg-hover);
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .note-folder-menu-item.is-active {
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .note-audio-card {
@@ -357,7 +346,7 @@
   border-radius: 50%;
   border: 1px solid var(--accent-soft-border);
   background: var(--accent-soft-bg);
-  color: var(--accent);
+  color: var(--pa-accent);
   cursor: pointer;
 }
 
@@ -386,7 +375,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font-size: 12px;
   font-weight: 600;
 }
@@ -397,7 +386,7 @@
   overflow: hidden;
   border: 0;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -409,28 +398,28 @@
 
 .note-audio-open:hover,
 .note-audio-open:focus-visible {
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .note-audio-card.is-error .note-audio-play {
-  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  border-color: color-mix(in srgb, var(--pa-critical) 45%, transparent);
   background: var(--danger-soft-bg);
-  color: var(--danger);
+  color: var(--pa-critical);
 }
 
 .note-audio-card.is-error .note-audio-meta small {
-  color: var(--danger);
+  color: var(--pa-critical);
 }
 
 .note-audio-meta small {
   flex: none;
-  color: var(--text-tertiary);
+  color: var(--pa-muted);
   font-size: 10px;
 }
 
 .note-audio-progress {
   width: 100%;
-  accent-color: var(--accent);
+  accent-color: var(--pa-accent);
 }
 
 .note-audio-card audio {
@@ -439,8 +428,8 @@
 
 .record-button.is-recording {
   background: var(--danger-soft-bg);
-  color: var(--danger);
-  animation: record-pulse 1.4s ease-in-out infinite;
+  color: var(--pa-critical);
+  animation: record-pulse var(--pa-dur-loop) var(--pa-ease-move) infinite;
 }
 
 .note-composer {
@@ -461,6 +450,6 @@
   margin: 0;
   padding: 0 2px;
   font-size: 11px;
-  color: var(--danger);
+  color: var(--pa-critical);
 }
 

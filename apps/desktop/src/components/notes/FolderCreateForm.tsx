@@ -4,6 +4,7 @@ import { useLocale } from "../../shared/useLocale";
 
 export function FolderCreateForm({
   className,
+  cancelOnEscape = true,
   draft,
   iconSize,
   actionIconSize,
@@ -12,6 +13,8 @@ export function FolderCreateForm({
   onSubmit,
 }: {
   className: string;
+  /** Inline, Escape cancels the new folder; in the mobile sheet it goes to the sheet, which asks first. */
+  cancelOnEscape?: boolean;
   draft: string;
   iconSize: number;
   actionIconSize: number;
@@ -29,7 +32,7 @@ export function FolderCreateForm({
         value={draft}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Escape") onCancel();
+          if (cancelOnEscape && event.key === "Escape") onCancel();
         }}
       />
       <div className="note-folder-create-actions">

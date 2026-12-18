@@ -1,0 +1,115 @@
+/* Settings layout (brand rule set-order): a list of sections (pa-nav) and one
+   section page. Narrow cards and phones show the list, then a page with a way
+   back; wide windows show both side by side (SettingsPanel, settingsSections). */
+
+.settings-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pa-space-3);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.settings-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 0 0 2px;
+  font: 600 var(--text-caption) / 1 var(--pa-font-body);
+  color: var(--pa-ink);
+}
+
+.settings-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pa-space-4);
+  min-height: 0;
+}
+
+.settings-panel--wide .settings-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 236px) minmax(0, 1fr);
+  gap: var(--pa-space-6);
+  align-items: start;
+}
+
+/* The current-item mark sits 8 px left of the item (pa-nav-item::before). */
+.settings-nav {
+  padding-left: var(--pa-space-2);
+}
+
+.settings-panel--wide .settings-nav {
+  position: sticky;
+  top: 0;
+}
+
+.settings-nav .pa-nav-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.settings-nav .pa-nav-item:hover {
+  background: var(--control-bg);
+}
+
+.settings-nav .pa-nav-item[aria-current="page"] {
+  background: var(--control-bg-hover);
+}
+
+.settings-nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-nav-chevron {
+  flex: none;
+  color: var(--pa-dim);
+}
+
+/* As a list on its own, sections are rows to tap: taller, with a chevron. */
+.settings-panel:not(.settings-panel--wide) .settings-nav .pa-nav-item {
+  height: 40px;
+}
+
+.settings-panel--wide .settings-nav-chevron {
+  display: none;
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pa-space-4);
+  min-width: 0;
+  padding-bottom: var(--pa-space-2);
+}
+
+.settings-page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--pa-space-1);
+  min-height: 32px;
+}
+
+.settings-page-title h2 {
+  margin: 0;
+  font: 600 16px/1.25 var(--pa-font-display);
+  color: var(--pa-ink);
+}
+
+.settings-back.pa-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  margin-left: calc(-1 * var(--pa-space-2));
+}

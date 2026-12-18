@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { PlanItemRenameDialog } from "./PlanItemRenameDialog";
@@ -29,5 +29,46 @@ describe("PlanItemRenameDialog", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(close).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox")).toHaveValue("Old");
+  });
+  it("opens as a modal dialog that a click beside it does not close", async () => {
+    const user = userEvent.setup();
+    const close = vi.fn();
+    render(<PlanItemRenameDialog item={item} onSave={vi.fn()} onClose={close} />);
+    const dialog = screen.getByRole("dialog", { name: "Переименовать" });
+    expect(dialog).toHaveAttribute("open");
+    await user.click(dialog);
+    await user.click(document.body);
+    expect(close).not.toHaveBeenCalled();
+  });
+  it("closes on Escape at once while the title is unchanged", () => {
+    const close = vi.fn();
+    render(<PlanItemRenameDialog item={item} onSave={vi.fn()} onClose={close} />);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(close).toHaveBeenCalledOnce();
+  });
+  it("asks before Escape or the cross throws a typed title away", async () => {
+    const user = userEvent.setup();
+    const close = vi.fn();
+    render(<PlanItemRenameDialog item={item} onSave={vi.fn()} onClose={close} />);
+    await user.type(screen.getByRole("textbox"), " edited");
+    await user.keyboard("{Escape}");
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog", { name: "Закрыть без сохранения?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Продолжить ввод" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("Old edited");
+    await user.click(screen.getByRole("button", { name: "Закрыть" }));
+    await user.click(screen.getByRole("button", { name: "Закрыть без сохранения" }));
+    expect(close).toHaveBeenCalledOnce();
+  });
+  it("closes at once with its own Cancel button, even with a typed title", async () => {
+    const user = userEvent.setup();
+    const close = vi.fn();
+    render(<PlanItemRenameDialog item={item} onSave={vi.fn()} onClose={close} />);
+    await user.type(screen.getByRole("textbox"), " edited");
+    await user.click(screen.getByRole("button", { name: "Отмена" }));
+    expect(close).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

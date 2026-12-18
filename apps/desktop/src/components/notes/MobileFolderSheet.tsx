@@ -57,8 +57,10 @@ export function MobileFolderSheet({
   onToggleCreate: () => void;
 }) {
   const { t } = useLocale();
+  // A folder list is a picker and closes on a tap beside it; once the new-folder field is open the
+  // sheet is a window (ProAnima Brand `dlg-light`), and a tap beside it does nothing.
   return (
-    <div className="note-folder-mobile-layer" role="presentation" onClick={onClose}>
+    <div className="note-folder-mobile-layer" role="presentation" onClick={creating ? undefined : onClose}>
       <section
         className="note-folder-mobile-sheet"
         role="dialog"
@@ -90,6 +92,7 @@ export function MobileFolderSheet({
         {creating && (
           <FolderCreateForm
             className="note-folder-create note-folder-create-mobile"
+            cancelOnEscape={false}
             draft={draft}
             iconSize={15}
             actionIconSize={14}

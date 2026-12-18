@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SettingsPanel } from "./SettingsPanel";
 import { LocaleProvider } from "../shared/locale";
@@ -15,6 +15,7 @@ const {
   getAutostart,
   setAutostart,
   setMode,
+  setPalette,
   getLocale,
   setLocale,
   getMicrophoneDeviceId,
@@ -30,38 +31,9 @@ const {
   serverSyncSetEnabled,
   serverSyncNow,
   serverSyncDeleteAccount,
-} = vi.hoisted(() => ({
-  getAutostart: vi.fn().mockResolvedValue(false),
-  setAutostart: vi.fn().mockResolvedValue(undefined),
-  setMode: vi.fn(),
-  getLocale: vi.fn().mockResolvedValue(null),
-  setLocale: vi.fn().mockResolvedValue(undefined),
-  getMicrophoneDeviceId: vi.fn().mockResolvedValue(null),
-  setMicrophoneDeviceId: vi.fn().mockResolvedValue(undefined),
-  getNoteFolderSort: vi.fn().mockResolvedValue("recent"),
-  setNoteFolderSort: vi.fn().mockResolvedValue(undefined),
-  exportDiagnostics: vi.fn(),
-  syncReadiness: vi.fn().mockResolvedValue({
-    profileIdHash: "profilehash",
-    deviceIdHash: "devicehash",
-    operationCount: 7,
-    lastOperationAt: "2026-07-06 12:30:00",
-    lastOperationHlc: "2026-07-06T12:30:00.000Z-0000-device",
-  }),
-  syncStatus: vi.fn().mockResolvedValue({ connected: false }),
-  syncStart: vi.fn().mockResolvedValue(undefined),
-  syncDisconnect: vi.fn().mockResolvedValue(undefined),
-  serverSyncStatus: vi.fn().mockResolvedValue({
-    available: true,
-    accountEmail: null,
-    accountUserId: null,
-    connected: false,
-    displayName: null,
-    endpoint: null,
-    mediaReady: false,
-    message: null,
-  }),
-  serverSyncSetEnabled: vi.fn().mockResolvedValue({
+  CONNECTED,
+} = vi.hoisted(() => {
+  const CONNECTED = {
     available: true,
     accountEmail: "user@example.com",
     accountUserId: "user-1",
@@ -70,19 +42,45 @@ const {
     endpoint: "https://focus.proanima.net",
     mediaReady: true,
     message: null,
-  }),
-  serverSyncNow: vi.fn().mockResolvedValue({
-    available: true,
-    accountEmail: "user@example.com",
-    accountUserId: "user-1",
-    connected: true,
-    displayName: "User",
-    endpoint: "https://focus.proanima.net",
-    mediaReady: true,
-    message: null,
-  }),
-  serverSyncDeleteAccount: vi.fn().mockResolvedValue(undefined),
-}));
+  };
+  return {
+    getAutostart: vi.fn().mockResolvedValue(false),
+    setAutostart: vi.fn().mockResolvedValue(undefined),
+    setMode: vi.fn(),
+    setPalette: vi.fn(),
+    getLocale: vi.fn().mockResolvedValue(null),
+    setLocale: vi.fn().mockResolvedValue(undefined),
+    getMicrophoneDeviceId: vi.fn().mockResolvedValue(null),
+    setMicrophoneDeviceId: vi.fn().mockResolvedValue(undefined),
+    getNoteFolderSort: vi.fn().mockResolvedValue("recent"),
+    setNoteFolderSort: vi.fn().mockResolvedValue(undefined),
+    exportDiagnostics: vi.fn(),
+    syncReadiness: vi.fn().mockResolvedValue({
+      profileIdHash: "profilehash",
+      deviceIdHash: "devicehash",
+      operationCount: 7,
+      lastOperationAt: "2026-07-06 12:30:00",
+      lastOperationHlc: "2026-07-06T12:30:00.000Z-0000-device",
+    }),
+    syncStatus: vi.fn().mockResolvedValue({ connected: false }),
+    syncStart: vi.fn().mockResolvedValue(undefined),
+    syncDisconnect: vi.fn().mockResolvedValue(undefined),
+    serverSyncStatus: vi.fn().mockResolvedValue({
+      available: true,
+      accountEmail: null,
+      accountUserId: null,
+      connected: false,
+      displayName: null,
+      endpoint: null,
+      mediaReady: false,
+      message: null,
+    }),
+    serverSyncSetEnabled: vi.fn().mockResolvedValue(CONNECTED),
+    serverSyncNow: vi.fn().mockResolvedValue(CONNECTED),
+    serverSyncDeleteAccount: vi.fn().mockResolvedValue(undefined),
+    CONNECTED,
+  };
+});
 
 vi.mock("../shared/commands", () => ({
   commands: {
@@ -97,6 +95,8 @@ vi.mock("../shared/commands", () => ({
       setNoteFolderSort,
     },
     diagnostics: { export: exportDiagnostics },
+    app: { version: vi.fn().mockResolvedValue("0.1.22"), openUrl: vi.fn().mockResolvedValue(undefined) },
+    legal: { openPrivacy: vi.fn().mockResolvedValue(undefined) },
     sync: { readiness: syncReadiness, status: syncStatus, start: syncStart, disconnect: syncDisconnect },
     mcp: {
       onChanged: vi.fn().mockResolvedValue(() => {}),
@@ -113,49 +113,90 @@ vi.mock("../shared/commands", () => ({
 }));
 
 vi.mock("../shared/useTheme", () => ({
-  useTheme: () => ({ mode: "system", effective: "dark", setMode }),
+  useTheme: () => ({ mode: "system", effective: "dark", setMode, palette: "proanima", setPalette }),
 }));
 
+async function openSection(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole("button", { name }));
+}
+
+const BRAND_ORDER = [
+  "Общие",
+  "Внешний вид",
+  "Заметки и запись",
+  "Горячие клавиши",
+  "Аккаунт и синхронизация",
+  "Обновления",
+  "Конфиденциальность",
+  "Дополнительно",
+  "О программе",
+];
+
 describe("SettingsPanel", () => {
+  it("lists the sections in the brand order, then opens one with a way back", async () => {
+    const user = userEvent.setup();
+    render(
+      <SettingsPanel shortcutInfo={{ shortcut: "ctrl+alt+space", isFallback: false }} onClose={() => {}} isDesktop />,
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Настройки" });
+    expect(within(nav).getAllByRole("button").map((button) => button.textContent)).toEqual(BRAND_ORDER);
+    await openSection(user, "Дополнительно");
+    expect(screen.getByRole("heading", { name: "Дополнительно" })).toBeInTheDocument();
+    expect(screen.getByText("Экспортировать диагностику")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    await openSection(user, "Все настройки");
+    expect(screen.getByRole("navigation", { name: "Настройки" })).toBeInTheDocument();
+  });
+
+  it("lists Ctrl+, for the settings even without a global shortcut", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
+
+    await openSection(user, "Горячие клавиши");
+    expect(screen.getByLabelText("CTRL + ,")).toBeInTheDocument();
+    expect(screen.queryByText("Хоткей «поверх окон»")).not.toBeInTheDocument();
+  });
+
   it("turns autostart on when the toggle row is clicked", async () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Общие");
     await user.click(await screen.findByText("Запускать вместе с Windows"));
 
     expect(setAutostart).toHaveBeenCalledWith(true);
   });
 
-  it("switches to a live theme when its swatch is clicked", async () => {
-    const user = userEvent.setup();
-    render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
-
-    await user.click(await screen.findByRole("button", { name: /Системная/ }));
-    await user.click(await screen.findByText("Закат"));
-
-    expect(setMode).toHaveBeenCalledWith("sunset");
-  });
-
-  it("keeps theme variants collapsed until the section is opened", async () => {
+  it("switches the theme mode and the live theme", async () => {
     const user = userEvent.setup();
     const { container } = render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
-    expect(container.querySelectorAll(".theme-row")).toHaveLength(0);
-    await user.click(await screen.findByRole("button", { name: /Системная/ }));
-    await screen.findByText("Призма");
-
-    expect(container.querySelectorAll(".theme-row")).toHaveLength(10);
+    await openSection(user, "Внешний вид");
+    expect(screen.getByRole("button", { name: "Как в системе" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Светлая" }));
+    expect(setMode).toHaveBeenCalledWith("light");
+    expect(container.querySelectorAll(".theme-row")).toHaveLength(8);
+    await user.click(screen.getByText("Закат"));
+    expect(setMode).toHaveBeenCalledWith("sunset");
+    expect(screen.getByRole("button", { name: "ProAnima" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Графит" }));
+    expect(setPalette).toHaveBeenCalledWith("graphite");
   });
 
-  it("hides the autostart section on the mobile shell", async () => {
-    render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop={false} />);
+  it("hides the autostart row on the mobile shell", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPanel shortcutInfo={{ shortcut: "ctrl+alt+space", isFallback: false }} onClose={() => {}} isDesktop={false} />);
 
-    await screen.findByText("Тема");
     expect(screen.queryByText("Настройки")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Горячие клавиши" })).not.toBeInTheDocument();
+    await openSection(user, "Общие");
+    expect(screen.getByRole("button", { name: "Язык" })).toBeInTheDocument();
     expect(screen.queryByText("Запускать вместе с Windows")).not.toBeInTheDocument();
   });
 
-  it("shows the active shortcut and flags a fallback", () => {
+  it("shows the active shortcut and flags a fallback", async () => {
+    const user = userEvent.setup();
     render(
       <SettingsPanel
         shortcutInfo={{ shortcut: "ctrl+alt+space", isFallback: true }}
@@ -164,8 +205,31 @@ describe("SettingsPanel", () => {
       />,
     );
 
-    expect(screen.getByText(/CTRL \+ ALT \+ SPACE/)).toBeInTheDocument();
+    await openSection(user, "Горячие клавиши");
+    expect(screen.getByLabelText("CTRL + ALT + SPACE")).toBeInTheDocument();
     expect(screen.getByText(/запасной/)).toBeInTheDocument();
+  });
+
+  it("shows the product, version and feedback in About", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
+
+    await openSection(user, "О программе");
+
+    expect(screen.getByText("FocusNook")).toBeInTheDocument();
+    expect(screen.getByText("by ProAnima")).toBeInTheDocument();
+    expect(await screen.findByText("Версия 0.1.22")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Скопировать сведения" })).toBeInTheDocument();
+    expect(screen.getByText("Написать разработчику")).toBeInTheDocument();
+  });
+
+  it("states that FocusNook sends no statistics", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
+
+    await openSection(user, "Конфиденциальность");
+
+    expect(screen.getByText(/не собирает статистику/)).toBeInTheDocument();
   });
 
   it("switches the UI language when a language option is clicked", async () => {
@@ -177,6 +241,7 @@ describe("SettingsPanel", () => {
     );
 
     await screen.findByText("Настройки");
+    await openSection(user, "Общие");
     await user.click(screen.getByRole("button", { name: "Язык" }));
     await user.click(screen.getByRole("option", { name: "English" }));
 
@@ -188,6 +253,7 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Общие");
     await user.click(screen.getByRole("button", { name: "Язык" }));
 
     expect(screen.getAllByRole("option")).toHaveLength(10);
@@ -197,6 +263,7 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Заметки и запись");
     await user.click(await screen.findByText("По имени"));
 
     expect(setNoteFolderSort).toHaveBeenCalledWith("name");
@@ -207,6 +274,7 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Дополнительно");
     await user.click(screen.getByText("Экспортировать диагностику"));
 
     expect(await screen.findByText(/diagnostics-2026-07-05\.json/)).toBeInTheDocument();
@@ -217,13 +285,16 @@ describe("SettingsPanel", () => {
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Дополнительно");
     await user.click(screen.getByText("Экспортировать диагностику"));
 
     expect(await screen.findByText("Не удалось экспортировать диагностику")).toBeInTheDocument();
   });
 
   it("shows the local sync operation journal status", async () => {
+    const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
+    await openSection(user, "Аккаунт и синхронизация");
 
     expect(await screen.findByText("7")).toBeInTheDocument();
     expect(await screen.findByText("devicehash")).toBeInTheDocument();
@@ -235,17 +306,14 @@ describe("SettingsPanel", () => {
       available: true, accountEmail: null, accountUserId: null, connected: false,
       displayName: null, endpoint: null, mediaReady: false, message: null,
     };
-    const connected = {
-      available: true, accountEmail: "user@example.com", accountUserId: "user-1", connected: true,
-      displayName: "User", endpoint: "https://focus.proanima.net", mediaReady: true, message: null,
-    };
     serverSyncStatus.mockReset()
       .mockResolvedValueOnce(disconnected)
       .mockResolvedValueOnce(disconnected)
-      .mockResolvedValue(connected);
+      .mockResolvedValue(CONNECTED);
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Аккаунт и синхронизация");
     await user.click(await screen.findByRole("switch"));
     await user.type(screen.getByPlaceholderText("Подтвердите пароль аккаунта"), "StrongPass123");
     await user.click(screen.getByRole("checkbox"));
@@ -256,38 +324,22 @@ describe("SettingsPanel", () => {
   });
 
   it("runs sync manually for a connected account", async () => {
-    serverSyncStatus.mockResolvedValue({
-      available: true,
-      accountEmail: "user@example.com",
-      accountUserId: "user-1",
-      connected: true,
-      displayName: "User",
-      endpoint: "https://focus.proanima.net",
-      mediaReady: true,
-      message: null,
-    });
+    serverSyncStatus.mockResolvedValue(CONNECTED);
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Аккаунт и синхронизация");
     await user.click(await screen.findByText("Синхронизировать"));
 
     expect(serverSyncNow).toHaveBeenCalledOnce();
   });
 
   it("deletes a connected server account only after password confirmation", async () => {
-    serverSyncStatus.mockResolvedValue({
-      available: true,
-      accountEmail: "user@example.com",
-      accountUserId: "user-1",
-      connected: true,
-      displayName: "User",
-      endpoint: "https://focus.proanima.net",
-      mediaReady: true,
-      message: null,
-    });
+    serverSyncStatus.mockResolvedValue(CONNECTED);
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
+    await openSection(user, "Аккаунт и синхронизация");
     await user.click(await screen.findByText("Удалить аккаунт и данные"));
     await user.type(screen.getByPlaceholderText("Пароль"), "StrongPass123");
     await user.click(screen.getByText("Удалить безвозвратно"));
