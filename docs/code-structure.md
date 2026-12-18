@@ -221,6 +221,16 @@ sync-сервера (`apps/server/src/routes/internal.rs`, клиент —
 AS-F2 — контракты `contracts/assistant` (JSON Schema, фикстуры, Rust-крейт
 `focusnook-assistant-contracts`) и сгенерированные типы TS в
 `apps/assistant/src/contracts/` (ADR 0010; как менять — `contracts/assistant/README.md`).
+AS-C3 — агентный цикл `src/app/agentLoop.ts` (`runAgentTurn`: модель → инструменты →
+модель, поток `TurnEvent`, отмена, пределы шагов, вызовов и времени, повтор
+повторяемых ошибок модели до первого текста), исполнение вызовов
+`src/app/toolRunner.ts` (проверка по схеме, политика, чтение параллельно,
+таймауты, ответы инструментов — блоками данных), правила в `src/domain/`
+(`toolPolicy.ts` — классы риска и что идёт без подтверждения, `runLimits.ts`,
+`dataBlock.ts`), порт `src/ports/tools.ts`, реестр инструментов с классами риска
+`src/adapters/tools/registry.ts` и планировщик в памяти
+`src/adapters/tools/memoryPlanner.ts` (до `planner-bridge`). Живой прогон —
+`evals/agent.ts`.
 Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет

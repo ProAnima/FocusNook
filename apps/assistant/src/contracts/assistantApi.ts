@@ -28,10 +28,12 @@ export type ApiErrorCode =
  */
 export type MessageRole = 'user' | 'assistant';
 /**
+ * run_limit: the run hit its step, tool-call or time limit (docs/assistant-agent.md §3) and stopped.
+ *
  * This interface was referenced by `FocusNookAssistantAPI`'s JSON-Schema
  * via the `definition` "TurnStopReason".
  */
-export type TurnStopReason = 'end_turn' | 'max_tokens' | 'refusal' | 'context_exhausted' | 'cancelled';
+export type TurnStopReason = 'end_turn' | 'max_tokens' | 'refusal' | 'context_exhausted' | 'cancelled' | 'run_limit';
 /**
  * Why a turn failed; the client maps each code to a localized message.
  *

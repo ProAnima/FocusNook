@@ -74,8 +74,9 @@
       }
     },
     "TurnStopReason": {
+      "description": "run_limit: the run hit its step, tool-call or time limit (docs/assistant-agent.md §3) and stopped.",
       "type": "string",
-      "enum": ["end_turn", "max_tokens", "refusal", "context_exhausted", "cancelled"]
+      "enum": ["end_turn", "max_tokens", "refusal", "context_exhausted", "cancelled", "run_limit"]
     },
     "TurnFailureCode": {
       "description": "Why a turn failed; the client maps each code to a localized message.",
