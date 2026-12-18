@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import { useLocale } from "../shared/useLocale";
 import { useMediaQuery } from "../shared/useMediaQuery";
+import { useMcpAvailable } from "../shared/useMcp";
 import type { ShortcutInfo } from "../shared/useLayerToggle";
 import { SettingsNav } from "./settings/SettingsNav";
 import { SectionContent } from "./settings/SectionContent";
@@ -58,7 +59,8 @@ export function SettingsPanel({
   const labels = useSectionLabels();
   const wide = useMediaQuery(WIDE_SETTINGS);
   const [selected, setSelected] = useState<SettingsSectionKey | null>(null);
-  const sections = visibleSections({ isDesktop });
+  const agents = useMcpAvailable(isDesktop);
+  const sections = visibleSections({ isDesktop, agents });
   const { showList, page } = settingsView(selected, wide, sections);
 
   return (

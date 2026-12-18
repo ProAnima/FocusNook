@@ -7,6 +7,11 @@
     "ItemId": { "type": "string", "minLength": 1, "maxLength": 64 },
     "LocalDate": { "description": "Calendar date in the user's time zone.", "type": "string", "format": "date" },
     "UtcTimestamp": { "type": "string", "format": "date-time" },
+    "LocalDateTime": {
+      "description": "Wall-clock time in the user's time zone, without an offset: YYYY-MM-DDTHH:MM. The planner converts it to UTC; the model never does.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$"
+    },
     "PlanItemStatus": { "type": "string", "enum": ["open", "done", "partial", "deferred"] },
     "PlanItem": {
       "type": "object",
@@ -155,13 +160,13 @@
       "properties": { "reminders": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/$defs/Reminder" } } }
     },
     "RemindersCreateInput": {
-      "description": "reminders_create (reversible).",
+      "description": "reminders_create (reversible). The time is local to the user; see LocalDateTime.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "triggerAtUtc"],
+      "required": ["title", "triggerAtLocal"],
       "properties": {
         "title": { "type": "string", "minLength": 1, "maxLength": 500 },
-        "triggerAtUtc": { "$ref": "#/$defs/UtcTimestamp" }
+        "triggerAtLocal": { "$ref": "#/$defs/LocalDateTime" }
       }
     },
     "ReminderResult": {

@@ -22,7 +22,7 @@ docs/                 планы, контракты, материалы для 
 |---|---|
 | `App.tsx`, `main.tsx` | Оркестрация shell: вкладки, настройки, слой окна. Без логики фич. |
 | `components/*.tsx` | Экраны и крупные компоненты (`DayView`, `NotesView`, `RemindersView`, `SettingsPanel`, `AccountGate`, `ReminderAlert`, …). Файл верхнего уровня — тонкая точка входа. |
-| `components/settings/` | `SettingsPanel` показывает разделы в порядке бренда (правило `set-order`): Общие, Внешний вид, Заметки и запись, Горячие клавиши, Аккаунт и синхронизация, Обновления, Конфиденциальность, Дополнительно, О программе. Порядок и видимость — `settingsSections.ts` (узкое окно и телефон: список → страница с кнопкой «назад»; от 640 px — рядом), список — `SettingsNav`, названия — `useSectionLabels`, содержимое раздела — `SectionContent`; стили — `styles/settings/` (`layout.css`, `rows.css`, `themes.css`). Секции: `PreferenceSections` (язык, микрофон, папки заметок, автозапуск, горячая клавиша, диагностика), `ThemePicker` (режим и живые темы), `PrivacySection`, `AboutSection` (+ `shared/useAbout`, `shared/aboutDetails.ts`), `SelectGroup` (общий выпадающий список), `SyncSection` (сборка блока), `SyncReadinessCard` + `useSyncReadiness`, `AccountSyncToggle` (+ `syncErrors.ts`: код ошибки `AccountSyncError` → текст), `ServerAuthForm` / `ServerAccountCard` и хук `useServerAccount` (вход, регистрация, отключение, удаление аккаунта VDS). |
+| `components/settings/` | `SettingsPanel` показывает разделы в порядке бренда (правило `set-order`): Общие, Внешний вид, Заметки и запись, Агенты (MCP; только в сборке с фичей `mcp`, `useMcpAvailable`), Горячие клавиши, Аккаунт и синхронизация, Обновления, Конфиденциальность, Дополнительно, О программе. Порядок и видимость — `settingsSections.ts` (узкое окно и телефон: список → страница с кнопкой «назад»; от 640 px — рядом), список — `SettingsNav`, названия — `useSectionLabels`, содержимое раздела — `SectionContent`; стили — `styles/settings/` (`layout.css`, `rows.css`, `themes.css`). Секции: `PreferenceSections` (язык, микрофон, папки заметок, автозапуск, горячая клавиша, диагностика), `ThemePicker` (режим и живые темы), `PrivacySection`, `AboutSection` (+ `shared/useAbout`, `shared/aboutDetails.ts`), `SelectGroup` (общий выпадающий список), `SyncSection` (сборка блока), `SyncReadinessCard` + `useSyncReadiness`, `AccountSyncToggle` (+ `syncErrors.ts`: код ошибки `AccountSyncError` → текст), `ServerAuthForm` / `ServerAccountCard` и хук `useServerAccount` (вход, регистрация, отключение, удаление аккаунта VDS), `McpSection` + `shared/useMcp` (переключатели записи, команда подключения с кнопкой копирования, журнал «что добавили агенты» с отменой). |
 | `components/reminders/` | `ReminderComposer`, `ReminderCustomTimePicker`, `ReminderRow`, `TimeStepper` и чистая логика времени в `reminderTime.ts` (с тестами). |
 | `components/notes/` | Части экрана заметок: `NoteFolders` (+ `DesktopFolderRail`, `MobileFolderSheet`, `FolderCreateForm`, `DropFolderButton`), `NoteList`, `NoteRow` (панель действий и раскрытие), `NoteContent` (полный текст/редактор/аудио), `NoteEditor`, `NoteComposer`; `useNoteEditor` и `useNoteComposer` сохраняют черновик при ошибке и блокируют повторную отправку. Модель папок — `folderModel.ts` (с тестами), хуки `useNoteFolderCreate`, `useMobileSheetLock`, `useFolderOptions`. |
 | `shared/commands/` | Единственное место, где разрешены `invoke`/`listen`/store/window API. По файлу на область: `planItems`, `notes`, `reminders`, `profiles`, `settings`, `sync`, `serverSync`, `overlay`, `diagnostics`, `legal`, `app` (версия, открыть ссылку); `types.ts` — общие типы; `safeListen.ts` — обёртка `listen`; `index.ts` собирает объект `commands`. |
@@ -139,6 +139,7 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `diagnostics.rs` | Экспорт диагностики без пользовательского содержимого. |
 | `config.rs` | Локальный `sync_providers.json`: эндпоинт VDS (`server.endpoint`, по умолчанию `https://focus.proanima.net`); OAuth-учётки Google/Yandex читаются только фичей `cloud-providers`. |
 | `alarms.rs` | Системные будильники напоминаний (плагин reminder-alarm): постановка, отмена, восстановление после перезагрузки на Android. |
+| `mcp/` | **За фичей `mcp`, по умолчанию выключена (ADR 0017).** Локальный MCP-сервер для внешних агентов: `server.rs` — именованный канал текущего пользователя Windows (DACL только на его SID) для моста `focusnook-mcp`; `dispatch.rs` — инструменты на тех же доменных функциях, что UI (чтение всегда, добавление — по переключателю, лимит 30 в минуту); `store.rs` — переключатели и журнал «что добавили агенты» в локальных таблицах профиля (в синхронизацию не попадают); `local_time.rs` — местное время ОС → UTC. Команды настроек — `commands/mcp.rs` (есть в любой сборке; без фичи `mcp_status` отвечает «недоступно»). |
 | `cloud_sync.rs`, `oauth.rs`, `sync.rs`, `sync_tokens.rs` | **Запаркованы (пост-v1):** Google Drive / Yandex Disk. Подключаются только фичей `cloud-providers`; UI на них не ссылается. |
 
 ### `server_sync/`
@@ -191,6 +192,13 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `planner-sync/src/protocol.rs` | Тела запросов и ответов `/v1/accounts`, `/v1/devices`, `/v1/sync/*`, `/v1/blobs` — одни типы для клиента и сервера. |
 
 Крейт без I/O и async: desktop хранит состояние часов в SQLite (`sync_log.rs`), сервер — проверяет HLC (`routes/operations.rs`). Подключается path-зависимостью; у desktop и сервера свои `Cargo.lock`. Решение — [ADR 0011](adr/0011-shared-crate-planner-sync.md).
+
+| Путь | Назначение |
+|---|---|
+| `focusnook-mcp/src/main.rs`, `rpc.rs`, `link.rs` | Бинарник `focusnook-mcp`: MCP по stdio (`initialize`, `ping`, `tools/list`, `tools/call`) для Claude Code, Codex и других агентов; каждый вызов уходит работающему FocusNook по именованному каналу. Сам ничего не хранит и базу не открывает. |
+| `focusnook-mcp/src/pipe.rs`, `tools.rs` | Общее с desktop: формат канала (строка JSON на запрос), имя канала, список инструментов со схемами из `contracts/assistant/planner-tools`. |
+
+Решение — [ADR 0017](adr/0017-focusnook-mcp-server.md). Как подключить — `crates/focusnook-mcp/README.md`.
 
 ## Ассистент (трек v2)
 

@@ -12,6 +12,7 @@ vi.mock("../shared/commands", () => ({
     notes: api,
     settings: { getMicrophoneDeviceId: vi.fn().mockResolvedValue(null), getNoteFolderSort: vi.fn().mockResolvedValue("recent") },
     serverSync: { onCompleted: vi.fn().mockResolvedValue(() => {}) },
+    mcp: { onChanged: vi.fn().mockResolvedValue(() => {}) },
   },
 }));
 

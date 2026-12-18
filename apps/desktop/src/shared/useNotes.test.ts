@@ -7,7 +7,11 @@ const api = vi.hoisted(() => ({
   list: vi.fn(), listGroups: vi.fn(), update: vi.fn(), delete: vi.fn(), create: vi.fn(), moveToGroup: vi.fn(),
 }));
 vi.mock("./commands", () => ({
-  commands: { notes: api, serverSync: { onCompleted: vi.fn().mockResolvedValue(() => {}) } },
+  commands: {
+    notes: api,
+    serverSync: { onCompleted: vi.fn().mockResolvedValue(() => {}) },
+    mcp: { onChanged: vi.fn().mockResolvedValue(() => {}) },
+  },
 }));
 
 function note(id = "n1", body = "Original", groupId: string | null = null): Note {

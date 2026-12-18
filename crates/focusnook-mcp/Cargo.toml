@@ -1,0 +1,28 @@
+[package]
+name = "focusnook-mcp"
+version = "0.1.0"
+edition = "2021"
+license-file = "../../LICENSE"
+description = "FocusNook local MCP server (ADR 0017): the stdio bridge that external agents start, and the pipe protocol and tool list it shares with the desktop app."
+publish = false
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[lib]
+name = "focusnook_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "focusnook-mcp"
+path = "src/main.rs"
+
+[dependencies]
+# The same two crates the desktop app already builds; the MCP JSON-RPC subset is small
+# enough to write by hand (ADR 0017, `sec-dep-new`): no MCP SDK, no async runtime.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -10,6 +10,7 @@ export function useSectionLabels(): Record<SettingsSectionKey, string> {
     general: b("settings.section.general"),
     appearance: b("settings.section.appearance"),
     notes: t("settings.section.notes"),
+    agents: t("settings.mcp"),
     hotkeys: b("settings.section.hotkeys"),
     // The brand name is "Account and licence"; FocusNook is free and has no licence.
     account: t("settings.section.account"),

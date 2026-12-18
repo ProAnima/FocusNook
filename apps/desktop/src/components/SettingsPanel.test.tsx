@@ -98,6 +98,10 @@ vi.mock("../shared/commands", () => ({
     app: { version: vi.fn().mockResolvedValue("0.1.22"), openUrl: vi.fn().mockResolvedValue(undefined) },
     legal: { openPrivacy: vi.fn().mockResolvedValue(undefined) },
     sync: { readiness: syncReadiness, status: syncStatus, start: syncStart, disconnect: syncDisconnect },
+    mcp: {
+      onChanged: vi.fn().mockResolvedValue(() => {}),
+      status: vi.fn().mockResolvedValue({ available: false, allowPlanItems: false, allowNotes: false, allowReminders: false, bridgePath: null, journal: [] }),
+    },
     serverSync: {
       onCompleted: vi.fn().mockResolvedValue(() => {}),
       status: serverSyncStatus,

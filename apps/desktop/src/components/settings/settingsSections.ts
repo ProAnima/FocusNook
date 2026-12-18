@@ -1,12 +1,13 @@
 /**
  * Settings sections in the studio order (brand rule set-order): General,
- * Appearance, the product's own sections, Keyboard shortcuts, Account,
+ * Appearance, the product's own sections (notes, agents), Keyboard shortcuts, Account,
  * Updates, Privacy, Advanced, About. A section with nothing to show is hidden.
  */
 export const SETTINGS_SECTIONS = [
   "general",
   "appearance",
   "notes",
+  "agents",
   "hotkeys",
   "account",
   "updates",
@@ -19,11 +20,20 @@ export type SettingsSectionKey = (typeof SETTINGS_SECTIONS)[number];
 
 export interface SectionAvailability {
   isDesktop: boolean;
+  /** The build has the local MCP server (`mcp` feature, Windows desktop only). */
+  agents?: boolean;
 }
 
-/** Keyboard shortcuts exist on the desktop only (Ctrl+, and the global shortcut). */
-export function visibleSections({ isDesktop }: SectionAvailability): SettingsSectionKey[] {
-  return SETTINGS_SECTIONS.filter((key) => key !== "hotkeys" || isDesktop);
+/**
+ * Keyboard shortcuts exist on the desktop only (Ctrl+, and the global
+ * shortcut); Agents only in builds with the MCP server.
+ */
+export function visibleSections({ isDesktop, agents = false }: SectionAvailability): SettingsSectionKey[] {
+  return SETTINGS_SECTIONS.filter((key) => {
+    if (key === "hotkeys") return isDesktop;
+    if (key === "agents") return isDesktop && agents;
+    return true;
+  });
 }
 
 export interface SettingsView {

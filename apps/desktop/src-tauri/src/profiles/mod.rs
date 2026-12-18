@@ -98,6 +98,13 @@ const LEGACY_VAULT_FILENAME: &str = "vault.db";
 const LEGACY_KEYRING_USER: &str = "vault-key";
 const AVATAR_COLORS: &[&str] = &["#f2b463", "#7cb9e8", "#a3d9a5", "#e8a3c9", "#c9a3e8"];
 
+/// True while the person has locked FocusNook; agents get no access then (ADR 0017).
+#[cfg(all(feature = "mcp", windows))]
+pub fn is_session_locked(state: &ProfilesState) -> Result<bool, String> {
+    let file = state.file.lock().map_err(|e| e.to_string())?;
+    Ok(file.session_locked)
+}
+
 pub fn is_local_only(state: &ProfilesState, profile_id: &str) -> Result<bool, String> {
     let file = state.file.lock().map_err(|e| e.to_string())?;
     file.profiles

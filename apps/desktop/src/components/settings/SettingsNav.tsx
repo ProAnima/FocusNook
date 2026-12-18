@@ -1,4 +1,5 @@
 import {
+  Cable,
   ChevronRight,
   Info,
   Keyboard,
@@ -19,6 +20,7 @@ const SECTION_ICONS: Record<SettingsSectionKey, LucideIcon> = {
   general: SlidersHorizontal,
   appearance: Palette,
   notes: NotepadText,
+  agents: Cable,
   hotkeys: Keyboard,
   account: User,
   updates: RefreshCw,

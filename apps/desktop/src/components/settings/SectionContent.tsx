@@ -12,6 +12,7 @@ import {
   ShortcutSection,
 } from "./PreferenceSections";
 import { SyncSection } from "./SyncSection";
+import { McpSection } from "./McpSection";
 import { UpdateSection } from "./UpdateSection";
 import { FeedbackSection } from "./FeedbackSection";
 import { PrivacySection } from "./PrivacySection";
@@ -59,6 +60,8 @@ export function SectionContent({ section, shortcutInfo, isDesktop }: SectionCont
       return <ThemePicker />;
     case "notes":
       return <Group><NoteFoldersSection /><MicrophoneSection /></Group>;
+    case "agents":
+      return <McpSection />;
     case "hotkeys":
       return <Group><ShortcutSection info={shortcutInfo} /></Group>;
     case "account":

@@ -11,6 +11,7 @@ import { serverSyncCommands } from "./serverSync";
 import { legalCommands } from "./legal";
 import { feedbackCommands } from "./feedback";
 import { updatesCommands } from "./updates";
+import { mcpCommands } from "./mcp";
 import { appCommands } from "./app";
 
 export * from "./types";
@@ -29,6 +30,7 @@ export const commands = {
   legal: legalCommands,
   feedback: feedbackCommands,
   updates: updatesCommands,
+  mcp: mcpCommands,
   app: appCommands,
 };
 

@@ -24,6 +24,7 @@ vi.mock("../shared/commands", () => ({
     planItems: { list, listRange, create, toggleDone, cycleProgress, toggleDeferred, toggleLongRunning, moveToDate, rollOverPending, delete: deletePlanItem },
     reminders: { list: listReminders, onChanged: onRemindersChanged },
     serverSync: { onCompleted: vi.fn().mockResolvedValue(() => {}) },
+    mcp: { onChanged: vi.fn().mockResolvedValue(() => {}) },
   },
 }));
 

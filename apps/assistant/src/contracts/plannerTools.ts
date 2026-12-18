@@ -20,6 +20,13 @@ export type LocalDate = string;
  */
 export type UtcTimestamp = string;
 /**
+ * Wall-clock time in the user's time zone, without an offset: YYYY-MM-DDTHH:MM. The planner converts it to UTC; the model never does.
+ *
+ * This interface was referenced by `FocusNookPlannerToolsPlannerBridgeMCP`'s JSON-Schema
+ * via the `definition` "LocalDateTime".
+ */
+export type LocalDateTime = string;
+/**
  * This interface was referenced by `FocusNookPlannerToolsPlannerBridgeMCP`'s JSON-Schema
  * via the `definition` "PlanItemStatus".
  */
@@ -190,14 +197,14 @@ export interface RemindersListOutput {
   reminders: Reminder[];
 }
 /**
- * reminders_create (reversible).
+ * reminders_create (reversible). The time is local to the user; see LocalDateTime.
  *
  * This interface was referenced by `FocusNookPlannerToolsPlannerBridgeMCP`'s JSON-Schema
  * via the `definition` "RemindersCreateInput".
  */
 export interface RemindersCreateInput {
   title: string;
-  triggerAtUtc: UtcTimestamp;
+  triggerAtLocal: LocalDateTime;
 }
 /**
  * This interface was referenced by `FocusNookPlannerToolsPlannerBridgeMCP`'s JSON-Schema

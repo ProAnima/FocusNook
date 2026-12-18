@@ -23,6 +23,7 @@ function useNotesData() {
 
   useEffect(() => refresh(), [refresh]);
   useEventSubscription(commands.serverSync.onCompleted, refresh);
+  useEventSubscription(commands.mcp.onChanged, refresh);
 
   return { notes, setNotes, groups, setGroups, loaded };
 }

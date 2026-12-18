@@ -4,8 +4,14 @@ import { SETTINGS_SECTIONS, settingsView, visibleSections } from "./settingsSect
 describe("settings sections", () => {
   it("keeps the studio order", () => {
     expect(SETTINGS_SECTIONS).toEqual([
-      "general", "appearance", "notes", "hotkeys", "account", "updates", "privacy", "advanced", "about",
+      "general", "appearance", "notes", "agents", "hotkeys", "account", "updates", "privacy", "advanced", "about",
     ]);
+  });
+
+  it("lists Agents only on a desktop build with the MCP server", () => {
+    expect(visibleSections({ isDesktop: true, agents: true })).toContain("agents");
+    expect(visibleSections({ isDesktop: true })).not.toContain("agents");
+    expect(visibleSections({ isDesktop: false, agents: true })).not.toContain("agents");
   });
 
   it("shows keyboard shortcuts on the desktop only", () => {

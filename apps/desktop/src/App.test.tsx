@@ -77,6 +77,10 @@ vi.mock("./shared/commands", () => {
         status: () => Promise.resolve({ phase: "idle", offer: null, received: 0, error: null, lastChecked: null }),
         check: reject, download: reject, cancel: reject, install: reject, openDownload: reject,
       },
+      mcp: {
+        onChanged: () => Promise.resolve(() => {}),
+        status: () => Promise.resolve({ available: false, allowPlanItems: false, allowNotes: false, allowReminders: false, bridgePath: null, journal: [] }),
+      },
       serverSync: {
         onCompleted: () => Promise.resolve(() => {}),
         onFailed: () => Promise.resolve(() => {}),
