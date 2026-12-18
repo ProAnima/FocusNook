@@ -7,6 +7,7 @@ mod blob_crypto;
 mod cloud_sync;
 mod commands;
 mod config;
+mod data_export;
 mod db;
 mod diagnostics;
 mod feedback;
@@ -364,6 +365,7 @@ pub fn run() {
             commands::notes::create_audio_note,
             commands::notes::get_note_audio,
             commands::notes::delete_note,
+            commands::data_export::export_user_data,
             commands::diagnostics::export_diagnostics,
             commands::diagnostics::sync_readiness_status,
             commands::reminders::list_reminders,

@@ -16,6 +16,7 @@ import { UpdateSection } from "./UpdateSection";
 import { FeedbackSection } from "./FeedbackSection";
 import { PrivacySection } from "./PrivacySection";
 import { AboutSection } from "./AboutSection";
+import { ResetSettingsRow } from "./ResetSettingsRow";
 import type { SettingsSectionKey } from "./settingsSections";
 
 export type SectionContentProps = {
@@ -68,7 +69,7 @@ export function SectionContent({ section, shortcutInfo, isDesktop }: SectionCont
     case "privacy":
       return <PrivacySection />;
     case "advanced":
-      return <Group><DiagnosticsSection /></Group>;
+      return <Group><ResetSettingsRow isDesktop={isDesktop} /><DiagnosticsSection /></Group>;
     case "about":
       return <AboutContent />;
   }

@@ -302,8 +302,8 @@ describe("SettingsPanel", () => {
       available: true, accountEmail: null, accountUserId: null, connected: false,
       displayName: null, endpoint: null, mediaReady: false, message: null,
     };
+    // One status read on mount (the account deletion row that also read it now lives in Privacy).
     serverSyncStatus.mockReset()
-      .mockResolvedValueOnce(disconnected)
       .mockResolvedValueOnce(disconnected)
       .mockResolvedValue(CONNECTED);
     const user = userEvent.setup();
@@ -330,12 +330,16 @@ describe("SettingsPanel", () => {
     expect(serverSyncNow).toHaveBeenCalledOnce();
   });
 
-  it("deletes a connected server account only after password confirmation", async () => {
+  it("deletes a connected server account from Privacy, only after password confirmation", async () => {
     serverSyncStatus.mockResolvedValue(CONNECTED);
     const user = userEvent.setup();
     render(<SettingsPanel shortcutInfo={null} onClose={() => {}} isDesktop />);
 
     await openSection(user, "Аккаунт и синхронизация");
+    await screen.findByText("user@example.com");
+    expect(screen.queryByText("Удалить аккаунт и данные")).not.toBeInTheDocument();
+    await openSection(user, "Все настройки");
+    await openSection(user, "Конфиденциальность");
     await user.click(await screen.findByText("Удалить аккаунт и данные"));
     await user.type(screen.getByPlaceholderText("Пароль"), "StrongPass123");
     await user.click(screen.getByText("Удалить безвозвратно"));

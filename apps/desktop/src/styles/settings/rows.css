@@ -22,6 +22,21 @@ p.pa-row {
   flex-wrap: wrap;
 }
 
+/* A label keeps a readable width: on a narrow card the button moves to the next line instead. */
+.settings-row-wrap > .pa-row-text {
+  min-width: min(100%, 12em);
+}
+
+/* ...and a long button label wraps inside the card on a narrow screen. */
+.settings-row-wrap > .pa-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding-block: 8px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
 .settings-row-extra {
   display: block;
 }
@@ -199,6 +214,24 @@ p.pa-row {
   flex: none;
   width: 16px;
   color: var(--pa-success);
+}
+
+/* Account deletion (brand rule set-data): a row that opens the password step. */
+.privacy-delete.pa-row {
+  display: block;
+}
+
+.privacy-delete.server-sync-advanced > summary {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  color: var(--pa-critical);
+  font: 500 13px/1.4 var(--font-body);
+}
+
+.privacy-delete .server-account-delete {
+  margin-bottom: var(--pa-space-1);
 }
 
 /* --- About (brand rule about-content) --- */
