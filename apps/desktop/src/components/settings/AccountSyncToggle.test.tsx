@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ServerSyncStatus } from "../../shared/commands/types";
 import { AccountSyncToggle } from "./AccountSyncToggle";
+import { syncErrorKey } from "./syncErrors";
 
 const backend = vi.hoisted(() => ({ status: vi.fn(), setEnabled: vi.fn(), syncNow: vi.fn() }));
 vi.mock("../../shared/commands", () => ({ commands: { serverSync: backend } }));
@@ -62,5 +63,26 @@ describe("AccountSyncToggle local-only restriction", () => {
     await waitFor(() => expect(screen.getByRole("switch")).toBeEnabled());
     expect(screen.getByText("Синхронизация между устройствами")).toBeInTheDocument();
     expect(backend.setEnabled).not.toHaveBeenCalled();
+  });
+});
+
+describe("AccountSyncToggle errors", () => {
+  it("maps backend error codes to messages and falls back for unknown failures", () => {
+    expect(syncErrorKey({ code: "wrongPassword" })).toBe("account.invalidCredentials");
+    expect(syncErrorKey({ code: "unavailable" })).toBe("account.serverUnavailable");
+    expect(syncErrorKey({ code: "rateLimited" })).toBe("account.rateLimited");
+    expect(syncErrorKey({ code: "failed" })).toBe("settings.syncServerAuthError");
+    expect(syncErrorKey("invalid account password")).toBe("settings.syncServerAuthError");
+  });
+
+  it("shows why enabling failed", async () => {
+    backend.setEnabled.mockRejectedValue({ code: "unavailable" });
+    const user = userEvent.setup();
+    render(<AccountSyncToggle refreshKey={0} onConnectionChange={vi.fn()} />);
+    await user.click(screen.getByRole("switch"));
+    await user.type(screen.getByPlaceholderText("account.syncConfirm"), "secret1");
+    await user.click(screen.getByRole("checkbox", { name: "account.syncConsent" }));
+    await user.click(screen.getByRole("button", { name: "account.syncEnable" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("account.serverUnavailable");
   });
 });

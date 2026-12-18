@@ -22,7 +22,7 @@ docs/                 планы, контракты, материалы для 
 |---|---|
 | `App.tsx`, `main.tsx` | Оркестрация shell: вкладки, настройки, слой окна. Без логики фич. |
 | `components/*.tsx` | Экраны и крупные компоненты (`DayView`, `NotesView`, `RemindersView`, `SettingsPanel`, `AccountGate`, `ReminderAlert`, …). Файл верхнего уровня — тонкая точка входа. |
-| `components/settings/` | Секции настроек: `PreferenceSections` (тема, язык, микрофон, папки заметок, автозапуск, горячая клавиша, диагностика), `SelectGroup` (общий выпадающий список), `SyncSection` (сборка блока), `SyncReadinessCard` + `useSyncReadiness`, `AccountSyncToggle`, `ServerAuthForm` / `ServerAccountCard` и хук `useServerAccount` (вход, регистрация, отключение, удаление аккаунта VDS). |
+| `components/settings/` | `SettingsPanel` делит настройки на вкладки «Общие», «Синхронизация», «Поддержка» (стили — `styles/settings/sections.css`). Секции: `PreferenceSections` (тема, язык, микрофон, папки заметок, автозапуск, горячая клавиша, диагностика), `SelectGroup` (общий выпадающий список), `SyncSection` (сборка блока), `SyncReadinessCard` + `useSyncReadiness`, `AccountSyncToggle` (+ `syncErrors.ts`: код ошибки `AccountSyncError` → текст), `ServerAuthForm` / `ServerAccountCard` и хук `useServerAccount` (вход, регистрация, отключение, удаление аккаунта VDS). |
 | `components/reminders/` | `ReminderComposer`, `ReminderCustomTimePicker`, `ReminderRow`, `TimeStepper` и чистая логика времени в `reminderTime.ts` (с тестами). |
 | `components/notes/` | Части экрана заметок: `NoteFolders` (+ `DesktopFolderRail`, `MobileFolderSheet`, `FolderCreateForm`, `DropFolderButton`), `NoteList`, `NoteRow` (панель действий и раскрытие), `NoteContent` (полный текст/редактор/аудио), `NoteEditor`, `NoteComposer`; `useNoteEditor` и `useNoteComposer` сохраняют черновик при ошибке и блокируют повторную отправку. Модель папок — `folderModel.ts` (с тестами), хуки `useNoteFolderCreate`, `useMobileSheetLock`, `useFolderOptions`. |
 | `shared/commands/` | Единственное место, где разрешены `invoke`/`listen`/store/window API. По файлу на область: `planItems`, `notes`, `reminders`, `profiles`, `settings`, `sync`, `serverSync`, `overlay`, `diagnostics`, `legal`; `types.ts` — общие типы; `safeListen.ts` — обёртка `listen`; `index.ts` собирает объект `commands`. |
@@ -67,9 +67,12 @@ fallback; статические темы не запускают невидим
 `styles/notes.css` подключает `styles/notes/cards.css`: карточки, раскрытие,
 редактор и перенос текста отделены от стилей папок и аудио. Мобильные правила
 карточек учитывают более поздние переопределения `mobile-polish.css`.
-`styles/notes/desktop-rail.css` резервирует прозрачное внешнее поле под папки
-слева или справа только при открытых заметках. Панель находится за границей
-карточки; мобильный выбор папок остаётся внутри полноэкранной оболочки.
+`styles/notes/desktop-rail.css` резервирует прозрачное внешнее поле (56 px) под папки
+слева или справа на всех вкладках и в Zen, поэтому ширина карточки при переходе в
+заметки не меняется; окно на эти 56 px шире карточки (`window_state.rs`: лимиты
+336–576, версия состояния 4 один раз расширяет сохранённый размер). Панель находится
+за границей карточки и выезжает со своей стороны; мобильный выбор папок остаётся
+внутри полноэкранной оболочки.
 
 Zen Mode: `components/ZenView.tsx` использует те же `PlanItemRow` и действия,
 что и список дня; `shared/useZenQueue.ts` циклически переключает незавершённые дела

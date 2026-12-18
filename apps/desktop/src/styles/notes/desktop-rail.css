@@ -1,28 +1,50 @@
 /* Keep desktop folders on the transparent margin outside the main card.
-   Reserve it only while notes are mounted; mobile uses its own folder sheet. */
+   The margin is reserved on the rail side in every tab and in Zen, so the card keeps its
+   width when notes open; the window is 56 px wider for it (window_state.rs). Transparent
+   pixels pass clicks through to the desktop (useDesktopCursorPassthrough). Mobile uses
+   its own folder sheet. */
 .desktop-stage {
   --desktop-folder-gutter: 56px;
   --desktop-folder-offset: calc(var(--desktop-folder-gutter) + var(--space-4));
 }
 
-.desktop-stage[data-folder-rail-side="left"]:has(.notes-shell) {
+.desktop-stage[data-folder-rail-side="left"] {
   padding-left: var(--desktop-folder-gutter);
 }
 
-.desktop-stage[data-folder-rail-side="right"]:has(.notes-shell) {
+.desktop-stage[data-folder-rail-side="right"] {
   padding-right: var(--desktop-folder-gutter);
 }
 
 .desktop-stage .note-folder-rail {
   left: calc(-1 * var(--desktop-folder-offset));
+  animation: desktop-folder-rail-in-left 180ms ease-out;
 }
 
 .desktop-stage[data-folder-rail-side="right"] .note-folder-rail {
   right: calc(-1 * var(--desktop-folder-offset));
   left: auto;
+  animation-name: desktop-folder-rail-in-right;
 }
 
-@media (max-width: 320px) {
+/* Folders slide out from under the card edge on their own side. */
+@keyframes desktop-folder-rail-in-left {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes desktop-folder-rail-in-right {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-stage .note-folder-rail {
+    animation: none;
+  }
+}
+
+@media (max-width: 376px) { /* card ≤ 320 px plus the 56 px folder margin */
   .desktop-stage {
     --desktop-folder-offset: calc(var(--desktop-folder-gutter) + 10px);
   }

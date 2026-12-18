@@ -27,18 +27,32 @@ pub fn client() -> Result<Client> {
         .map_err(|_| UpdateError::Network)
 }
 
+const CHECK_ATTEMPTS: u32 = 3;
+
 pub async fn check(client: &Client, target: &str, current: &str) -> Result<Option<Vec<u8>>> {
     let (os, arch) = target.split_once('-').ok_or(UpdateError::Unsupported)?;
     let url = format!(
         "{}/v1/focusnook/update/{os}/{arch}/{current}",
         manifest::HUB
     );
-    let response = client
-        .get(url)
-        .timeout(Duration::from_secs(20))
-        .send()
-        .await
-        .map_err(|_| UpdateError::Network)?;
+    // Discovery is a plain GET: resend it when an unstable link drops the connection.
+    let mut attempt = 1;
+    let response = loop {
+        match client
+            .get(&url)
+            .timeout(Duration::from_secs(20))
+            .send()
+            .await
+        {
+            Ok(response) => break response,
+            Err(err) if attempt < CHECK_ATTEMPTS && (err.is_connect() || err.is_timeout()) => {
+                log::debug!("update check attempt {attempt} failed to connect; retrying");
+                tokio::time::sleep(Duration::from_millis(500) * attempt).await;
+                attempt += 1;
+            }
+            Err(_) => return Err(UpdateError::Network),
+        }
+    };
     if response.status() == StatusCode::NO_CONTENT {
         return Ok(None);
     }

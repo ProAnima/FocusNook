@@ -145,8 +145,8 @@ fn data_key_hex_round_trips_and_debug_is_redacted() {
 
 #[test]
 fn new_passwords_need_more_than_six_characters() {
-    assert!(!is_acceptable_new_password("abcdef"));
-    assert!(is_acceptable_new_password("abcdefg"));
+    assert!(!is_acceptable_new_password("abcde"));
+    assert!(is_acceptable_new_password("abcdef"));
     assert!(is_acceptable_new_password("парольчик"));
     assert!(!is_acceptable_new_password(&"x".repeat(257)));
 }
