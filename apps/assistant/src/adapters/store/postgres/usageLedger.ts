@@ -23,15 +23,15 @@ export class PgUsageLedger implements UsageLedger {
     this.#db = db;
   }
 
-  record(tenantId: TenantId, usage: UsageRecord): Promise<void> {
+  record(tenantId: TenantId, usage: UsageRecord, occurredAt: Date): Promise<void> {
     return withTenant(this.#db, tenantId, async (client) => {
       await client.query(
         `INSERT INTO usage_ledger (tenant_id, kind, provider, model, input_tokens, output_tokens,
-           cache_read_tokens, cache_write_tokens, audio_ms)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+           cache_read_tokens, cache_write_tokens, audio_ms, occurred_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
           tenantId, usage.kind, usage.provider, usage.model, usage.inputTokens, usage.outputTokens,
-          usage.cacheReadTokens, usage.cacheWriteTokens, usage.audioMs,
+          usage.cacheReadTokens, usage.cacheWriteTokens, usage.audioMs, occurredAt,
         ],
       );
     });

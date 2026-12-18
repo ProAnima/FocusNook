@@ -21,7 +21,11 @@ export type UsageRecord = UsageCounters & {
 export type UsageTotal = UsageRecord & { readonly calls: number };
 
 export interface UsageLedger {
-  record(tenantId: TenantId, usage: UsageRecord): Promise<void>;
+  /**
+   * `occurredAt` comes from the app clock, the same one the daily quota reads
+   * (a database default would be a second clock that the quota cannot see).
+   */
+  record(tenantId: TenantId, usage: UsageRecord, occurredAt: Date): Promise<void>;
   /** Totals per kind, provider and model since the given moment. */
   totalsSince(tenantId: TenantId, since: Date): Promise<UsageTotal[]>;
 }
