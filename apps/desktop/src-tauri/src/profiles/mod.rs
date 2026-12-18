@@ -12,8 +12,8 @@ mod tests;
 
 // Пути `crate::profiles::X` остаются прежними — реэкспорт из подмодулей.
 pub use accounts::{
-    active_account_identity, configure_active_account, lock_session, unlock_account,
-    verify_account_password, verify_active_password,
+    active_account_identity, active_password_matches, configure_active_account, lock_session,
+    unlock_account, verify_account_password,
 };
 pub use create::{commit_create, prepare_create};
 pub use import::{commit_import, prepare_import, PendingImport};

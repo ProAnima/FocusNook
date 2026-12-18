@@ -10,8 +10,10 @@ export function SyncSection() {
   const [refreshKey, setRefreshKey] = useState(0);
   const refreshConnection = useCallback(() => setRefreshKey((value) => value + 1), []);
   return (
-    <div className="settings-group">
-      <span className="settings-group-label">{t("settings.sync")}</span>
+    // Shown under its own "Sync" tab: the switch comes first, explanations and the local
+    // journal below, account deletion last.
+    <div className="settings-group" role="group" aria-label={t("settings.sync")}>
+      <AccountSyncToggle refreshKey={refreshKey} onConnectionChange={refreshConnection} />
       <div className="account-sync-summary">
         <ShieldCheck size={15} />
         <div>
@@ -20,7 +22,6 @@ export function SyncSection() {
         </div>
       </div>
       <SyncReadinessCard />
-      <AccountSyncToggle refreshKey={refreshKey} onConnectionChange={refreshConnection} />
       <ServerAccountDeletion refreshKey={refreshKey} onConnectionChange={refreshConnection} />
       {/* Google Drive/Yandex Disk адаптеры отключены от UI на v1 (VDS-only,
           см. docs/v1-release-plan.md) — Rust/plugin-код остаётся в дереве

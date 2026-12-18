@@ -1,28 +1,45 @@
+/* FocusNook styles use the brand tokens (--pa-*, src/brand/proanima.css)
+   directly. This file holds only what the brand has no name for: soft tints
+   and control fills mixed from brand tokens, and the app's type and hit-target
+   sizes taken from the brand scale. The one fixed colour is --avatar-ink. */
 :root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --control-height: 40px;
+  /* Type: brand scale (pa-ui 13, pa-caption 12, pa-h3 20). */
+  --text-caption: 12px;
+  --text-body: 13px;
+  --text-input: 14px;
+  --text-title: 20px;
+  --line-body: 1.45;
+  /* Hit targets: 24 px minimum on desktop, 44 on phones (brand accessibility). */
+  --control-height: 36px;
   --touch-target: 44px;
-  --font-caption: 12px;
-  --font-body: 13px;
-  --font-input: 14px;
-  --font-title: 22px;
-  --line-body: 1.5;
-  --motion-fast: 140ms;
-  --motion-normal: 220ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --focus-ring: var(--accent);
-  --avatar-ink: #16151c;
-  --reading-surface: color-mix(in srgb, var(--surface-solid) 90%, transparent);
-  --field-border: color-mix(in srgb, var(--text-secondary) 30%, transparent);
-  --scrollbar-thumb: color-mix(in srgb, var(--text-secondary) 36%, transparent);
+
+  /* Fills for quiet controls and rows: the brand's hover mix of ink. */
+  --control-bg: color-mix(in srgb, var(--pa-ink) 5%, transparent);
+  --control-bg-hover: color-mix(in srgb, var(--pa-ink) 8%, transparent);
+  --field-border: var(--pa-line-strong);
+  --scrollbar-thumb: color-mix(in srgb, var(--pa-muted) 36%, transparent);
+  --reading-surface: color-mix(in srgb, var(--pa-surface-2) 90%, transparent);
+  /* Initials on a profile colour: the fills are light in both themes, so the
+     ink is the brand dark canvas (#05070A) rather than a theme token. */
+  --avatar-ink: #05070a;
+
+  /* Soft tints of the accent and the states, as in pa-banner (9-14%). */
+  --accent-soft-bg: color-mix(in srgb, var(--pa-accent) 12%, transparent);
+  --accent-soft-border: color-mix(in srgb, var(--pa-accent) 40%, transparent);
+  --success-soft-bg: color-mix(in srgb, var(--pa-success) 12%, transparent);
+  --warning-soft-bg: color-mix(in srgb, var(--pa-warning) 12%, transparent);
+  --danger-soft-bg: color-mix(in srgb, var(--pa-critical) 12%, transparent);
+}
+
+/* Reduced motion: the system setting is honoured everywhere. The live
+   background stops itself (shared/liveBackgroundMotion.ts). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

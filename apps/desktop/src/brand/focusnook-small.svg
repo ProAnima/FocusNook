@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+  <linearGradient id="pa-focusnook-s-b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="1024">
+  <stop offset="0" stop-color="#273B56"/>
+  <stop offset="0.6" stop-color="#0F1722"/>
+  <stop offset="1" stop-color="#05070A"/>
+  </linearGradient>
+  <radialGradient id="pa-focusnook-s-g" gradientUnits="userSpaceOnUse" cx="576" cy="576" r="717">
+  <stop offset="0" stop-color="#6EADFE" stop-opacity="0.42"/>
+  <stop offset="0.5" stop-color="#6EADFE" stop-opacity="0.105"/>
+  <stop offset="1" stop-color="#6EADFE" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="pa-focusnook-s-c">
+  <rect width="1024" height="1024" rx="168"/>
+  </clipPath>
+  <linearGradient id="pa-focusnook-s-e" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/>
+  <stop offset=".35" stop-color="#6EADFE" stop-opacity=".18"/>
+  <stop offset="1" stop-color="#6EADFE" stop-opacity=".06"/>
+  </linearGradient>
+  </defs>
+  <g clip-path="url(#pa-focusnook-s-c)">
+  <rect width="1024" height="1024" fill="url(#pa-focusnook-s-b)"/>
+  <rect width="1024" height="1024" fill="url(#pa-focusnook-s-g)"/>
+  </g>
+  <rect x="5" y="5" width="1014" height="1014" rx="163" fill="none" stroke="url(#pa-focusnook-s-e)" stroke-width="10"/>
+  <path d="M 248 584 V 248 H 584" fill="none" stroke="#F7F8FB" stroke-width="84" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt"/>
+  <path d="M 376 376 H 776 V 776 H 376 Z" fill="none" stroke="#F7F8FB" stroke-width="84" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt"/>
+  <defs>
+  <radialGradient id="pa-focusnook-s-h" gradientUnits="userSpaceOnUse" cx="576" cy="576" r="275">
+  <stop offset="0" stop-color="#6EADFE" stop-opacity="0.7"/>
+  <stop offset="1" stop-color="#6EADFE" stop-opacity="0"/>
+  </radialGradient>
+  </defs>
+  <circle cx="576" cy="576" r="275" fill="url(#pa-focusnook-s-h)"/>
+  <circle cx="576" cy="576" r="86" fill="#6EADFE"/>
+</svg>

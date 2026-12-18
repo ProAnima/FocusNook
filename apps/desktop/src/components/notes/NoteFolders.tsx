@@ -2,6 +2,8 @@ import { useCallback, useState } from "react";
 import { ChevronUp, FolderOpen, Inbox } from "lucide-react";
 import type { Note, NoteFolderSort, NoteGroup } from "../../shared/commands";
 import { useLocale } from "../../shared/useLocale";
+import { useUnsavedClose } from "../../shared/useUnsavedClose";
+import { UnsavedQuestion } from "../UnsavedQuestion";
 import { DesktopFolderRail } from "./DesktopFolderRail";
 import { FolderCreateForm } from "./FolderCreateForm";
 import { MobileFolderSheet } from "./MobileFolderSheet";
@@ -50,7 +52,10 @@ export function NoteFolders({
     setMobileOpen(false);
   }, [cancelCreate]);
 
-  useMobileSheetLock(!isDesktop && mobileOpen, closeMobileSheet);
+  // Escape and the cross ask before a typed folder name is thrown away (ProAnima Brand `dlg-keep`).
+  const sheetClose = useUnsavedClose(creating && draft.trim() !== "", closeMobileSheet);
+
+  useMobileSheetLock(!isDesktop && mobileOpen, sheetClose.requestClose);
 
   return (
     <aside className="note-folder-rail">
@@ -85,7 +90,7 @@ export function NoteFolders({
           draft={draft}
           folderOptions={folderOptions}
           onCancelCreate={cancelCreate}
-          onClose={closeMobileSheet}
+          onClose={sheetClose.requestClose}
           onDraftChange={setDraft}
           onSelect={(groupId) => {
             onSelect(groupId);
@@ -95,6 +100,7 @@ export function NoteFolders({
           onToggleCreate={toggleCreating}
         />
       )}
+      {sheetClose.asking && <UnsavedQuestion onKeep={sheetClose.keep} onDiscard={sheetClose.discard} />}
     </aside>
   );
 }

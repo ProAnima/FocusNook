@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { ThemeMode } from "./commands";
+import type { Palette, ThemeMode } from "./commands";
 import { LIVE_THEME_MODES, type LiveThemeMode } from "./themeCatalog";
 
 export type { ThemeMode };
@@ -18,6 +18,9 @@ export type ThemeContextValue = {
   mode: ThemeMode;
   effective: ResolvedTheme;
   setMode: (mode: ThemeMode) => void;
+  /** Brand palette of the light and dark modes; live themes ignore it. */
+  palette: Palette;
+  setPalette: (palette: Palette) => void;
 };
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);

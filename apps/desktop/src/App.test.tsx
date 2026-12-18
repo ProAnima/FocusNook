@@ -61,6 +61,7 @@ vi.mock("./shared/commands", () => {
       },
       settings: {
         getTheme: () => Promise.resolve(null),
+        getPalette: () => Promise.resolve(null),
         setTheme: reject,
         getAutostart: () => Promise.resolve(false),
         setAutostart: reject,

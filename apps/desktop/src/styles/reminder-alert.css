@@ -9,14 +9,14 @@
   justify-content: center;
   gap: 10px;
   padding: 20px 16px;
-  background: var(--surface-gradient);
-  border: 1px solid var(--surface-border);
-  border-radius: 8px;
-  box-shadow: var(--shadow-soft);
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius-md);
+  box-shadow: var(--pa-elevation-2);
 }
 
 .alert-icon {
-  color: var(--accent);
+  color: var(--pa-accent);
 }
 
 .alert-title {
@@ -25,7 +25,7 @@
   text-align: center;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--pa-ink);
   overflow-wrap: break-word;
 }
 
@@ -38,24 +38,24 @@
 .alert-action {
   flex: 1;
   padding: 8px 4px;
-  border-radius: 6px;
-  border: 1px solid var(--divider);
+  border-radius: var(--pa-radius-md);
+  border: 1px solid var(--pa-line);
   background: var(--control-bg);
-  color: var(--text-secondary);
+  color: var(--pa-muted);
   font-size: 11px;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard), color var(--pa-dur-fast) var(--pa-ease-standard);
 }
 
 .alert-action:hover {
   background: var(--control-bg-hover);
-  color: var(--text-primary);
+  color: var(--pa-ink);
 }
 
 .alert-action-primary {
   background: var(--accent-soft-bg);
   border-color: var(--accent-soft-border);
-  color: var(--accent);
+  color: var(--pa-accent);
   font-weight: 600;
 }
 
@@ -74,14 +74,14 @@
   inset: 0;
   z-index: 0;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--danger) 34%, transparent), transparent 72%),
+    linear-gradient(90deg, color-mix(in srgb, var(--pa-critical) 34%, transparent), transparent 72%),
     color-mix(in srgb, var(--danger-soft-bg) 82%, transparent);
   opacity: 0;
   transform: scaleX(0);
   transform-origin: left center;
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--pa-dur-fast) var(--pa-ease-standard),
+    transform var(--pa-dur-fast) var(--pa-ease-standard);
   pointer-events: none;
 }
 
@@ -95,8 +95,8 @@
 .plan-item.is-delete-holding,
 .note-item.is-delete-holding,
 .reminder-item.is-delete-holding {
-  border-color: color-mix(in srgb, var(--danger) 48%, var(--divider));
-  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--pa-critical) 48%, var(--pa-line));
+  color: var(--pa-ink);
 }
 
 .plan-item.is-delete-holding::before,
@@ -105,7 +105,7 @@
   opacity: 1;
   transform: scaleX(1);
   transition:
-    opacity 100ms ease,
+    opacity var(--pa-dur-fast) var(--pa-ease-standard),
     transform 900ms linear;
 }
 
@@ -114,8 +114,8 @@
 }
 
 .is-delete-holding .hold-delete-button {
-  border-color: color-mix(in srgb, var(--danger) 70%, transparent);
+  border-color: color-mix(in srgb, var(--pa-critical) 70%, transparent);
   background: color-mix(in srgb, var(--danger-soft-bg) 74%, transparent);
-  color: var(--danger);
+  color: var(--pa-critical);
 }
-
+

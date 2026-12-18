@@ -29,7 +29,7 @@ export function PlanItemRenameDialog({ item, onSave, onClose }: {
     }
   }
   return (
-    <ItemDetailsDialog ariaLabel={t("day.rename")} onClose={onClose}>
+    <ItemDetailsDialog ariaLabel={t("day.rename")} onClose={onClose} unsaved={title !== item.title}>
       <form className="plan-rename-form" onSubmit={(event) => void submit(event)}>
         <label>{t("day.rename")}<input aria-label={t("day.rename")} value={title} onChange={(event) => setTitle(event.target.value)} disabled={saving} /></label>
         {error && <p role="alert">{t("day.renameError")}</p>}
