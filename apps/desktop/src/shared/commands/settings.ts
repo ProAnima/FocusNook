@@ -2,6 +2,12 @@ import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { load, type Store } from "@tauri-apps/plugin-store";
 import type { Locale, NoteFolderSort, Palette, ThemeMode } from "./types";
 
+/**
+ * The app preferences kept in settings.json. "Сбросить настройки" removes
+ * them; tasks, notes, reminders and the account live elsewhere and stay.
+ */
+export const PREFERENCE_KEYS = ["theme", "palette", "locale", "microphoneDeviceId", "noteFolderSort"] as const;
+
 let storePromise: Promise<Store> | null = null;
 
 function settingsStore() {
@@ -66,5 +72,10 @@ export const settingsCommands = {
   async setNoteFolderSort(value: NoteFolderSort) {
     const store = await settingsStore();
     await store.set("noteFolderSort", value);
+  },
+  /** Forgets every stored preference, so each one falls back to its default. */
+  async resetPreferences() {
+    const store = await settingsStore();
+    for (const key of PREFERENCE_KEYS) await store.delete(key);
   },
 };
