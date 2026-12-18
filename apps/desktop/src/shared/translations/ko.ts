@@ -1,5 +1,6 @@
 import type { Dictionary } from "./types";
 import { makeDictionary } from "./makeDictionary";
+import { koAssistant } from "./assistant/ko";
 
 const koAccount = {
   "account.welcome": "나만의 공간",
@@ -52,6 +53,7 @@ const koAccount = {
 } satisfies Partial<Dictionary>;
 
 export const ko = makeDictionary({
+  ...koAssistant,
   "zen.enter": "Zen 모드 시작",
   "zen.exit": "Zen 모드 종료",
   "zen.next": "다음",

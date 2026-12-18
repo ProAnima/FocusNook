@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BellRing,
+  Bot,
   CalendarDays,
   NotebookPen,
   LogOut,
@@ -30,26 +31,31 @@ import { OverlayHeader } from "./components/OverlayHeader";
 import { TabBar, type TabDefinition } from "./components/TabBar";
 import { WindowResizeHandles } from "./components/WindowResizeHandles";
 import { AccountGate } from "./components/AccountGate";
+import { AssistantView } from "./components/assistant/AssistantView";
+import type { AssistantStatus } from "./shared/commands/assistant";
+import { useAssistantStatus } from "./shared/useAssistantStatus";
 import { AccountWindowChrome } from "./components/AccountWindowChrome";
 import { AccountStartupError } from "./components/AccountStartupError";
 import { UpdateProvider } from "./components/updates/UpdateProvider";
 import { UpdateNotice } from "./components/updates/UpdateNotice";
 import "./App.css";
 
-type TabKey = "day" | "notes" | "reminders" | "settings";
+type TabKey = "day" | "notes" | "reminders" | "assistant" | "settings";
 
-function useMainTabs(): readonly TabDefinition<TabKey>[] {
+/** The assistant tab exists only in builds with the `assistant` feature (AS-C6). */
+function useMainTabs(assistant: AssistantStatus): readonly TabDefinition<TabKey>[] {
   const { t } = useLocale();
   return [
     { key: "day", label: t("nav.day"), icon: CalendarDays },
     { key: "notes", label: t("nav.notes"), icon: NotebookPen },
     { key: "reminders", label: t("nav.reminders"), icon: BellRing },
+    ...(assistant.available ? [{ key: "assistant" as const, label: t("nav.assistant"), icon: Bot }] : []),
   ];
 }
 
-function useMobileTabs(): readonly TabDefinition<TabKey>[] {
+function useMobileTabs(assistant: AssistantStatus): readonly TabDefinition<TabKey>[] {
   const { t } = useLocale();
-  const mainTabs = useMainTabs();
+  const mainTabs = useMainTabs(assistant);
   return [...mainTabs, { key: "settings", label: t("nav.settings"), icon: SettingsIcon }];
 }
 
@@ -58,11 +64,13 @@ function TabContent({
   shortcutInfo,
   onCloseSettings,
   isDesktop,
+  assistant,
 }: {
   tab: TabKey;
   shortcutInfo: ShortcutInfo | null;
   onCloseSettings: () => void;
   isDesktop: boolean;
+  assistant: AssistantStatus;
 }) {
   switch (tab) {
     case "day":
@@ -71,6 +79,8 @@ function TabContent({
       return <NotesView isDesktop={isDesktop} />;
     case "reminders":
       return <RemindersView />;
+    case "assistant":
+      return <AssistantView readiness={assistant.readiness ?? "signed_out"} />;
     case "settings":
       return (
         <SettingsPanel shortcutInfo={shortcutInfo} onClose={onCloseSettings} isDesktop={isDesktop} />
@@ -94,7 +104,8 @@ function DesktopShell({ front, toggleLayer, shortcutInfo, theme, folderRailSide,
   const [showSettings, setShowSettings] = useState(false);
   const { active: zenMode, toggle: toggleZen } = useZenMode();
   const { activeProfileId, activeProfile, logout } = accounts;
-  const mainTabs = useMainTabs();
+  const assistant = useAssistantStatus(activeProfileId);
+  const mainTabs = useMainTabs(assistant);
 
   return (
     <div className={`desktop-stage${zenMode ? " is-zen" : ""}`} data-folder-rail-side={folderRailSide}>
@@ -130,6 +141,7 @@ function DesktopShell({ front, toggleLayer, shortcutInfo, theme, folderRailSide,
               shortcutInfo={shortcutInfo}
               onCloseSettings={() => {}}
               isDesktop
+              assistant={assistant}
             />
           )}
         </main>
@@ -191,7 +203,8 @@ function MobileShell({
 }) {
   const [activeTab, setActiveTab] = useState<TabKey>("day");
   const { t } = useLocale();
-  const mobileTabs = useMobileTabs();
+  const assistant = useAssistantStatus(accounts.activeProfileId);
+  const mobileTabs = useMobileTabs(assistant);
   const activeLabel = mobileTabs.find((tab) => tab.key === activeTab)?.label ?? "";
 
   return (
@@ -211,6 +224,7 @@ function MobileShell({
           shortcutInfo={shortcutInfo}
           onCloseSettings={() => setActiveTab("day")}
           isDesktop={false}
+          assistant={assistant}
         />
       </main>
 

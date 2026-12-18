@@ -1,3 +1,4 @@
+pub(crate) mod assistant;
 pub(crate) mod diagnostics;
 pub(crate) mod feedback;
 pub(crate) mod mcp;

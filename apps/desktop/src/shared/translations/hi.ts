@@ -1,5 +1,6 @@
 import type { Dictionary } from "./types";
 import { makeDictionary } from "./makeDictionary";
+import { hiAssistant } from "./assistant/hi";
 
 const hiAccount = {
   "account.welcome": "आपका निजी स्थान",
@@ -52,6 +53,7 @@ const hiAccount = {
 } satisfies Partial<Dictionary>;
 
 export const hi = makeDictionary({
+  ...hiAssistant,
   "zen.enter": "ज़ेन मोड चालू करें",
   "zen.exit": "ज़ेन मोड से बाहर निकलें",
   "zen.next": "अगला",

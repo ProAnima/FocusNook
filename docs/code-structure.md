@@ -233,6 +233,15 @@ AS-C5 — API ассистента `src/api/assistantRoutes.ts` (реплики 
 события всем устройствам, выполнение после окна отмены и после перезапуска),
 `src/app/eventBus.ts`; хранилище бесед `src/adapters/store/postgres/conversations.ts`
 (миграция `0004`), задачи старта `maintenance.ts`. Живой прогон по HTTP — `evals/api.ts`.
+AS-C6 — клиент в desktop за Cargo-фичей `assistant` (по умолчанию выключена):
+`src-tauri/src/assistant_client/` (соединение и токен устройства из хранилища ОС,
+HTTP и разбор SSE с пределами размера, реплика потоком, поток событий устройств с
+переподключением; запросы и ответы — типы `focusnook-assistant-contracts`),
+команды `src-tauri/src/commands/assistant.rs`; фронтенд — `shared/commands/assistant.ts`,
+состояние `shared/assistantChat.ts` и `shared/assistantCards.ts` (чистые функции),
+хуки `useAssistantChat`, `useApprovals`, `useAssistantStatus`, вкладка
+`components/assistant/`, строки — `shared/translations/assistant/<язык>.ts`.
+Ручная проверка против живого ядра — `assistant_client/live_tests.rs` (`--ignored`).
 Правила слоя и рецепты —
 [apps/assistant/AGENTS.md](../apps/assistant/AGENTS.md). Остальные каталоги
 ниже появляются следующими карточками (AS-F2, AS-F6 и далее). На VDS нет

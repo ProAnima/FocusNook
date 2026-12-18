@@ -12,6 +12,7 @@ import { legalCommands } from "./legal";
 import { feedbackCommands } from "./feedback";
 import { updatesCommands } from "./updates";
 import { mcpCommands } from "./mcp";
+import { assistantCommands } from "./assistant";
 
 export * from "./types";
 
@@ -30,6 +31,7 @@ export const commands = {
   feedback: feedbackCommands,
   updates: updatesCommands,
   mcp: mcpCommands,
+  assistant: assistantCommands,
 };
 
 // Одна фронтенд-сборка обслуживает и main, и reminder-alert окна (раздел 10

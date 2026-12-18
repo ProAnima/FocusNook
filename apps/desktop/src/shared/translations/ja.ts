@@ -1,5 +1,6 @@
 import type { Dictionary } from "./types";
 import { makeDictionary } from "./makeDictionary";
+import { jaAssistant } from "./assistant/ja";
 
 const jaAccount = {
   "account.welcome": "あなた専用のスペース",
@@ -52,6 +53,7 @@ const jaAccount = {
 } satisfies Partial<Dictionary>;
 
 export const ja = makeDictionary({
+  ...jaAssistant,
   "zen.enter": "Zenモードを開始",
   "zen.exit": "Zenモードを終了",
   "zen.next": "次へ",

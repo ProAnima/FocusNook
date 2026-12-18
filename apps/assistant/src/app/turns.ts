@@ -151,7 +151,7 @@ export class TurnService {
       llm: model.provider, model: model.model, tools: this.#deps.tools(tenantId),
       approvals: this.#deps.approvals.gate(tenantId, await this.#deps.rules(tenantId)),
       emit, marker: this.#deps.marker, sleep: this.#deps.sleep, ...(this.#deps.limits ? { limits: this.#deps.limits } : {}),
-      recordUsage: (u) => this.#deps.usage.record(tenantId, { kind: 'llm', provider: model.provider.id, model: model.model, ...u, audioMs: 0 }),
+      recordUsage: (u) => this.#deps.usage.record(tenantId, { kind: 'llm', provider: model.provider.id, model: model.model, ...u, audioMs: 0 }, this.#deps.now()),
     });
     return { outcome, previous: history.length };
   }

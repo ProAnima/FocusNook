@@ -1,5 +1,6 @@
 import type { Dictionary } from "./types";
 import { makeDictionary } from "./makeDictionary";
+import { esAssistant } from "./assistant/es";
 
 const esAccount = {
   "account.welcome": "Tu espacio personal",
@@ -41,6 +42,7 @@ const esAccount = {
 } satisfies Partial<Dictionary>;
 
 export const es = makeDictionary({
+  ...esAssistant,
   "zen.enter": "Activar modo zen",
   "zen.exit": "Salir del modo zen",
   "zen.next": "Siguiente",

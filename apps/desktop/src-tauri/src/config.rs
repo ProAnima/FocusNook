@@ -28,6 +28,11 @@ pub struct SyncProvidersConfig {
     pub google: Option<ProviderCredentials>,
     pub server: Option<ServerSyncBootstrap>,
     pub yandex: Option<ProviderCredentials>,
+    /// Address of the assistant core (`assistant.endpoint`, AS-C6). No default: the
+    /// public address is the owner's decision, so without it the assistant says
+    /// "not configured".
+    #[cfg_attr(not(feature = "assistant"), allow(dead_code))]
+    pub assistant_endpoint: Option<String>,
 }
 
 #[derive(Clone)]
@@ -71,11 +76,17 @@ impl From<RawCredentials> for ProviderCredentials {
     }
 }
 
+#[derive(Deserialize)]
+struct RawAssistant {
+    endpoint: Option<String>,
+}
+
 #[derive(Deserialize, Default)]
 struct RawConfig {
     google: Option<RawCredentials>,
     server: Option<RawServerSyncBootstrap>,
     yandex: Option<RawCredentials>,
+    assistant: Option<RawAssistant>,
 }
 
 // Ни один из вариантов отказа (файла нет / JSON битый) не считается ошибкой,
@@ -93,6 +104,7 @@ pub fn load(data_dir: &Path) -> SyncProvidersConfig {
         google: parsed.google.map(ProviderCredentials::from),
         server: parsed.server.map(ServerSyncBootstrap::from),
         yandex: parsed.yandex.map(ProviderCredentials::from),
+        assistant_endpoint: parsed.assistant.and_then(|assistant| assistant.endpoint),
     }
 }
 
@@ -146,6 +158,23 @@ mod tests {
         assert!(config.server.is_none());
         assert!(config.yandex.is_none());
         assert_eq!(config.google.unwrap().client_id, "abc");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn assistant_address_is_read_and_absent_by_default() {
+        let dir = temp_dir();
+        assert_eq!(load(&dir).assistant_endpoint, None);
+        write_config(
+            &dir,
+            r#"{"assistant": {"endpoint": "https://assistant.example"}}"#,
+        );
+        let config = load(&dir);
+        assert_eq!(
+            config.assistant_endpoint.as_deref(),
+            Some("https://assistant.example")
+        );
+        assert!(config.server.is_none());
         fs::remove_dir_all(&dir).unwrap();
     }
 
