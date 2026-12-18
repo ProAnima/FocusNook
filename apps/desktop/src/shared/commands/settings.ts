@@ -1,6 +1,6 @@
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { load, type Store } from "@tauri-apps/plugin-store";
-import type { Locale, NoteFolderSort, ThemeMode } from "./types";
+import type { Locale, NoteFolderSort, Palette, ThemeMode } from "./types";
 
 let storePromise: Promise<Store> | null = null;
 
@@ -20,6 +20,15 @@ export const settingsCommands = {
   async setTheme(theme: ThemeMode) {
     const store = await settingsStore();
     await store.set("theme", theme);
+  },
+  async getPalette(): Promise<Palette | null> {
+    const store = await settingsStore();
+    const value = await store.get<string>("palette");
+    return value === "proanima" || value === "graphite" ? value : null;
+  },
+  async setPalette(palette: Palette) {
+    const store = await settingsStore();
+    await store.set("palette", palette);
   },
   async getAutostart(): Promise<boolean> {
     return isEnabled();

@@ -52,6 +52,17 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   behind the `cloud-providers` feature), `plan_items.rs` (~315 production lines,
   marginally over budget) and test-heavy modules whose production code is within
   budget.
+- Brand visual layer (branch `feat/brand-visual-layer`, stacked on
+  `fix/sync-enable-and-layout`): ProAnima Brand 2.13.15 tokens, fonts and
+  components replace the app's own tokens; Settings follow the brand section
+  order with About and Privacy pages; the brand Graphite palette, Ctrl+, for
+  the settings, the feedback form and update block on brand components, and
+  edge-to-edge phone layout with the brand safe-area insets. Checked in the
+  Vite preview (light, dark, Graphite, live theme; card, wide and phone
+  widths). **Not yet checked** in a real `desktop.exe` run (transparency,
+  14 px card radius, folder rail) or on an Android device (status and
+  navigation bar insets on Android 15+; `MainActivity` does not call
+  `enableEdgeToEdge()` yet). Brand gaps still open are listed in the PR.
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the

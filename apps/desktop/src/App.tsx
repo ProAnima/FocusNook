@@ -17,6 +17,7 @@ import { useLocale } from "./shared/useLocale";
 import { useProfiles } from "./shared/useProfiles";
 import { useTheme } from "./shared/useTheme";
 import type { ResolvedTheme } from "./shared/theme-context";
+import { useSettingsShortcut } from "./shared/useSettingsShortcut";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { DayView } from "./components/DayView";
 import { ZenView } from "./components/ZenView";
@@ -95,6 +96,7 @@ function DesktopShell({ front, toggleLayer, shortcutInfo, theme, folderRailSide,
   const { active: zenMode, toggle: toggleZen } = useZenMode();
   const { activeProfileId, activeProfile, logout } = accounts;
   const mainTabs = useMainTabs();
+  useSettingsShortcut(() => { if (zenMode) void toggleZen(); setShowSettings(true); });
 
   return (
     <div className={`desktop-stage${zenMode ? " is-zen" : ""}`} data-folder-rail-side={folderRailSide}>
@@ -193,6 +195,7 @@ function MobileShell({
   const { t } = useLocale();
   const mobileTabs = useMobileTabs();
   const activeLabel = mobileTabs.find((tab) => tab.key === activeTab)?.label ?? "";
+  useSettingsShortcut(() => setActiveTab("settings"));
 
   return (
     <div className="overlay-shell mobile-shell">

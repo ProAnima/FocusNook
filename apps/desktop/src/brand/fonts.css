@@ -1,0 +1,23 @@
+/* Brand fonts (OFL, licences next to the files). WOFF2 converted 1:1 from
+   proanima-brand/fonts/*.ttf with fontTools; variable axes are kept. */
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/Inter-opsz-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  src: url("./fonts/Sora-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/JetBrainsMono-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}

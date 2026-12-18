@@ -5,7 +5,7 @@
    its own folder sheet. */
 .desktop-stage {
   --desktop-folder-gutter: 56px;
-  --desktop-folder-offset: calc(var(--desktop-folder-gutter) + var(--space-4));
+  --desktop-folder-offset: calc(var(--desktop-folder-gutter) + var(--pa-space-4));
 }
 
 .desktop-stage[data-folder-rail-side="left"] {
@@ -18,7 +18,7 @@
 
 .desktop-stage .note-folder-rail {
   left: calc(-1 * var(--desktop-folder-offset));
-  animation: desktop-folder-rail-in-left 180ms ease-out;
+  animation: desktop-folder-rail-in-left var(--pa-dur-base) var(--pa-ease-enter);
 }
 
 .desktop-stage[data-folder-rail-side="right"] .note-folder-rail {
