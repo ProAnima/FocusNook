@@ -107,7 +107,7 @@ export const de: Dictionary = {
   "privacy.statistics": "FocusNook erhebt keine Statistiken: Über deine Nutzung wird nichts gesendet.",
   "privacy.updates": "Die Update-Prüfung teilt dem Studio-Server nur App-Version, System und Architektur mit.",
   "privacy.myData": "Meine Daten",
-  "privacy.exportHint": "Aufgaben, Notizen, Ordner und Erinnerungen werden in einer JSON-Datei gespeichert, Sprachaufnahmen als separate WebM-Dateien, meist im Ordner Downloads.",
+  "privacy.exportHint": "Aufgaben, Notizen, Ordner und Erinnerungen werden in einer JSON-Datei gespeichert, Sprachaufnahmen als separate WebM-Dateien, meist im Ordner Downloads. Die Dateien sind nicht verschlüsselt – bewahre sie sicher auf.",
   "privacy.exporting": "Wird exportiert…",
   "privacy.exportAudioMissing": "{count} Sprachaufnahmen konnten nicht gelesen werden. In der Datei sind sie mit audioMissing markiert.",
   "privacy.exportError": "Deine Daten konnten nicht exportiert werden. Versuche es erneut.",

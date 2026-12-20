@@ -103,7 +103,7 @@ export const ko: Dictionary = {
   "privacy.statistics": "FocusNook은 통계를 수집하지 않으며 사용 정보를 어디에도 보내지 않습니다.",
   "privacy.updates": "업데이트 확인 시 스튜디오 서버에는 앱 버전, 시스템, 아키텍처만 전달됩니다.",
   "privacy.myData": "내 데이터",
-  "privacy.exportHint": "작업, 메모, 폴더, 알림은 JSON 파일로, 음성 녹음은 별도의 WebM 파일로 저장됩니다. 보통 다운로드 폴더에 저장됩니다.",
+  "privacy.exportHint": "작업, 메모, 폴더, 알림은 JSON 파일로, 음성 녹음은 별도의 WebM 파일로 저장됩니다. 보통 다운로드 폴더에 저장됩니다. 파일은 암호화되지 않으니 안전한 곳에 보관하세요.",
   "privacy.exporting": "내보내는 중…",
   "privacy.exportAudioMissing": "음성 녹음 {count}개를 읽지 못했습니다. 파일에서 audioMissing으로 표시됩니다.",
   "privacy.exportError": "데이터를 내보내지 못했습니다. 다시 시도하세요.",

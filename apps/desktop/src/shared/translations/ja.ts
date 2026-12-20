@@ -103,7 +103,7 @@ export const ja: Dictionary = {
   "privacy.statistics": "FocusNook は統計を収集しません。利用状況はどこにも送信されません。",
   "privacy.updates": "アップデートの確認でスタジオのサーバーに伝えるのは、アプリのバージョン、システム、アーキテクチャだけです。",
   "privacy.myData": "自分のデータ",
-  "privacy.exportHint": "タスク、メモ、フォルダー、リマインダーは JSON ファイルに、音声録音は別の WebM ファイルに保存されます。保存先は通常「ダウンロード」フォルダーです。",
+  "privacy.exportHint": "タスク、メモ、フォルダー、リマインダーは JSON ファイルに、音声録音は別の WebM ファイルに保存されます。保存先は通常「ダウンロード」フォルダーです。ファイルは暗号化されていません。安全な場所に保管してください。",
   "privacy.exporting": "書き出し中…",
   "privacy.exportAudioMissing": "{count} 件の音声録音を読み込めませんでした。ファイル内では audioMissing で示されています。",
   "privacy.exportError": "データを書き出せませんでした。もう一度お試しください。",

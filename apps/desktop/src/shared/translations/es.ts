@@ -106,7 +106,7 @@ export const es: Dictionary = {
   "privacy.statistics": "FocusNook no recopila estadísticas: no se envía nada sobre cómo lo usas.",
   "privacy.updates": "La comprobación de actualizaciones solo comunica al servidor del estudio la versión de la app, el sistema y la arquitectura.",
   "privacy.myData": "Mis datos",
-  "privacy.exportHint": "Las tareas, notas, carpetas y recordatorios se guardan en un archivo JSON y las grabaciones de voz en archivos WebM aparte, normalmente en la carpeta Descargas.",
+  "privacy.exportHint": "Las tareas, notas, carpetas y recordatorios se guardan en un archivo JSON y las grabaciones de voz en archivos WebM aparte, normalmente en la carpeta Descargas. Los archivos no están cifrados: guárdalos en un lugar seguro.",
   "privacy.exporting": "Exportando…",
   "privacy.exportAudioMissing": "No se pudieron leer {count} grabaciones de voz. En el archivo están marcadas con audioMissing.",
   "privacy.exportError": "No se pudieron exportar tus datos. Inténtalo de nuevo.",

@@ -104,7 +104,7 @@ export const fr: Dictionary = {
   "privacy.statistics": "FocusNook ne collecte aucune statistique : rien sur votre utilisation n’est envoyé.",
   "privacy.updates": "La recherche de mises à jour ne transmet au serveur du studio que la version de l’app, le système et l’architecture.",
   "privacy.myData": "Mes données",
-  "privacy.exportHint": "Les tâches, notes, dossiers et rappels sont enregistrés dans un fichier JSON, les enregistrements vocaux dans des fichiers WebM séparés, en général dans le dossier Téléchargements.",
+  "privacy.exportHint": "Les tâches, notes, dossiers et rappels sont enregistrés dans un fichier JSON, les enregistrements vocaux dans des fichiers WebM séparés, en général dans le dossier Téléchargements. Les fichiers ne sont pas chiffrés : conservez-les en lieu sûr.",
   "privacy.exporting": "Exportation…",
   "privacy.exportAudioMissing": "Impossible de lire {count} enregistrements vocaux. Dans le fichier, ils sont marqués audioMissing.",
   "privacy.exportError": "Impossible d’exporter vos données. Réessayez.",

@@ -103,7 +103,7 @@ export const zh: Dictionary = {
   "privacy.statistics": "FocusNook 不收集统计数据：不会发送任何使用信息。",
   "privacy.updates": "检查更新时只向工作室服务器提供应用版本、系统和架构。",
   "privacy.myData": "我的数据",
-  "privacy.exportHint": "任务、笔记、文件夹和提醒保存为一个 JSON 文件，语音录音保存为单独的 WebM 文件，通常位于“下载”文件夹。",
+  "privacy.exportHint": "任务、笔记、文件夹和提醒保存为一个 JSON 文件，语音录音保存为单独的 WebM 文件，通常位于“下载”文件夹。文件未加密，请妥善保管。",
   "privacy.exporting": "正在导出…",
   "privacy.exportAudioMissing": "有 {count} 条语音录音无法读取。文件中已用 audioMissing 标记。",
   "privacy.exportError": "无法导出您的数据。请重试。",
