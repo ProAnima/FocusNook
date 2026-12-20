@@ -141,6 +141,7 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `server_sync/` | Клиент VDS (см. ниже). |
 | `sync_blobs.rs`, `blob_crypto.rs`, `audio_crypto.rs` | Очередь вложений (аудио); `blob_crypto` — адаптер к `planner_sync::crypto` (ключ данных в hex из учётных данных); локальное шифрование аудио на диске. |
 | `android_vault_key.rs` | Ключ vault в Android Keystore (на десктопе — заглушка с той же сигнатурой). |
+| `os_keyring.rs` | Единственная точка открытия записей OS keyring (ключи vault, учётные данные VDS, refresh-токены). В юнит-тестах — хранилище в памяти процесса: `cargo test` не пишет в Credential Manager разработчика (кроме одного smoke-теста, который убирает свою запись). Старые тестовые записи — `scripts/remove-test-keyring-entries.ps1`. |
 | `diagnostics.rs` | Экспорт диагностики без пользовательского содержимого. |
 | `data_export/` | «Выгрузить мои данные»: задачи, папки, заметки и напоминания активного профиля в JSON и расшифрованные голосовые записи в `audio/` (`rows.rs` — строки формата, `tests.rs`). Формат — [data-export.md](data-export.md). |
 | `config.rs` | Локальный `sync_providers.json`: эндпоинт VDS (`server.endpoint`, по умолчанию `https://focus.proanima.net`); OAuth-учётки Google/Yandex читаются только фичей `cloud-providers`. |

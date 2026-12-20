@@ -14,6 +14,7 @@ mod feedback;
 mod notes;
 #[cfg(feature = "cloud-providers")]
 mod oauth;
+mod os_keyring;
 mod plan_items;
 mod profiles;
 mod reminders;
