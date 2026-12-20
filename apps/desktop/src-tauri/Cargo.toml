@@ -20,7 +20,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 # RuStore/AppGallery artifacts do not contain Google Play Services merely
 # because the parked post-v1 adapter remains in the source tree.
 default = []
-cloud-providers = ["dep:tauri-plugin-google-auth"]
+cloud-providers = ["dep:tauri-plugin-google-auth", "dep:oauth2"]
 
 [lints.clippy]
 # Прод-уровень из AGENTS.md: Result + осмысленная обработка ошибок вместо паники.
@@ -68,7 +68,8 @@ tauri-plugin-reminder-alarm = { path = "../../../plugins/tauri-plugin-reminder-a
 # документ). oauth2 — не хендролл: PKCE/CSRF-state имеют реальную security-
 # специфику, где ручная реализация повышает риск, а не снижает сложность (в
 # отличие от ручного HLC/ISO8601-парсера, где хендролл был именно проще крейта).
-oauth2 = "5"
+# Только для облачных адаптеров (фича `cloud-providers`): в сборки v1 не входит.
+oauth2 = { version = "5", optional = true }
 # rustls-tls, не native-tls (дефолт) — не тащить второй TLS/OpenSSL-стек поверх
 # уже имеющегося у rusqlite (bundled-sqlcipher-vendored-openssl и так стоил
 # часы на первую сборку из-за Perl-требований OpenSSL, раздел 26).
