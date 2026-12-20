@@ -9,6 +9,14 @@ This file is the working checklist behind the summary in
 [README.md#roadmap](../README.md#roadmap). Update it as items close instead of
 letting it drift the way the old Iteration 0-3 roadmap did.
 
+## Current candidate
+
+**0.1.23** (2026-12-20) is the first v1 release candidate: brand polish,
+settings by the brand data rules, all ten languages complete, an error screen
+instead of a blank window. Record, checks and what is not verified:
+[releases/2026-12-20-0.1.23-v1-candidate.md](releases/2026-12-20-0.1.23-v1-candidate.md).
+It becomes 1.0.0 only after the blockers below close.
+
 ## Blockers (must close before v1 ships)
 
 1. **Owner/legal inputs and permanent Android signing identity**:
