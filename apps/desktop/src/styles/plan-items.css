@@ -1,5 +1,14 @@
 /* --- Общий layout вкладок со списком + quick-add (День, Заметки) --- */
 
+/* The default 380 px window leaves the tabs about 290 px: three labels ran
+   out of room and showed "Д…", "Заме…". Up to 460 px only the current tab
+   keeps its word; the others are icons with a tooltip and an aria-label. */
+@media (max-width: 460px) {
+  .desktop-stage .tab:not(.tab-active) span {
+    display: none;
+  }
+}
+
 @media (max-width: 376px) { /* card ≤ 320 px plus the 56 px folder margin */
   .desktop-stage .drag-zone {
     padding-left: 10px;
@@ -59,14 +68,21 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--pa-ink);
-  text-transform: capitalize;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Intl writes "пятница, 18 декабря" and "декабрь 2026 г.": only the first
+   letter goes up. `capitalize` would also raise the month and "г.". */
+.day-date::first-letter,
+.calendar-header span::first-letter {
+  text-transform: uppercase;
+}
+
 .day-count {
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--pa-muted);
 }
 
@@ -97,14 +113,17 @@
 .calendar-popover {
   position: absolute;
   top: 42px;
-  left: 0;
   right: 0;
   z-index: 7;
+  /* A month fits in 7 x 40 px; stretched to the window the days grew into
+     100 px tiles and the grid ran off the card. Phones keep the full width. */
+  width: min(326px, 100%);
   padding: 10px;
   border-radius: var(--pa-radius-md);
   border: 1px solid var(--pa-line);
-  background: var(--pa-surface-2);
+  background: var(--pa-surface-3);
   box-shadow: var(--pa-elevation-2);
+  animation: pa-popover-in var(--pa-dur-base) var(--pa-ease-enter);
 }
 
 .calendar-popover.is-placement-up {
@@ -129,7 +148,6 @@
   color: var(--pa-ink);
   font-size: 12px;
   font-weight: 700;
-  text-transform: capitalize;
 }
 
 .calendar-grid {
@@ -300,7 +318,8 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--pa-radius-sm);
-  border: 1.5px solid var(--pa-line);
+  /* A control border: pa-line-strong keeps the 3:1 the brand asks of it. */
+  border: 1.5px solid var(--pa-line-strong);
   background: transparent;
   color: var(--pa-canvas);
   cursor: pointer;
@@ -486,15 +505,41 @@
 
 .plan-progress {
   flex: none;
-  font-size: 10px;
+  /* A metric: brand mono, tabular so 25% and 75% line up. */
+  font-family: var(--pa-font-mono);
+  font-size: 11px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--pa-warning);
   background: var(--warning-soft-bg);
   padding: 2px 6px;
   border-radius: var(--pa-radius-pill);
   border: none;
   cursor: pointer;
-  font-family: inherit;
+  transition: background-color var(--pa-dur-fast) var(--pa-ease-standard);
+}
+
+.plan-progress:hover {
+  background: color-mix(in srgb, var(--pa-warning) 20%, transparent);
+}
+
+/* Deferred: an icon and a word, not colour alone (brand states). */
+.plan-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--pa-radius-sm);
+  background: var(--control-bg);
+  color: var(--pa-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.plan-item.status-deferred .plan-title {
+  color: var(--pa-muted);
 }
 
 /* Раздел 12 ТЗ: "контекстное меню: редактировать, отложить, удалить" —
@@ -547,7 +592,7 @@
 }
 .desktop-stage .is-actions-stacked .plan-checkbox { grid-row: 2; grid-column: 1; }
 .desktop-stage .is-actions-stacked .plan-title { grid-row: 2; grid-column: 2; }
-.desktop-stage .is-actions-stacked .plan-progress { grid-row: 2; grid-column: 3; }
+.desktop-stage .is-actions-stacked :is(.plan-progress, .plan-tag) { grid-row: 2; grid-column: 3; }
 
 .quick-add {
   display: flex;
