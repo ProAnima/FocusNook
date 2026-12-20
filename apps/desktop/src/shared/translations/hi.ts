@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const hiAccount = {
+  "app.errorTitle": "विंडो नहीं दिखाई जा सकी",
+  "app.errorBody": "आपके कार्य, नोट्स और रिमाइंडर सहेजे गए हैं। विंडो फिर से लोड करें; अगर त्रुटि दोबारा आए, तो सेटिंग्स → परिचय में हमें लिखें।",
+  "app.errorReload": "विंडो फिर से लोड करें",
   "account.welcome": "आपका निजी स्थान",
   "account.loadError": "लोकल खाते नहीं खुल सके। फिर कोशिश करें। आपका डेटा हटाया नहीं गया है।",
   "common.retry": "फिर कोशिश करें",

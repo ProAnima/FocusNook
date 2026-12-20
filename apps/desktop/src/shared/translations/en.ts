@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 export const en: Dictionary = {
+  "app.errorTitle": "The window could not be shown",
+  "app.errorBody": "Your tasks, notes and reminders are saved. Reload the window; if the error comes back, write to us in Settings → About.",
+  "app.errorReload": "Reload the window",
   "zen.enter": "Enter Zen Mode",
   "zen.exit": "Exit Zen Mode",
   "zen.next": "Next",

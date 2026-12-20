@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const koAccount = {
+  "app.errorTitle": "창을 표시할 수 없습니다",
+  "app.errorBody": "작업, 메모, 알림은 저장되어 있습니다. 창을 다시 불러오세요. 오류가 반복되면 설정 → 정보에서 알려 주세요.",
+  "app.errorReload": "창 다시 불러오기",
   "account.welcome": "나만의 공간",
   "account.loadError": "로컬 계정을 열 수 없습니다. 다시 시도하세요. 데이터는 삭제되지 않았습니다.",
   "common.retry": "다시 시도",

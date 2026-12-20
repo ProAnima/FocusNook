@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const zhAccount = {
+  "app.errorTitle": "无法显示窗口",
+  "app.errorBody": "你的任务、笔记和提醒都已保存。请重新加载窗口；如果错误再次出现，请在“设置 → 关于”中联系我们。",
+  "app.errorReload": "重新加载窗口",
   "account.welcome": "你的个人空间",
   "account.loadError": "无法打开本地账户。请重试。您的数据未被删除。",
   "common.retry": "重试",

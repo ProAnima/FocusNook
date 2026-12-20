@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const jaAccount = {
+  "app.errorTitle": "ウィンドウを表示できませんでした",
+  "app.errorBody": "タスク、メモ、リマインダーは保存されています。ウィンドウを再読み込みしてください。エラーが続く場合は「設定 → このアプリについて」からご連絡ください。",
+  "app.errorReload": "ウィンドウを再読み込み",
   "account.welcome": "あなた専用のスペース",
   "account.loadError": "ローカルアカウントを開けませんでした。もう一度お試しください。データは削除されていません。",
   "common.retry": "再試行",

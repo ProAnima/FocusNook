@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const esAccount = {
+  "app.errorTitle": "No se pudo mostrar la ventana",
+  "app.errorBody": "Tus tareas, notas y recordatorios están guardados. Recarga la ventana; si el error se repite, escríbenos en Ajustes → Acerca de.",
+  "app.errorReload": "Recargar la ventana",
   "account.welcome": "Tu espacio personal",
   "account.loadError": "No se pudieron abrir las cuentas locales. Inténtalo de nuevo. Tus datos no se han eliminado.",
   "common.retry": "Reintentar",

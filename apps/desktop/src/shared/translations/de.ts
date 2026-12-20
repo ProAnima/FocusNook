@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const deAccount = {
+  "app.errorTitle": "Das Fenster konnte nicht angezeigt werden",
+  "app.errorBody": "Deine Aufgaben, Notizen und Erinnerungen sind gespeichert. Lade das Fenster neu; tritt der Fehler wieder auf, schreib uns unter Einstellungen → Über.",
+  "app.errorReload": "Fenster neu laden",
   "account.welcome": "Dein persönlicher Bereich",
   "account.loadError": "Lokale Konten konnten nicht geöffnet werden. Bitte versuche es erneut. Deine Daten wurden nicht gelöscht.",
   "common.retry": "Erneut versuchen",

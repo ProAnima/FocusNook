@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const frAccount = {
+  "app.errorTitle": "Impossible d’afficher la fenêtre",
+  "app.errorBody": "Vos tâches, notes et rappels sont enregistrés. Rechargez la fenêtre ; si l’erreur revient, écrivez-nous dans Paramètres → À propos.",
+  "app.errorReload": "Recharger la fenêtre",
   "account.welcome": "Votre espace personnel",
   "account.loadError": "Impossible d’ouvrir les comptes locaux. Réessayez. Vos données n’ont pas été supprimées.",
   "common.retry": "Réessayer",

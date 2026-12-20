@@ -1,6 +1,9 @@
 import type { Dictionary } from "./types";
 
 const ptAccount = {
+  "app.errorTitle": "Não foi possível mostrar a janela",
+  "app.errorBody": "Suas tarefas, notas e lembretes estão salvos. Recarregue a janela; se o erro voltar, escreva para nós em Configurações → Sobre.",
+  "app.errorReload": "Recarregar a janela",
   "account.welcome": "Seu espaço pessoal",
   "account.loadError": "Não foi possível abrir as contas locais. Tente novamente. Os seus dados não foram apagados.",
   "common.retry": "Tentar novamente",
