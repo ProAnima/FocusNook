@@ -19,6 +19,7 @@ mod plan_items;
 mod profiles;
 mod reminders;
 mod server_sync;
+mod setup_choice;
 mod shell;
 #[cfg(feature = "cloud-providers")]
 mod sync;
@@ -341,6 +342,7 @@ pub fn run() {
             commands::updates::cancel_update_download,
             commands::updates::install_update,
             commands::updates::open_update_download,
+            commands::install::read_setup_choice,
             commands::profiles::logout_account,
             commands::profiles::switch_active_profile,
             commands::plan_items::list_plan_items,

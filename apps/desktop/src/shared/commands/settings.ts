@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { load, type Store } from "@tauri-apps/plugin-store";
 import type { Locale, NoteFolderSort, Palette, ThemeMode } from "./types";
@@ -7,6 +8,18 @@ import type { Locale, NoteFolderSort, Palette, ThemeMode } from "./types";
  * them; tasks, notes, reminders and the account live elsewhere and stay.
  */
 export const PREFERENCE_KEYS = ["theme", "palette", "locale", "microphoneDeviceId", "noteFolderSort"] as const;
+
+/**
+ * The language picked in the Windows installer (`inst-handoff`); `writtenAt`
+ * (Unix seconds) tells one choice from the next.
+ */
+export type SetupChoice = { locale: Locale; writtenAt: number };
+
+/**
+ * The `writtenAt` of the last installer choice applied. Not a preference: a
+ * reset keeps it, so the same choice is not applied again.
+ */
+const SETUP_HANDOFF_KEY = "setupHandoff";
 
 let storePromise: Promise<Store> | null = null;
 
@@ -54,6 +67,18 @@ export const settingsCommands = {
   async setLocale(locale: Locale) {
     const store = await settingsStore();
     await store.set("locale", locale);
+  },
+  readSetupChoice(): Promise<SetupChoice | null> {
+    return invoke<SetupChoice | null>("read_setup_choice");
+  },
+  async getSetupHandoff(): Promise<number | null> {
+    const store = await settingsStore();
+    const value = await store.get<number>(SETUP_HANDOFF_KEY);
+    return typeof value === "number" ? value : null;
+  },
+  async setSetupHandoff(writtenAt: number) {
+    const store = await settingsStore();
+    await store.set(SETUP_HANDOFF_KEY, writtenAt);
   },
   async getMicrophoneDeviceId(): Promise<string | null> {
     const store = await settingsStore();
