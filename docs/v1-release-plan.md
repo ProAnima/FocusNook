@@ -69,6 +69,19 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   feedback, uncut reminder countdowns, whole tab labels at the default 380 px
   window. Checked in the Vite preview only. Open: eight of ten locales miss
   100-118 strings each and fall back to English.
+- Settings data rules (brand `set-data`, branch `feat/settings-data-gaps`):
+  Privacy has «Выгрузить мои данные» (JSON + decrypted voice recordings into a
+  new folder in Downloads, format in [data-export.md](data-export.md)) and the
+  VDS account deletion, moved there from Account; Advanced has «Сбросить
+  настройки» with a confirmation (preferences, autostart, theme and language
+  back to "as in the system"; data and account untouched; nothing needs a
+  restart). Checked by Vitest/`cargo test` and in the Vite preview. **Not yet
+  checked** in a real `desktop.exe` run (export to the real Downloads folder,
+  autostart off after reset) or on Android (Downloads may be unavailable; the
+  export then falls back to the app data folder). Still open: no folder
+  picker, no local-data deletion in Privacy for a profile without a sync
+  account, and the first-run language default is still Russian rather than
+  the system language (`set-defaults`, together with `set-first-run`).
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the

@@ -3,9 +3,14 @@ import { commands } from "../../shared/commands";
 import { useLocale } from "../../shared/useLocale";
 import { runWithUpdateDraftGuard, useUpdateDraftGuard } from "../../shared/useUpdateDraftGuard";
 
-type Props = { refreshKey: number; onConnectionChange: () => void };
+type Props = { refreshKey?: number; onConnectionChange?: () => void };
 
-export function ServerAccountDeletion({ refreshKey, onConnectionChange }: Props) {
+/**
+ * Deleting the sync account and its server data (brand rule set-data: under
+ * Privacy). Shown only while an account is connected; the password is the
+ * confirmation.
+ */
+export function ServerAccountDeletion({ refreshKey = 0, onConnectionChange }: Props) {
   const { t } = useLocale();
   const [available, setAvailable] = useState(false);
   const [password, setPassword] = useState("");
@@ -33,7 +38,7 @@ export function ServerAccountDeletion({ refreshKey, onConnectionChange }: Props)
       await runWithUpdateDraftGuard(() => commands.serverSync.deleteAccount(password));
       setAvailable(false);
       setPassword("");
-      onConnectionChange();
+      onConnectionChange?.();
     } catch {
       setError(true);
     } finally {
@@ -43,7 +48,7 @@ export function ServerAccountDeletion({ refreshKey, onConnectionChange }: Props)
 
   if (!available) return null;
   return (
-    <details className="server-sync-advanced">
+    <details className="pa-row server-sync-advanced privacy-delete">
       <summary>{t("settings.syncServerDelete")}</summary>
       <div className="server-account-delete">
         <p className="settings-hint">{t("settings.syncServerDeleteHint")}</p>
