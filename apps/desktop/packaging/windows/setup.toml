@@ -1,0 +1,167 @@
+# FocusNook for Windows: the product manifest of ProAnima Setup, the studio's shared installer
+# (proanima-brand/setup; its README describes every field). scripts/windows-setup.mjs bakes this
+# file into the installer and packs the app into it (ADR 0020).
+
+schema = 1
+id = "focusnook"
+name = "FocusNook"
+# No service, driver or firewall rule: per user, no administrator rights (inst-scope).
+scope = "user"
+# The name the Tauri NSIS installer used: the autostart value and the updater point at it.
+main_exe = "focusnook-desktop.exe"
+# The app's menu order, in the brand's language codes (pt -> pt-BR, zh -> zh-Hans).
+languages = ["ru", "en", "es", "de", "fr", "pt-BR", "zh-Hans", "ja", "ko", "hi"]
+icon = "../../src-tauri/icons/icon.ico"
+tile = "../../src-tauri/icons/icon.png"
+
+[theme]
+palette = "proanima"
+mode = "system"
+
+[tagline]
+ru = "План на день, заметки и напоминания в маленьком окне поверх работы."
+en = "Your day plan, notes and reminders in a small window over your work."
+es = "Tu plan del día, notas y recordatorios en una ventana pequeña sobre tu trabajo."
+de = "Tagesplan, Notizen und Erinnerungen in einem kleinen Fenster über deiner Arbeit."
+fr = "Votre plan de la journée, vos notes et vos rappels dans une petite fenêtre au-dessus de votre travail."
+pt-BR = "Seu plano do dia, notas e lembretes em uma janela pequena sobre o seu trabalho."
+zh-Hans = "当天计划、笔记和提醒，都在工作界面上方的小窗口里。"
+ja = "一日の予定、メモ、リマインダーを作業画面の上の小さなウィンドウに。"
+ko = "하루 계획, 메모, 알림을 작업 화면 위 작은 창에서."
+hi = "दिन की योजना, नोट्स और रिमाइंडर — आपके काम के ऊपर एक छोटी विंडो में।"
+
+[[point]]
+icon = "circle-check"
+[point.text]
+ru = "Задачи на сегодня и перенос незаконченного"
+en = "Today's tasks, with unfinished ones carried over"
+es = "Las tareas de hoy y lo pendiente pasa al día siguiente"
+de = "Aufgaben für heute, Unerledigtes wird übertragen"
+fr = "Les tâches du jour, l’inachevé reporté"
+pt-BR = "Tarefas de hoje, com o que ficou pendente levado adiante"
+zh-Hans = "今天的任务，未完成的自动顺延"
+ja = "今日のタスクと、終わらなかったものの持ち越し"
+ko = "오늘의 할 일, 끝내지 못한 일은 이어서"
+hi = "आज के काम, अधूरे काम आगे बढ़ते हैं"
+
+[[point]]
+icon = "notepad-text"
+[point.text]
+ru = "Заметки текстом и голосом"
+en = "Notes in text and voice"
+es = "Notas de texto y de voz"
+de = "Notizen als Text und Sprache"
+fr = "Des notes écrites et vocales"
+pt-BR = "Notas em texto e voz"
+zh-Hans = "文字和语音笔记"
+ja = "テキストと音声のメモ"
+ko = "텍스트와 음성 메모"
+hi = "लिखित और आवाज़ वाले नोट्स"
+
+[[point]]
+icon = "bell"
+[point.text]
+ru = "Напоминания, которые не пропустить"
+en = "Reminders you won’t miss"
+es = "Recordatorios que no se te pasarán"
+de = "Erinnerungen, die du nicht verpasst"
+fr = "Des rappels impossibles à manquer"
+pt-BR = "Lembretes que você não vai perder"
+zh-Hans = "不会错过的提醒"
+ja = "見逃さないリマインダー"
+ko = "놓치지 않는 알림"
+hi = "रिमाइंडर जो छूटेंगे नहीं"
+
+[[point]]
+icon = "lock"
+[point.text]
+ru = "Данные зашифрованы, синхронизация с телефоном по желанию"
+en = "Encrypted data, sync with your phone if you want it"
+es = "Datos cifrados y sincronización con el móvil si la quieres"
+de = "Verschlüsselte Daten, Synchronisierung mit dem Handy nach Wunsch"
+fr = "Données chiffrées, synchronisation avec le téléphone si vous le souhaitez"
+pt-BR = "Dados criptografados e sincronização com o celular, se você quiser"
+zh-Hans = "数据加密，可按需与手机同步"
+ja = "データは暗号化、スマートフォンとの同期は必要なときだけ"
+ko = "데이터는 암호화되고, 원하면 휴대폰과 동기화"
+hi = "डेटा एन्क्रिप्टेड, चाहें तो फ़ोन के साथ सिंक"
+
+[finish]
+ru = "Откройте FocusNook и добавьте первую задачу на сегодня."
+en = "Open FocusNook and add your first task for today."
+es = "Abre FocusNook y añade tu primera tarea de hoy."
+de = "Öffne FocusNook und füge deine erste Aufgabe für heute hinzu."
+fr = "Ouvrez FocusNook et ajoutez votre première tâche du jour."
+pt-BR = "Abra o FocusNook e adicione sua primeira tarefa de hoje."
+zh-Hans = "打开 FocusNook，添加今天的第一项任务。"
+ja = "FocusNook を開いて、今日の最初のタスクを追加してください。"
+ko = "FocusNook을 열고 오늘의 첫 할 일을 추가하세요."
+hi = "FocusNook खोलें और आज का पहला काम जोड़ें।"
+
+# A silent update (the app's updater) must not bring back a shortcut the person removed.
+[[toggle]]
+id = "desktop"
+default = true
+silent = "keep"
+
+# The window closes the way its close button does; whatever is left (the tray, a reminder
+# window) is ended. Tasks and notes are in SQLite transactions, so an end mid-write loses
+# nothing that was saved.
+[[stop]]
+type = "close_window"
+class = "Tauri Window"
+titles = ["FocusNook"]
+timeout_ms = 10000
+
+[[stop]]
+type = "end_processes"
+names = ["focusnook-desktop.exe"]
+grace_ms = 3000
+timeout_ms = 15000
+
+[[shortcut]]
+where = "startmenu"
+name = "FocusNook"
+target = '{dir}\focusnook-desktop.exe'
+
+[[shortcut]]
+where = "desktop"
+name = "FocusNook"
+target = '{dir}\focusnook-desktop.exe'
+toggle = "desktop"
+
+# Same key as the Tauri NSIS installer of 0.1.x: ProAnima Setup finds that copy as its own,
+# says "Update" and keeps its folder (%LOCALAPPDATA%\FocusNook) and the data (inst-migrate).
+[uninstall]
+key = "FocusNook"
+exe = "uninstall.exe"
+whole_dir = true
+
+# "Start with Windows" is a setting of the app (tauri-plugin-autostart, value named after the
+# product); removing the app removes the value too.
+[[uninstall.registry]]
+root = "HKCU"
+key = 'Software\Microsoft\Windows\CurrentVersion\Run'
+name = "FocusNook"
+
+[[uninstall.registry]]
+root = "HKCU"
+key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+name = "FocusNook"
+
+# The encrypted vaults, recordings and settings (Roaming) and the window's cache and logs
+# (Local). Off by default: the person may come back or need help recovering.
+[uninstall.data]
+dirs = ['{appdata}\com.proanima.focusnook', '{localappdata}\com.proanima.focusnook']
+
+[uninstall.data.hint]
+ru = "Задачи, заметки и записи, которые не синхронизированы с сервером, пропадут. Синхронизированные останутся в вашем аккаунте."
+en = "Tasks, notes and recordings that are not synced to the server will be lost. Synced ones stay in your account."
+es = "Se perderán las tareas, notas y grabaciones que no estén sincronizadas con el servidor. Las sincronizadas se quedan en tu cuenta."
+de = "Aufgaben, Notizen und Aufnahmen, die nicht mit dem Server synchronisiert sind, gehen verloren. Synchronisierte bleiben in deinem Konto."
+fr = "Les tâches, notes et enregistrements non synchronisés avec le serveur seront perdus. Ceux qui sont synchronisés restent dans votre compte."
+pt-BR = "Tarefas, notas e gravações que não foram sincronizadas com o servidor serão perdidas. As sincronizadas continuam na sua conta."
+zh-Hans = "未与服务器同步的任务、笔记和录音将会丢失。已同步的内容会保留在你的账户中。"
+ja = "サーバーと同期していないタスク、メモ、録音は失われます。同期済みのものはアカウントに残ります。"
+ko = "서버와 동기화되지 않은 할 일, 메모, 녹음은 사라집니다. 동기화된 항목은 계정에 남습니다."
+hi = "जो काम, नोट्स और रिकॉर्डिंग सर्वर से सिंक नहीं हैं, वे मिट जाएँगे। सिंक किए गए आपके खाते में रहेंगे।"

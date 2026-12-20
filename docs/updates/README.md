@@ -128,12 +128,14 @@ it is checked again while Windows denies write/delete sharing. Startup/retry
 cache cleanup only removes this feature's flat UUID `.part`/`.exe` files.
 Vaults, profile registries, OS key storage, DB migrations and sync are not touched.
 
-The Windows installer is per-user NSIS, launched with `/P /UPDATE /R`, matching
-[Tauri's passive update flags](https://github.com/tauri-apps/plugins-workspace/blob/v2/plugins/updater/src/updater.rs).
+The Windows installer is per-user ProAnima Setup, the studio's shared installer
+([ADR 0020](../adr/0020-windows-installer-proanima-setup.md)), launched with
+`/P /UPDATE /R` (Tauri's passive update flags, which ProAnima Setup honors:
+no window, the same folder, the app restarted).
 Only successful process creation leads to `app.exit(0)`. Spawn/hash failures
-leave the app running. The existing NSIS preserve-app-data hook is explicitly
-retained in `tauri.updates.conf.json`. No uninstall/clear/rollback operation is
-issued. A bad migration in a future signed release still requires release QA;
+leave the app running. An update never touches the app data: ProAnima Setup
+removes it only from its uninstall window, by a switch that is off by default.
+No uninstall/clear/rollback operation is issued. A bad migration in a future signed release still requires release QA;
 the updater cannot undo application-schema migrations.
 
 One work lock rejects concurrent checks/downloads/installs. Status/progress use
@@ -168,12 +170,13 @@ From `apps/desktop`, after the parent aligns version files to 0.1.17:
 
 ```powershell
 ./scripts/updates/build-windows.ps1
-./scripts/updates/new-candidate.ps1 -WindowsInstaller <actual-nsis-exe> -OutputDirectory <fresh-candidate-directory>
+./scripts/updates/new-candidate.ps1 -WindowsInstaller <FocusNook-Setup-version.exe> -OutputDirectory <fresh-candidate-directory>
 ```
 
-The build script uses `src-tauri/tauri.updates.conf.json`, requires a valid public-key configuration
-and existing signer, and preserves per-user install mode and vault hook.
-It does not modify versions. `new-candidate.ps1` verifies the NSIS ProductVersion,
+The build script requires a valid public-key configuration and existing signer,
+builds the app with `tauri build --no-bundle` and packs it with
+`scripts/windows-setup.mjs` (per-user ProAnima Setup).
+It does not modify versions. `new-candidate.ps1` verifies the installer ProductVersion,
 copies real artifacts, creates the expiring inner payload, signs the copied
 packages/payload, verifies all signatures against the FocusNook public key using
 minisign, then assembles `latest.json`. A wrong signer or changed package fails

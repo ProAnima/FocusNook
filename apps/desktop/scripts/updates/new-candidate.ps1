@@ -18,7 +18,7 @@ $desktop = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../.."))
 $version = (Get-Content -LiteralPath (Join-Path $desktop "package.json") -Raw -Encoding utf8 | ConvertFrom-Json).version
 $installer = (Resolve-Path -LiteralPath $WindowsInstaller).Path
 $productVersion = (Get-Item -LiteralPath $installer).VersionInfo.ProductVersion
-if ($productVersion -ne $version) { throw "NSIS ProductVersion must match the release version." }
+if ($productVersion -ne $version) { throw "Installer ProductVersion must match the release version." }
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if ($AndroidApk) {
     if ($AndroidExpectedCertificateSha256 -notmatch '^[A-Fa-f0-9]{64}$' -or $PreviousAndroidVersionCode -lt 1) {

@@ -17,6 +17,13 @@ instead of a blank window. Record, checks and what is not verified:
 [releases/2026-12-20-0.1.23-v1-candidate.md](releases/2026-12-20-0.1.23-v1-candidate.md).
 It becomes 1.0.0 only after the blockers below close.
 
+The Windows installer is now ProAnima Setup, the brand's shared installer, in
+place of Tauri's NSIS ([ADR 0020](adr/0020-windows-installer-proanima-setup.md)):
+one branded window, per-user, an update of a 0.1.x copy in place, the language
+handed to the app, data kept on uninstall by default. Checked in the installer's
+sandbox and by window shots; **not yet checked** live over the owner's 0.1.22,
+and neither the installer nor the app is Authenticode-signed (`inst-sign`).
+
 ## Blockers (must close before v1 ships)
 
 1. **Owner/legal inputs and permanent Android signing identity**:

@@ -130,7 +130,7 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | Модуль | Назначение |
 |---|---|
 | `lib.rs`, `main.rs` | Тонкий bootstrap: объявления модулей, `AppState`, инициализация логирования, `run()` с `setup()` и `generate_handler!`. |
-| `commands/` | Обработчики `#[tauri::command]` по областям — как `shared/commands/` на фронтенде: `profiles`, `plan_items`, `notes`, `reminders`, `diagnostics`, `data_export`, `overlay`; `mod.rs` — общие хелперы (`trigger_server_sync`, `audio_dir`). Исключение — команды синхронизации: они живут в `server_sync/` рядом со своим протоколом. |
+| `commands/` | Обработчики `#[tauri::command]` по областям — как `shared/commands/` на фронтенде: `profiles`, `plan_items`, `notes`, `reminders`, `diagnostics`, `data_export`, `overlay`, `install`; `mod.rs` — общие хелперы (`trigger_server_sync`, `audio_dir`). Исключение — команды синхронизации: они живут в `server_sync/` рядом со своим протоколом. |
 | `shell.rs` | Нативная оболочка окна: слой always-on-top, трей, глобальная горячая клавиша, слежение за положением окна. |
 | `db/`, `profiles/` | SQLite-хранилища профилей, ключ vault в OS-хранилище, миграции, SQLCipher; реестр профилей и аккаунтов. |
 | `plan_items.rs`, `notes.rs`, `reminders.rs` | Доменные операции задач дня, заметок и напоминаний. |
@@ -143,6 +143,7 @@ ResizeObserver: если вместе не помещаются, кнопки с
 | `android_vault_key.rs` | Ключ vault в Android Keystore (на десктопе — заглушка с той же сигнатурой). |
 | `os_keyring.rs` | Единственная точка открытия записей OS keyring (ключи vault, учётные данные VDS, refresh-токены). В юнит-тестах — хранилище в памяти процесса: `cargo test` не пишет в Credential Manager разработчика (кроме одного smoke-теста, который убирает свою запись). Старые тестовые записи — `scripts/remove-test-keyring-entries.ps1`. |
 | `diagnostics.rs` | Экспорт диагностики без пользовательского содержимого. |
+| `setup_choice.rs` | Язык, выбранный в установщике Windows (`setup-choice.json` рядом с exe, правило бренда `inst-handoff`): чтение и проверка, команда `commands/install.rs`. Применяет его один раз окно — `shared/startupLocale.ts`. Установщик — ProAnima Setup бренда: манифест `packaging/windows/setup.toml`, сборка `scripts/windows-setup.mjs` ([ADR 0020](adr/0020-windows-installer-proanima-setup.md)). |
 | `data_export/` | «Выгрузить мои данные»: задачи, папки, заметки и напоминания активного профиля в JSON и расшифрованные голосовые записи в `audio/` (`rows.rs` — строки формата, `tests.rs`). Формат — [data-export.md](data-export.md). |
 | `config.rs` | Локальный `sync_providers.json`: эндпоинт VDS (`server.endpoint`, по умолчанию `https://focus.proanima.net`); OAuth-учётки Google/Yandex читаются только фичей `cloud-providers`. |
 | `alarms.rs` | Системные будильники напоминаний (плагин reminder-alarm): постановка, отмена, восстановление после перезагрузки на Android. |

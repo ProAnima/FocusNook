@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+// Packs the built app into the Windows installer with ProAnima Setup, the studio's shared
+// installer (brand rule `inst-source`, proanima-brand/setup; ADR 0020). Result:
+// <target>/release/bundle/setup/FocusNook-Setup-<version>.exe. What it does for FocusNook is
+// written in packaging/windows/setup.toml.
+//
+//   npm run tauri build -- --no-bundle
+//   node scripts/windows-setup.mjs [--brand <proanima-brand checkout>]
+//
+// The brand checkout is --brand, else PROANIMA_BRAND, else proanima-brand next to the
+// repository's main checkout. ProAnima Setup is taken from it at the pinned commit below with `git archive`,
+// so the checkout may be on any branch and is never changed. Cargo's target folder is
+// CARGO_TARGET_DIR, else src-tauri/target.
+
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Brand 2.13.31: ProAnima Setup with the installer rules for every product. Moving the pin is
+// a change of its own (ADR 0020).
+const SETUP_COMMIT = "edb095a20b2f4f16055648ee33f6783f50a4af74";
+
+const app = join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const flag = args.indexOf("--brand");
+// Next to the main checkout, also when this runs in a git worktree of it.
+const commonGit = execFileSync("git", ["-C", app, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim();
+const brand = resolve(
+  flag >= 0 ? (args[flag + 1] ?? "") : process.env.PROANIMA_BRAND || join(dirname(commonGit), "..", "proanima-brand"),
+);
+if (!existsSync(join(brand, ".git"))) {
+  throw new Error(`proanima-brand was not found at ${brand}: pass --brand <path> or set PROANIMA_BRAND`);
+}
+
+const { version } = JSON.parse(readFileSync(join(app, "src-tauri", "tauri.conf.json"), "utf8"));
+const target = resolve(process.env.CARGO_TARGET_DIR || join(app, "src-tauri", "target"));
+const release = join(target, "release");
+const work = join(target, "proanima-setup");
+
+// The pinned setup/ only: a later brand commit never changes a FocusNook installer silently.
+const source = join(work, "source");
+rmSync(source, { recursive: true, force: true });
+mkdirSync(source, { recursive: true });
+const archive = join(work, "setup.tar");
+execFileSync("git", ["-C", brand, "archive", "--format=tar", "-o", archive, SETUP_COMMIT, "setup"], { stdio: "inherit" });
+// A relative name: GNU tar (Git for Windows) reads "D:" in a path as a remote host.
+execFileSync("tar", ["-xf", "../setup.tar"], { cwd: source, stdio: "inherit" });
+
+// What goes into the install folder.
+const stage = join(work, "stage");
+rmSync(stage, { recursive: true, force: true });
+mkdirSync(stage, { recursive: true });
+const exe = join(release, "focusnook-desktop.exe");
+if (!existsSync(exe)) throw new Error(`${exe} is missing: run \`npm run tauri build -- --no-bundle\` first`);
+copyFileSync(exe, join(stage, "focusnook-desktop.exe"));
+
+// ProAnima Setup with FocusNook built in: the manifest, its icon, the version and the year.
+execFileSync(
+  "cargo",
+  ["build", "--release", "--locked", "--manifest-path", join(source, "setup", "Cargo.toml"), "--target-dir", join(work, "target")],
+  {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      PROANIMA_SETUP_MANIFEST: join(app, "packaging", "windows", "setup.toml"),
+      PROANIMA_SETUP_VERSION: version,
+      PROANIMA_SETUP_YEAR: String(new Date().getUTCFullYear()),
+    },
+  },
+);
+
+const out = join(release, "bundle", "setup", `FocusNook-Setup-${version}.exe`);
+mkdirSync(dirname(out), { recursive: true });
+rmSync(out, { force: true });
+execFileSync(join(work, "target", "release", "proanima-setup.exe"), ["--pack", out, stage], { stdio: "inherit" });
+console.log(`${out} (${(statSync(out).size / 1048576).toFixed(1)} MB)`);
