@@ -35,10 +35,20 @@ export const BRAND_NAMES = {
   copyright: (year: number) => `© ${year} ProAnima Studio`,
 } as const;
 
-const SITE_LANGUAGES: readonly Locale[] = ["en", "ru", "es", "zh"];
+/**
+ * The studio site's path segment for each app language (about-links). The site
+ * speaks every brand language; its Brazilian Portuguese lives under `pt-br`.
+ */
+const SITE_LANGUAGE: Record<Locale, string> = {
+  ru: "ru", en: "en", es: "es", de: "de", fr: "fr", pt: "pt-br", zh: "zh", ja: "ja", ko: "ko", hi: "hi",
+};
 
-/** The product page on the studio site, in the interface language when the site has it. */
+/** The product page on the studio site, in the interface language. */
 export function productSiteUrl(locale: Locale): string {
-  const lang = SITE_LANGUAGES.includes(locale) ? locale : "en";
-  return `https://proanima.net/${lang}/products/focusnook/`;
+  return `https://proanima.net/${SITE_LANGUAGE[locale]}/products/focusnook/`;
+}
+
+/** The studio's legal page (terms of use) on the site, in the interface language (about-links). */
+export function legalUrl(locale: Locale): string {
+  return `https://proanima.net/${SITE_LANGUAGE[locale]}/terms/`;
 }

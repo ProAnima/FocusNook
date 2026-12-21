@@ -52,4 +52,11 @@ describe("useAbout", () => {
     result.current.openSite();
     expect(openUrl).toHaveBeenCalledWith("https://proanima.net/ru/products/focusnook/");
   });
+
+  it("opens the studio's legal page in the interface language", () => {
+    version.mockResolvedValue("0.1.22");
+    const { result } = renderHook(() => useAbout());
+    result.current.openLegal();
+    expect(openUrl).toHaveBeenCalledWith("https://proanima.net/ru/terms/");
+  });
 });

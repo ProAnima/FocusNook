@@ -1,6 +1,6 @@
 # ProAnima Brand in FocusNook
 
-Copies of the studio brand, version **2.13.22** (`proanima-brand`, commit `06f21196`).
+Copies of the studio brand, version **2.13.31** (`proanima-brand`, commit `edb095a2`).
 They are generated there; do not edit them here. To update, copy the same files
 from a newer brand checkout and run the gates.
 
