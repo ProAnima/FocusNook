@@ -155,3 +155,75 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+  windows-installer:
+    # The installer is ProAnima Setup from the private proanima-brand (ADR 0020). Without its
+    # read token (PROANIMA_BRAND_TOKEN; a fork's pull request) the job only warns.
+    runs-on: windows-latest
+    env:
+      HAS_BRAND_TOKEN: ${{ secrets.PROANIMA_BRAND_TOKEN != '' }}
+    defaults:
+      run:
+        working-directory: apps/desktop
+        shell: pwsh
+    steps:
+      - name: Warn without the brand token
+        if: env.HAS_BRAND_TOKEN != 'true'
+        working-directory: .
+        run: |
+          Write-Output "::warning::PROANIMA_BRAND_TOKEN is not set: the Windows installer was not built."
+      - uses: actions/checkout@v4
+        if: env.HAS_BRAND_TOKEN == 'true'
+      - name: Read the brand pin
+        id: pin
+        if: env.HAS_BRAND_TOKEN == 'true'
+        run: |
+          $pin = (Select-String -LiteralPath scripts/windows-setup.mjs -Pattern '^const SETUP_COMMIT = "([0-9a-f]{40})";').Matches.Groups[1].Value
+          if (-not $pin) { throw "SETUP_COMMIT was not found in scripts/windows-setup.mjs." }
+          "commit=$pin" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        if: env.HAS_BRAND_TOKEN == 'true'
+        with:
+          repository: ProAnima/proanima-brand
+          ref: ${{ steps.pin.outputs.commit }}
+          token: ${{ secrets.PROANIMA_BRAND_TOKEN }}
+          path: proanima-brand
+          persist-credentials: false
+          sparse-checkout: setup
+      - uses: actions/setup-node@v4
+        if: env.HAS_BRAND_TOKEN == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        if: env.HAS_BRAND_TOKEN == 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: env.HAS_BRAND_TOKEN == 'true'
+        with:
+          workspaces: apps/desktop/src-tauri
+      - if: env.HAS_BRAND_TOKEN == 'true'
+        run: npm ci
+      - name: Build the app and pack the unsigned installer
+        if: env.HAS_BRAND_TOKEN == 'true'
+        run: |
+          npx tauri build --no-bundle
+          if ($LASTEXITCODE) { throw "The app build failed." }
+          node scripts/windows-setup.mjs --brand ../../proanima-brand
+          if ($LASTEXITCODE) { throw "Packing the installer failed." }
+      # A silent install and uninstall in the installer's sandbox: files go to a folder of the
+      # runner, registry writes to a test key, nothing is started.
+      - name: Install and uninstall in the sandbox
+        if: env.HAS_BRAND_TOKEN == 'true'
+        run: |
+          $setup = @(Get-ChildItem src-tauri/target/release/bundle/setup -File -Filter "FocusNook-Setup-*.exe")
+          if ($setup.Count -ne 1) { throw "Expected exactly one installer." }
+          if ((Get-AuthenticodeSignature -LiteralPath $setup[0].FullName).Status -ne 'NotSigned') { throw "CI installers must be unsigned." }
+          $env:PROANIMA_SETUP_SANDBOX = Join-Path $env:RUNNER_TEMP "setup-sandbox"
+          $dir = Join-Path $env:RUNNER_TEMP "FocusNook"
+          & $setup[0].FullName --silent --dir $dir | Out-Host
+          if ($LASTEXITCODE) { throw "The silent install failed." }
+          foreach ($file in "focusnook-desktop.exe", "uninstall.exe") {
+            if (-not (Test-Path -LiteralPath (Join-Path $dir $file))) { throw "The install lacks $file." }
+          }
+          & (Join-Path $dir "uninstall.exe") --uninstall --silent | Out-Host
+          if ($LASTEXITCODE -or (Test-Path -LiteralPath (Join-Path $dir "focusnook-desktop.exe"))) { throw "The silent uninstall failed." }

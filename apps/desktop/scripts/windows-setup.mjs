@@ -8,9 +8,10 @@
 //   node scripts/windows-setup.mjs [--brand <proanima-brand checkout>]
 //
 // The brand checkout is --brand, else PROANIMA_BRAND, else proanima-brand next to the
-// repository's main checkout. ProAnima Setup is taken from it at the pinned commit below with `git archive`,
-// so the checkout may be on any branch and is never changed. Cargo's target folder is
-// CARGO_TARGET_DIR, else src-tauri/target.
+// repository's main checkout. ProAnima Setup is taken from it at the pinned commit below (with
+// `git archive` unless the checkout is at the pin), so it may be on any branch and is never
+// changed. Cargo's target folder is CARGO_TARGET_DIR, else src-tauri/target. CI checks out the
+// brand at SETUP_COMMIT read from this file (.github/workflows/ci.yml, job windows-installer).
 
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -39,13 +40,18 @@ const release = join(target, "release");
 const work = join(target, "proanima-setup");
 
 // The pinned setup/ only: a later brand commit never changes a FocusNook installer silently.
-const source = join(work, "source");
-rmSync(source, { recursive: true, force: true });
-mkdirSync(source, { recursive: true });
-const archive = join(work, "setup.tar");
-execFileSync("git", ["-C", brand, "archive", "--format=tar", "-o", archive, SETUP_COMMIT, "setup"], { stdio: "inherit" });
-// A relative name: GNU tar (Git for Windows) reads "D:" in a path as a remote host.
-execFileSync("tar", ["-xf", "../setup.tar"], { cwd: source, stdio: "inherit" });
+// A checkout already at the pin with setup/ untouched (CI) is used as it is.
+const git = (...a) => execFileSync("git", ["-C", brand, ...a], { encoding: "utf8" }).trim();
+let setup = join(brand, "setup");
+if (git("rev-parse", "HEAD") !== SETUP_COMMIT || git("status", "--porcelain", "--", "setup") !== "") {
+  const source = join(work, "source");
+  rmSync(source, { recursive: true, force: true });
+  mkdirSync(source, { recursive: true });
+  git("archive", "--format=tar", "-o", join(work, "setup.tar"), SETUP_COMMIT, "setup");
+  // A relative name: GNU tar (Git for Windows) reads "D:" in a path as a remote host.
+  execFileSync("tar", ["-xf", "../setup.tar"], { cwd: source, stdio: "inherit" });
+  setup = join(source, "setup");
+}
 
 // What goes into the install folder.
 const stage = join(work, "stage");
@@ -58,7 +64,7 @@ copyFileSync(exe, join(stage, "focusnook-desktop.exe"));
 // ProAnima Setup with FocusNook built in: the manifest, its icon, the version and the year.
 execFileSync(
   "cargo",
-  ["build", "--release", "--locked", "--manifest-path", join(source, "setup", "Cargo.toml"), "--target-dir", join(work, "target")],
+  ["build", "--release", "--locked", "--manifest-path", join(setup, "Cargo.toml"), "--target-dir", join(work, "target")],
   {
     stdio: "inherit",
     env: {
