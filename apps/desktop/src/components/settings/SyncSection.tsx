@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { KeyRound, ShieldCheck } from "lucide-react";
 import { useLocale } from "../../shared/useLocale";
 import { AccountSyncToggle } from "./AccountSyncToggle";
-import { ServerAccountDeletion } from "./ServerAccountDeletion";
 import { SyncReadinessCard } from "./SyncReadinessCard";
 
 export function SyncSection() {
@@ -11,7 +10,7 @@ export function SyncSection() {
   const refreshConnection = useCallback(() => setRefreshKey((value) => value + 1), []);
   return (
     // Shown under its own "Sync" tab: the switch comes first, explanations and the local
-    // journal below, account deletion last.
+    // journal below. Account deletion lives under Privacy (brand rule set-data).
     <div className="settings-group" role="group" aria-label={t("settings.sync")}>
       <AccountSyncToggle refreshKey={refreshKey} onConnectionChange={refreshConnection} />
       <div className="account-sync-summary">
@@ -22,7 +21,6 @@ export function SyncSection() {
         </div>
       </div>
       <SyncReadinessCard />
-      <ServerAccountDeletion refreshKey={refreshKey} onConnectionChange={refreshConnection} />
       {/* Google Drive/Yandex Disk адаптеры отключены от UI на v1 (VDS-only,
           см. docs/v1-release-plan.md) — Rust/plugin-код остаётся в дереве
           за Cargo-фичей `cloud-providers`, провайдеры отсюда не подключаются. */}

@@ -9,6 +9,24 @@ This file is the working checklist behind the summary in
 [README.md#roadmap](../README.md#roadmap). Update it as items close instead of
 letting it drift the way the old Iteration 0-3 roadmap did.
 
+## Current candidate
+
+**0.1.23** (2026-12-20) is the first v1 release candidate: brand polish,
+settings by the brand data rules, all ten languages complete, an error screen
+instead of a blank window. Record, checks and what is not verified:
+[releases/2026-12-20-0.1.23-v1-candidate.md](releases/2026-12-20-0.1.23-v1-candidate.md).
+It becomes 1.0.0 only after the blockers below close.
+
+The Windows installer is now ProAnima Setup, the brand's shared installer, in
+place of Tauri's NSIS ([ADR 0020](adr/0020-windows-installer-proanima-setup.md)):
+one branded window, per-user, an update of a 0.1.x copy in place, the language
+handed to the app, data kept on uninstall by default. Checked in the installer's
+sandbox and by window shots; **not yet checked** live over the owner's 0.1.22,
+and neither the installer nor the app is Authenticode-signed (`inst-sign`). CI
+job `windows-installer` builds it and installs/uninstalls it in the sandbox once
+the repository has the `PROANIMA_BRAND_TOKEN` secret (read access to
+`proanima-brand`); until then it only warns.
+
 ## Blockers (must close before v1 ships)
 
 1. **Owner/legal inputs and permanent Android signing identity**:
@@ -63,6 +81,29 @@ letting it drift the way the old Iteration 0-3 roadmap did.
   14 px card radius, folder rail) or on an Android device (status and
   navigation bar insets on Android 15+; `MainActivity` does not call
   `enableEdgeToEdge()` yet). Brand gaps still open are listed in the PR.
+  Polish on top (branch `feat/brand-ui-polish`): dates and months in sentence
+  case, a compact calendar popover, drawn checkmarks, a word for deferred
+  items, "2 из 4" counters, the core dot for update progress, brand press
+  feedback, uncut reminder countdowns, whole tab labels at the default 380 px
+  window. Checked in the Vite preview only. All ten locales now carry every
+  string (branch `feat/l10n-fill-locales`; a missing key fails `tsc` and the
+  locale test). The de, es, fr, pt, zh, ja, ko and hi strings added there are
+  machine translations: **not yet reviewed by native speakers**, and the
+  privacy and consent strings also need a legal read.
+- Settings data rules (brand `set-data`, branch `feat/settings-data-gaps`):
+  Privacy has «Выгрузить мои данные» (JSON + decrypted voice recordings into a
+  new folder in Downloads, format in [data-export.md](data-export.md)) and the
+  VDS account deletion, moved there from Account; Advanced has «Сбросить
+  настройки» with a confirmation (preferences, autostart, theme and language
+  back to "as in the system"; data and account untouched; nothing needs a
+  restart). Checked by Vitest/`cargo test` and in the Vite preview. **Not yet
+  checked** in a real `desktop.exe` run (export to the real Downloads folder,
+  autostart off after reset) or on Android (Downloads may be unavailable; the
+  export then falls back to the app data folder). Still open: no folder
+  picker, no local-data deletion in Privacy for a profile without a sync
+  account, and no first-run tour (`set-first-run`). The first-run language is
+  the system language (`set-defaults`, 0.1.23), unless the installer handed
+  over another one.
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the

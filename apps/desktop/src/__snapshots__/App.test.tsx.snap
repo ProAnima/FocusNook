@@ -165,9 +165,11 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
         class="tabs "
       >
         <button
+          aria-current="page"
           aria-label="День"
           class="tab tab-active"
           title="День"
+          type="button"
         >
           <svg
             aria-hidden="true"
@@ -225,6 +227,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
           aria-label="Заметки"
           class="tab "
           title="Заметки"
+          type="button"
         >
           <svg
             aria-hidden="true"
@@ -266,6 +269,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
           aria-label="Напоминания"
           class="tab "
           title="Напоминания"
+          type="button"
         >
           <svg
             aria-hidden="true"
@@ -318,9 +322,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
               <span
                 class="day-count"
               >
-                0
-                /
-                0
+                0 из 0
               </span>
             </div>
             <div
@@ -491,7 +493,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
               />
             </svg>
             <input
-              placeholder="Добавить дело..."
+              placeholder="Добавить дело…"
               value=""
             />
           </form>
@@ -611,9 +613,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
             <span
               class="day-count"
             >
-              0
-              /
-              0
+              0 из 0
             </span>
           </div>
           <div
@@ -784,7 +784,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
             />
           </svg>
           <input
-            placeholder="Добавить дело..."
+            placeholder="Добавить дело…"
             value=""
           />
         </form>
@@ -794,9 +794,11 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
       class="tabs bottom-nav"
     >
       <button
+        aria-current="page"
         aria-label="День"
         class="tab tab-active"
         title="День"
+        type="button"
       >
         <svg
           aria-hidden="true"
@@ -854,6 +856,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
         aria-label="Заметки"
         class="tab "
         title="Заметки"
+        type="button"
       >
         <svg
           aria-hidden="true"
@@ -895,6 +898,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
         aria-label="Напоминания"
         class="tab "
         title="Напоминания"
+        type="button"
       >
         <svg
           aria-hidden="true"
@@ -930,6 +934,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
         aria-label="Настройки"
         class="tab "
         title="Настройки"
+        type="button"
       >
         <svg
           aria-hidden="true"

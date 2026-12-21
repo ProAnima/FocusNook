@@ -21,3 +21,4 @@
 | [0010](0010-assistant-contract-codegen.md) | Контракты ассистента: JSON Schema → TypeScript (`json-schema-to-typescript`) и Rust (`typify`) | Принято |
 | [0011](0011-shared-crate-planner-sync.md) | Общий крейт `planner-sync` (HLC, протокол `/v1/*`): path-зависимость без Cargo workspace | Принято |
 | [0012](0012-sync-key-hierarchy.md) | Ключи синхронизации: пароль не уходит на сервер, ключ данных случайный и обёрнут | Принято |
+| [0020](0020-windows-installer-proanima-setup.md) | Установщик Windows — ProAnima Setup бренда вместо NSIS от Tauri | Принято |

@@ -1,8 +1,8 @@
+import { useState } from "react";
 import {
   CalendarClock,
   CalendarPlus,
   CalendarRange,
-  Check,
   ListChecks,
   Percent,
   Pencil,
@@ -12,6 +12,7 @@ import type { PlanItem } from "../shared/commands";
 import { useHoldToConfirm } from "../shared/useHoldToConfirm";
 import { useLocale } from "../shared/useLocale";
 import { usePlanItemLayout } from "../shared/usePlanItemLayout";
+import { DrawnCheck } from "./DrawnCheck";
 import { EmptyState } from "./EmptyState";
 
 export interface PlanItemActions {
@@ -88,15 +89,25 @@ export function PlanItemRow({ item, actions }: { item: PlanItem; actions: PlanIt
   const { t } = useLocale();
   const deleteHold = useHoldToConfirm(() => actions.onDelete(item.id));
   const { rowRef, measureRef, stacked } = usePlanItemLayout(item.title, item.status);
+  // A mark that was there when the row appeared is shown drawn; one ticked
+  // here draws in. Unticking clears the flag, so a later tick draws too.
+  const [doneOnMount, setDoneOnMount] = useState(item.status === "done");
+  if (doneOnMount && item.status !== "done") setDoneOnMount(false);
   return (
     <li ref={rowRef} className={`plan-item status-${item.status} ${stacked ? "is-actions-stacked" : ""} ${item.isLongRunning ? "is-long-running" : ""} ${deleteHold.holding ? "is-delete-holding" : ""}`}>
       <button className="plan-checkbox" type="button" onClick={() => actions.onToggleDone(item.id)} aria-label={item.status === "done" ? t("day.markUndone") : t("day.markDone")}>
-        {item.status === "done" && <Check size={12} />}
+        {item.status === "done" && <DrawnCheck size={12} still={doneOnMount} />}
       </button>
       <button className="plan-title" type="button" onClick={() => actions.onOpenDetails(item)} aria-label={item.title}>
         <span className="plan-title-measure" ref={measureRef} data-title={item.title} aria-hidden="true" />
         {item.title}
       </button>
+      {item.status === "deferred" && (
+        <span className="plan-tag">
+          <CalendarClock size={12} aria-hidden="true" />
+          {t("day.deferredTag")}
+        </span>
+      )}
       {item.status === "partial" && (
         <button className="plan-progress" type="button" onClick={() => actions.onCycleProgress(item.id)} title={t("day.changeProgress")}>
           {item.progressPercent}%

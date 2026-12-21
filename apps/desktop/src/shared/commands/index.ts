@@ -6,6 +6,7 @@ import { notesCommands } from "./notes";
 import { remindersCommands } from "./reminders";
 import { settingsCommands } from "./settings";
 import { diagnosticsCommands } from "./diagnostics";
+import { dataExportCommands } from "./dataExport";
 import { syncCommands } from "./sync";
 import { serverSyncCommands } from "./serverSync";
 import { legalCommands } from "./legal";
@@ -14,6 +15,7 @@ import { updatesCommands } from "./updates";
 import { appCommands } from "./app";
 
 export * from "./types";
+export type { DataExportSummary } from "./dataExport";
 
 // Components call this instead of `invoke`/plugin APIs directly (раздел 12 ТЗ).
 export const commands = {
@@ -24,6 +26,7 @@ export const commands = {
   reminders: remindersCommands,
   settings: settingsCommands,
   diagnostics: diagnosticsCommands,
+  dataExport: dataExportCommands,
   sync: syncCommands,
   serverSync: serverSyncCommands,
   legal: legalCommands,

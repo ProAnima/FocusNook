@@ -70,7 +70,8 @@ scoped client update change. No such deployment is needed to provision 204 now.
 
 1. Parent aligns all version files and Android versionCode, integrates the draft
    guard, and completes full application gates. Keep the permanent Android
-   certificate, existing app id and per-user Windows NSIS mode.
+   certificate, existing app id and per-user Windows install (ProAnima Setup,
+   ADR 0020).
 2. Load the protected **FocusNook** signing identity/password into the Tauri
    signing environment on the release host. Never commit them or print their
    values. The tracked `updates.pub` supplies the public key reproducibly.

@@ -223,3 +223,15 @@ textarea {
   gap: 4px;
 }
 
+
+/* The whole-window error screen (AppErrorBoundary): an opaque card so it
+   reads on a transparent window too. */
+.app-error {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--pa-space-4);
+  box-sizing: border-box;
+  background: var(--pa-surface-1);
+  color: var(--pa-ink);
+}

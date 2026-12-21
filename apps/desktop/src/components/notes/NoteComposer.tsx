@@ -41,7 +41,7 @@ export function NoteComposer({
           placeholder={t("notes.newPlaceholder")}
           value={draft}
           onChange={(event) => onDraftChange(event.target.value)}
-          rows={2}
+          rows={1}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             if (event.shiftKey) return;

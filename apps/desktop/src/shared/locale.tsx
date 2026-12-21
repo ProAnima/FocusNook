@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { commands, type Locale } from "./commands";
 import { LocaleContext } from "./locale-context";
+import { startupLocale } from "./startupLocale";
 import { LOCALES, translate } from "./translations";
 
 const DEFAULT_LOCALE: Locale = "ru";
@@ -18,10 +19,9 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (preview) return;
     let cancelled = false;
-    commands.settings
-      .getLocale()
-      .then((saved) => {
-        if (!cancelled && saved) setLocaleState(saved);
+    startupLocale()
+      .then((start) => {
+        if (!cancelled) setLocaleState(start);
       })
       .catch(() => {
         // Вне Tauri (browser-preview) язык не сохраняется — остаёмся на дефолтном.

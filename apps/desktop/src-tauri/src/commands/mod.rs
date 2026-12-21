@@ -1,5 +1,7 @@
+pub(crate) mod data_export;
 pub(crate) mod diagnostics;
 pub(crate) mod feedback;
+pub(crate) mod install;
 pub(crate) mod notes;
 pub(crate) mod overlay;
 pub(crate) mod plan_items;

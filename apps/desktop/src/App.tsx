@@ -9,6 +9,7 @@ import {
 import { commands, isAlertWindow, type FolderRailSide } from "./shared/commands";
 import { ThemeProvider } from "./shared/theme";
 import { LocaleProvider } from "./shared/locale";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { useLayerToggle, type ShortcutInfo } from "./shared/useLayerToggle";
 import { useDesktopCursorPassthrough } from "./shared/useDesktopCursorPassthrough";
 import { useLiveBackgroundPointer } from "./shared/useLiveBackgroundPointer";
@@ -274,7 +275,9 @@ function Shell() {
 export default function App() {
   return (
     <LocaleProvider>
-      <ThemeProvider>{isAlertWindow() ? <ReminderAlert /> : <UpdateProvider><Shell /></UpdateProvider>}</ThemeProvider>
+      <AppErrorBoundary>
+        <ThemeProvider>{isAlertWindow() ? <ReminderAlert /> : <UpdateProvider><Shell /></UpdateProvider>}</ThemeProvider>
+      </AppErrorBoundary>
     </LocaleProvider>
   );
 }

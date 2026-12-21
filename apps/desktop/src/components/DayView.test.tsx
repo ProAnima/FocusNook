@@ -56,7 +56,7 @@ describe("DayView", () => {
     render(<DayView />);
 
     expect(await screen.findByText("Проверить рендер")).toBeInTheDocument();
-    expect(screen.getByText("1/2")).toBeInTheDocument();
+    expect(screen.getByText("1 из 2")).toBeInTheDocument();
     expect(list).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
   });
 
@@ -87,7 +87,7 @@ describe("DayView", () => {
     render(<DayView />);
 
     await screen.findByText("На сегодня пока ничего не запланировано");
-    await user.type(screen.getByPlaceholderText("Добавить дело..."), "Новое дело{Enter}");
+    await user.type(screen.getByPlaceholderText("Добавить дело…"), "Новое дело{Enter}");
 
     expect(create).toHaveBeenCalledWith("Новое дело", expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
     expect(await screen.findByText("Новое дело")).toBeInTheDocument();
@@ -102,7 +102,37 @@ describe("DayView", () => {
     await user.click(await screen.findByRole("button", { name: "Отметить выполненным" }));
 
     expect(toggleDone).toHaveBeenCalledWith("1");
-    expect(await screen.findByText("1/1")).toBeInTheDocument();
+    expect(await screen.findByText("1 из 1")).toBeInTheDocument();
+  });
+
+  it("draws the checkmark only when it is ticked here", async () => {
+    list.mockResolvedValue([item(), item({ id: "2", title: "Готово", status: "done" })]);
+    toggleDone.mockImplementation(async (id: string) => item({ id, status: id === "1" ? "done" : "open" }));
+    const user = userEvent.setup();
+    const { container } = render(<DayView />);
+
+    // Done before the list appeared: shown drawn, no animation on load.
+    await screen.findByText("Готово");
+    expect(container.querySelectorAll(".drawn-check.is-still")).toHaveLength(1);
+
+    await user.click(screen.getByRole("button", { name: "Отметить выполненным" }));
+    await screen.findByText("2 из 2");
+    expect(container.querySelectorAll(".drawn-check:not(.is-still)")).toHaveLength(1);
+
+    // Unticked and ticked again, the old mark draws in as well.
+    await user.click(screen.getAllByRole("button", { name: "Отметить невыполненным" })[1]);
+    await screen.findByText("1 из 2");
+    toggleDone.mockImplementation(async (id: string) => item({ id, status: "done" }));
+    await user.click(screen.getByRole("button", { name: "Отметить выполненным" }));
+    await screen.findByText("2 из 2");
+    expect(container.querySelectorAll(".drawn-check.is-still")).toHaveLength(0);
+  });
+
+  it("names a deferred item with a word, not colour alone", async () => {
+    list.mockResolvedValue([item({ status: "deferred" })]);
+    render(<DayView />);
+
+    expect(await screen.findByText("Отложено")).toBeInTheDocument();
   });
 
   it("steps progress forward when the partial button is clicked", async () => {
@@ -126,7 +156,7 @@ describe("DayView", () => {
     await user.click(await screen.findByText("75%"));
 
     expect(cycleProgress).toHaveBeenCalledWith("1");
-    expect(await screen.findByText("1/1")).toBeInTheDocument();
+    expect(await screen.findByText("1 из 1")).toBeInTheDocument();
   });
 
   it("defers an item and can bring it back", async () => {
@@ -178,7 +208,7 @@ describe("DayView", () => {
 
     const group = await screen.findByRole("region", { name: "Протяжённые" });
     expect(within(group).getByText("Большой проект")).toBeInTheDocument();
-    expect(screen.getByText("0/1")).toBeInTheDocument();
+    expect(screen.getByText("0 из 1")).toBeInTheDocument();
     expect(within(group).queryByTitle("Перенести на следующий день")).not.toBeInTheDocument();
 
     await user.click(screen.getByTitle("Следующий день"));
@@ -186,7 +216,7 @@ describe("DayView", () => {
     await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
     expect(screen.getByText("Большой проект")).toBeInTheDocument();
     expect(screen.queryByText("Дело дня")).not.toBeInTheDocument();
-    expect(screen.getByText("0/0")).toBeInTheDocument();
+    expect(screen.getByText("0 из 0")).toBeInTheDocument();
   });
 
   it("removes a global task from a day when its long-running marker is cleared", async () => {

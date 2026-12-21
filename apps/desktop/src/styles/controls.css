@@ -25,4 +25,12 @@ input, textarea, select { accent-color: var(--pa-accent); }
 .settings-group { gap: var(--pa-space-2); }
 .plan-item, .note-item, .reminder-item { background-color: var(--reading-surface); }
 
+/* Brand press (80 ms): buttons settle to --pa-press-scale (0.98), square icon
+   buttons to 0.92. Hover changes colour only, nothing lifts. */
+:is(.icon-button, .tab, .day-today-button, .plan-progress, .quick-add button) {
+  transition-property: background-color, color, border-color, transform;
+}
+:is(.tab, .day-today-button, .plan-progress):active:not(:disabled) { transform: scale(var(--pa-press-scale)); }
+.icon-button:active:not(:disabled) { transform: scale(0.92); }
+
 /* Reduced motion: see styles/tokens.css. */

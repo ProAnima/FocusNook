@@ -7,16 +7,19 @@ mod blob_crypto;
 mod cloud_sync;
 mod commands;
 mod config;
+mod data_export;
 mod db;
 mod diagnostics;
 mod feedback;
 mod notes;
 #[cfg(feature = "cloud-providers")]
 mod oauth;
+mod os_keyring;
 mod plan_items;
 mod profiles;
 mod reminders;
 mod server_sync;
+mod setup_choice;
 mod shell;
 #[cfg(feature = "cloud-providers")]
 mod sync;
@@ -339,6 +342,7 @@ pub fn run() {
             commands::updates::cancel_update_download,
             commands::updates::install_update,
             commands::updates::open_update_download,
+            commands::install::read_setup_choice,
             commands::profiles::logout_account,
             commands::profiles::switch_active_profile,
             commands::plan_items::list_plan_items,
@@ -364,6 +368,7 @@ pub fn run() {
             commands::notes::create_audio_note,
             commands::notes::get_note_audio,
             commands::notes::delete_note,
+            commands::data_export::export_user_data,
             commands::diagnostics::export_diagnostics,
             commands::diagnostics::sync_readiness_status,
             commands::reminders::list_reminders,

@@ -16,7 +16,7 @@ class CandidateTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix="focusnook-package-test-")
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
-        self.windows = self.root / "FocusNook_0.1.17_x64-setup.exe"
+        self.windows = self.root / "FocusNook-Setup-0.1.17.exe"
         self.windows.write_bytes(b"MZ synthetic test package")
         self.android = self.root / "FocusNook_0.1.17.apk"
         self.android.write_bytes(b"synthetic APK")

@@ -283,6 +283,16 @@ npm run build
 npm run tauri build
 ```
 
+On Windows `tauri build` produces only the exe. The installer is ProAnima Setup,
+the studio's shared one, built from the `proanima-brand` checkout at a pinned
+commit ([ADR 0020](docs/adr/0020-windows-installer-proanima-setup.md)):
+
+```powershell
+cd apps/desktop
+npx tauri build --no-bundle
+node scripts/windows-setup.mjs   # -> target/release/bundle/setup/FocusNook-Setup-<version>.exe
+```
+
 ## Verification
 
 Before considering a change ready, run everything with one command:

@@ -122,7 +122,7 @@ describe("App layout snapshots", () => {
     expect(screen.queryByRole("button", { name: "Убрать с переднего плана" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Настройки" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Закрыть" })).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Добавить дело...")).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Добавить дело…")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Выйти из Zen Mode" }));
     expect(await screen.findByText("На сегодня пока ничего не запланировано")).toBeInTheDocument();
   });

@@ -24,7 +24,9 @@ export function TabBar<K extends string>({
       {tabs.map(({ key, label, icon: Icon }) => (
         <button
           key={key}
+          type="button"
           className={`tab ${active === key ? "tab-active" : ""}`}
+          aria-current={active === key ? "page" : undefined}
           aria-label={label}
           title={label}
           onClick={() => onSelect(key)}

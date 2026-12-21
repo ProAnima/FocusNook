@@ -100,8 +100,7 @@ pub(super) fn normalize_token(raw: &str) -> Result<String, String> {
 
 #[cfg(not(target_os = "android"))]
 fn entry(profile_id: &str) -> Result<keyring::Entry, String> {
-    keyring::Entry::new(SERVER_SYNC_KEYRING_SERVICE, &keyring_user(profile_id))
-        .map_err(|e| e.to_string())
+    crate::os_keyring::entry(SERVER_SYNC_KEYRING_SERVICE, &keyring_user(profile_id))
 }
 
 pub(super) fn store_credentials(
