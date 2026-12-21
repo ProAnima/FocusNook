@@ -65,6 +65,16 @@ describe("startupLocale", () => {
     expect(settings.setSetupHandoff).not.toHaveBeenCalled();
   });
 
+  it("starts in the system language until one is saved, without saving it", async () => {
+    settings.readSetupChoice.mockResolvedValue(null);
+    settings.getLocale.mockResolvedValue(null);
+    await expect(startupLocale(() => "ko")).resolves.toBe("ko");
+    expect(settings.setLocale).not.toHaveBeenCalled();
+
+    settings.getLocale.mockResolvedValue("fr");
+    await expect(startupLocale(() => "ko")).resolves.toBe("fr");
+  });
+
   it("does not apply a choice it could not record", async () => {
     settings.readSetupChoice.mockResolvedValue(CHOICE);
     settings.setSetupHandoff.mockRejectedValue(new Error("store"));

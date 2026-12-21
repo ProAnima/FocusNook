@@ -20,8 +20,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     if (preview) return;
     let cancelled = false;
     startupLocale()
-      .then((saved) => {
-        if (!cancelled && saved) setLocaleState(saved);
+      .then((start) => {
+        if (!cancelled) setLocaleState(start);
       })
       .catch(() => {
         // Вне Tauri (browser-preview) язык не сохраняется — остаёмся на дефолтном.
