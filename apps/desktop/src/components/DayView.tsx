@@ -53,7 +53,7 @@ function DayHeader({
   const { t, locale } = useLocale();
   const today = todayDateKey();
   return (
-    <div className="day-header">
+    <div className="day-header" data-tour="day">
       <div className="day-date-block">
         <span className="day-date">{formatDayLabel(selectedDate, locale)}</span>
         <span className="day-count">
@@ -189,7 +189,7 @@ export function DayView() {
       )}
 
       {renaming && <PlanItemRenameDialog key={renaming.id} item={renaming} onSave={plan.rename} onClose={() => setRenaming(null)} />}
-      <form className="quick-add" onSubmit={handleSubmit}>
+      <form className="quick-add" onSubmit={handleSubmit} data-tour="add">
         <Plus size={14} />
         <input
           placeholder={t("day.addPlaceholder")}

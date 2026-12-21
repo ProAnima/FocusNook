@@ -100,10 +100,22 @@ the repository has the `PROANIMA_BRAND_TOKEN` secret (read access to
   checked** in a real `desktop.exe` run (export to the real Downloads folder,
   autostart off after reset) or on Android (Downloads may be unavailable; the
   export then falls back to the app data folder). Still open: no folder
-  picker, no local-data deletion in Privacy for a profile without a sync
-  account, and no first-run tour (`set-first-run`). The first-run language is
-  the system language (`set-defaults`, 0.1.23), unless the installer handed
-  over another one.
+  picker and no local-data deletion in Privacy for a profile without a sync
+  account. The first-run language is the system language (`set-defaults`,
+  0.1.23), unless the installer handed over another one.
+- First-run tour (`set-first-run`): opens once on first launch, with no sign-up
+  and no paywall in front of it. It walks the main parts of the window one step
+  each: the day, quick add, notes, reminders, Zen Mode, «on top», settings
+  (8 steps on the desktop; 6 on the phone, which has no Zen and no «on top»).
+  It ends on a privacy card: FocusNook collects no statistics, so there is no
+  consent question. «Пропустить» and Esc are always there. Skipping or
+  finishing marks the tour done (`tour.firstRunDone` in the settings store, kept
+  by «Сбросить настройки»), and General → «Показать тур» runs it again. One tour,
+  so there is no `tours` setting (as in Sketchover). Checked by Vitest and in the
+  Vite preview (desktop and phone layouts, ru/en, dark/light, 380 px).
+  **Not yet checked** in a real `desktop.exe` run or on Android. The texts other
+  than ru and en are machine translations and still need a review by native
+  speakers.
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the

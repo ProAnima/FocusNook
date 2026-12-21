@@ -36,6 +36,9 @@ import { AccountWindowChrome } from "./components/AccountWindowChrome";
 import { AccountStartupError } from "./components/AccountStartupError";
 import { UpdateProvider } from "./components/updates/UpdateProvider";
 import { UpdateNotice } from "./components/updates/UpdateNotice";
+import { FirstRunTour } from "./components/tour/FirstRunTour";
+import { TourProvider } from "./shared/tour/TourProvider";
+import { useTourOpens } from "./shared/useTour";
 import "./App.css";
 
 type TabKey = "day" | "notes" | "reminders" | "settings";
@@ -98,6 +101,7 @@ function DesktopShell({ front, toggleLayer, shortcutInfo, theme, folderRailSide,
   const { activeProfileId, activeProfile, logout } = accounts;
   const mainTabs = useMainTabs();
   useSettingsShortcut(() => { if (zenMode) void toggleZen(); setShowSettings(true); });
+  useTourOpens(() => { if (zenMode) void toggleZen(); setShowSettings(false); setActiveTab("day"); });
 
   return (
     <div className={`desktop-stage${zenMode ? " is-zen" : ""}`} data-folder-rail-side={folderRailSide}>
@@ -197,6 +201,7 @@ function MobileShell({
   const mobileTabs = useMobileTabs();
   const activeLabel = mobileTabs.find((tab) => tab.key === activeTab)?.label ?? "";
   useSettingsShortcut(() => setActiveTab("settings"));
+  useTourOpens(() => setActiveTab("day"));
 
   return (
     <div className="overlay-shell mobile-shell">
@@ -258,17 +263,22 @@ function Shell() {
     );
     return isDesktop ? <AccountWindowChrome>{gate}</AccountWindowChrome> : gate;
   }
-  return isDesktop ? (
-    <DesktopShell
-      front={front}
-      toggleLayer={toggleLayer}
-      shortcutInfo={shortcutInfo}
-      theme={effective}
-      folderRailSide={folderRailSide}
-      accounts={accounts}
-    />
-  ) : (
-    <MobileShell shortcutInfo={shortcutInfo} theme={effective} accounts={accounts} />
+  return (
+    <TourProvider>
+      {isDesktop ? (
+        <DesktopShell
+          front={front}
+          toggleLayer={toggleLayer}
+          shortcutInfo={shortcutInfo}
+          theme={effective}
+          folderRailSide={folderRailSide}
+          accounts={accounts}
+        />
+      ) : (
+        <MobileShell shortcutInfo={shortcutInfo} theme={effective} accounts={accounts} />
+      )}
+      <FirstRunTour />
+    </TourProvider>
   );
 }
 
