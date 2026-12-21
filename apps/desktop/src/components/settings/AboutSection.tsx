@@ -6,7 +6,7 @@ import focusnookIcon from "../../brand/focusnook-small.svg";
 
 /**
  * About (brand rule about-content): icon, name, version, "by ProAnima",
- * copyright, links to the product page and privacy, "Copy details".
+ * copyright, links to the product page, privacy and the legal page, "Copy details".
  * Feedback sits under it in the same section (fb-entry).
  */
 export function AboutSection() {
@@ -29,6 +29,7 @@ export function AboutSection() {
         <div className="pa-row about-links">
           <button className="pa-btn pa-btn--ghost" type="button" onClick={about.openSite}>{b("about.site")}</button>
           <button className="pa-btn pa-btn--ghost" type="button" onClick={about.openPrivacy}>{b("about.privacy")}</button>
+          <button className="pa-btn pa-btn--ghost" type="button" onClick={about.openLegal}>{b("about.legal")}</button>
           <button className="pa-btn pa-btn--secondary" type="button" onClick={() => void about.copyDetails()}>
             {b("about.copy")}
           </button>

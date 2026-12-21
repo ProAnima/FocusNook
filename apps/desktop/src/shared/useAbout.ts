@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { commands } from "./commands";
 import { aboutDetails, describePlatform } from "./aboutDetails";
-import { productSiteUrl } from "./brandStrings";
+import { legalUrl, productSiteUrl } from "./brandStrings";
 import { useLocale } from "./useLocale";
 
 export type CopyState = "idle" | "copied" | "failed";
 
-/** Data and actions of the About section: version, links, "Copy details". */
+/** Data and actions of the About section: version, links (product, privacy, legal), "Copy details". */
 export function useAbout() {
   const { locale } = useLocale();
   const [version, setVersion] = useState<string | null>(null);
@@ -39,5 +39,6 @@ export function useAbout() {
     copyDetails,
     openSite: () => void commands.app.openUrl(productSiteUrl(locale)).catch(() => {}),
     openPrivacy: () => void commands.legal.openPrivacy().catch(() => {}),
+    openLegal: () => void commands.app.openUrl(legalUrl(locale)).catch(() => {}),
   };
 }
