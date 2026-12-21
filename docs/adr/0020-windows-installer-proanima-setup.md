@@ -51,7 +51,7 @@ ProAnima Setup — общий установщик студии: Rust, eframe, �
 
 ## Последствия
 
-- Для сборки нужен checkout `proanima-brand`: `--brand`, `PROANIMA_BRAND` или папка рядом с основным checkout. В CI понадобится токен чтения бренда, как у VDS Guardian (`PROANIMA_BRAND_TOKEN`); пока сборка установщика в CI не подключена.
+- Для сборки нужен checkout `proanima-brand`: `--brand`, `PROANIMA_BRAND` или папка рядом с основным checkout. В CI задача `windows-installer` берёт бренд на коммите `SETUP_COMMIT` из скрипта, собирает установщик и ставит и удаляет его в песочнице. Ей нужен секрет `PROANIMA_BRAND_TOKEN` (чтение `proanima-brand`), как у VDS Guardian; без него задача только предупреждает.
 - Установщик весит 12,0 МБ: сам ProAnima Setup (5,6 МБ, окно на eframe со шрифтами бренда; он же становится `uninstall.exe`) и архив zstd на 6,4 МБ (приложение — 22,3 МБ). NSIS 0.1.23 весил 6,1 МБ. Скачивание и обновление вдвое тяжелее; это цена единого окна бренда.
 - Подписи Authenticode нет ни у установщика, ни у приложения (`inst-sign`), как и прежде. Это пункт релиза, его делает владелец.
 - Проверено в песочнице ProAnima Setup (`PROANIMA_SETUP_SANDBOX`: папки, реестр и команды подменены):

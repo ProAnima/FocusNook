@@ -22,7 +22,10 @@ place of Tauri's NSIS ([ADR 0020](adr/0020-windows-installer-proanima-setup.md))
 one branded window, per-user, an update of a 0.1.x copy in place, the language
 handed to the app, data kept on uninstall by default. Checked in the installer's
 sandbox and by window shots; **not yet checked** live over the owner's 0.1.22,
-and neither the installer nor the app is Authenticode-signed (`inst-sign`).
+and neither the installer nor the app is Authenticode-signed (`inst-sign`). CI
+job `windows-installer` builds it and installs/uninstalls it in the sandbox once
+the repository has the `PROANIMA_BRAND_TOKEN` secret (read access to
+`proanima-brand`); until then it only warns.
 
 ## Blockers (must close before v1 ships)
 
@@ -98,8 +101,9 @@ and neither the installer nor the app is Authenticode-signed (`inst-sign`).
   autostart off after reset) or on Android (Downloads may be unavailable; the
   export then falls back to the app data folder). Still open: no folder
   picker, no local-data deletion in Privacy for a profile without a sync
-  account, and the first-run language default is still Russian rather than
-  the system language (`set-defaults`, together with `set-first-run`).
+  account, and no first-run tour (`set-first-run`). The first-run language is
+  the system language (`set-defaults`, 0.1.23), unless the installer handed
+  over another one.
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the
