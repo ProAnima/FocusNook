@@ -164,7 +164,9 @@ a deliberately designed signed bridge release; it is not implemented here.
 the owner's request with `tauri signer generate`. Its secret and password are on
 the release host beside the studio's other updater keys
 (`%USERPROFILE%\.tauri\focusnook-updater.key` and `focusnook-updater.password`),
-never in this repository; the owner keeps an offline copy. The key embedded up to
+never in this repository. The owner must keep an offline copy of the three
+`focusnook-updater.*` files (a password manager or an encrypted drive): without
+the secret no further update can be signed for copies that trust this key. The key embedded up to
 0.1.23 (`CAD9CC1CCEE7F7AB`) had no secret anyone held, so no update was ever signed
 with it and no bridge release is possible: a copy of 0.1.23 or earlier moves to
 0.1.24 by one manual install (its updater refuses the new signature, as it must),
