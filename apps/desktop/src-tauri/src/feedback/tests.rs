@@ -2,15 +2,15 @@ use super::*;
 
 #[test]
 fn validates_and_trims_only_the_explicit_fields() -> Result<(), FeedbackError> {
-    let input = Submission::new(
+    let input = form(
         "  Suggestion\nSecond line  ".into(),
         Some(" a@example.com ".into()),
     )?;
     assert_eq!(input.message, "Suggestion\nSecond line");
-    assert_eq!(input.reply_to.as_deref(), Some("a@example.com"));
-    assert!(Submission::new("Suggestion".into(), Some("  ".into()))?
-        .reply_to
-        .is_none());
+    assert_eq!(input.email, "a@example.com");
+    assert!(input.about.is_none(), "no version, system or language");
+    assert!(input.pictures.is_empty() && input.logs.is_empty());
+    assert_eq!(form("Suggestion".into(), Some("  ".into()))?.email, "");
     Ok(())
 }
 
@@ -23,12 +23,12 @@ fn validates_unicode_message_limits_and_control_characters() {
         "a\0b".into(),
     ] {
         assert!(matches!(
-            Submission::new(message, None),
+            form(message, None),
             Err(FeedbackError::InvalidMessage)
         ));
     }
-    assert!(Submission::new("🙂".repeat(4000), None).is_ok());
-    assert!(Submission::new("Line\r\nwith\ttab".into(), None).is_ok());
+    assert!(form("🙂".repeat(4000), None).is_ok());
+    assert!(form("Line\r\nwith\ttab".into(), None).is_ok());
 }
 
 #[test]
@@ -43,10 +43,12 @@ fn rejects_email_header_injection_and_invalid_addresses() {
         "a@-example.com",
         "a@ex ample.com",
     ] {
-        assert!(!valid_email(email));
+        assert!(matches!(
+            form("Suggestion".into(), Some(email.into())),
+            Err(FeedbackError::InvalidEmail)
+        ));
     }
-    assert!(valid_email("a+b@example.co.uk"));
-    assert!(!valid_email(&format!("{}@example.com", "a".repeat(65))));
+    assert!(form("Suggestion".into(), Some("a+b@example.co.uk".into())).is_ok());
 }
 
 #[test]
@@ -65,26 +67,66 @@ fn limiter_is_atomic_and_reopens_at_the_boundary() -> Result<(), FeedbackError> 
     reserve_attempt(&limiter, now + COOLDOWN)
 }
 
-#[test]
-fn multipart_is_text_only_and_contains_no_automatic_metadata() -> Result<(), FeedbackError> {
-    let input = Submission::new(
+type TestResult<T = ()> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
+type FormBody = std::thread::JoinHandle<Option<String>>;
+
+/// Answers the task request with 404 and the form with `status`; returns the form's body.
+fn stand(status: u16) -> TestResult<(String, FormBody)> {
+    let server = tiny_http::Server::http("127.0.0.1:0")?;
+    let base = format!("http://{}", server.server_addr());
+    let worker = std::thread::spawn(move || {
+        let task = server.recv_timeout(Duration::from_secs(5)).ok()??;
+        assert_eq!(task.url(), "/v1/focusnook/challenge");
+        task.respond(tiny_http::Response::empty(404)).ok()?;
+        let mut request = server.recv_timeout(Duration::from_secs(5)).ok()??;
+        assert_eq!(request.method(), &tiny_http::Method::Post);
+        assert_eq!(request.url(), "/v1/focusnook/feedback");
+        assert!(request
+            .headers()
+            .iter()
+            .all(|h| !h.field.equiv("authorization") && !h.field.equiv("user-agent")));
+        let mut body = String::new();
+        request.as_reader().read_to_string(&mut body).ok()?;
+        request
+            .respond(
+                tiny_http::Response::from_string("Untrusted relay error text")
+                    .with_status_code(status),
+            )
+            .ok()?;
+        Some(body)
+    });
+    Ok((base, worker))
+}
+
+async fn sent(status: u16, form: &Form) -> TestResult<(Result<(), FeedbackError>, String)> {
+    let (base, worker) = stand(status)?;
+    let hub = Hub::new("focusnook", "0").local(&base).ok_or("not local")?;
+    let result = send(&hub, form).await;
+    let body = worker.join().map_err(|_| "mock worker failed")?;
+    Ok((result, body.ok_or("no form")?))
+}
+
+#[tokio::test]
+async fn the_body_is_text_only_and_contains_no_automatic_metadata() -> TestResult {
+    let full = form(
         "Suggestion\nこんにちは".into(),
         Some("a@example.com".into()),
-    )?;
-    let (content_type, body) = transport::encoded_for_test(&input)?;
-    assert!(content_type.starts_with("multipart/form-data; boundary=focusnook-"));
+    )
+    .map_err(|_| "validation failed")?;
+    let (_, body) = sent(202, &full).await?;
     assert_eq!(body.matches("Content-Disposition:").count(), 2);
     assert!(body.contains("name=\"message\"\r\n\r\nSuggestion\nこんにちは\r\n"));
     assert!(body.contains("name=\"email\"\r\n\r\na@example.com\r\n"));
-    assert!(!body.contains("filename="));
-    let (_, anonymous) = transport::encoded_for_test(&Submission::new("Suggestion".into(), None)?)?;
-    assert_eq!(anonymous.matches("Content-Disposition:").count(), 1);
+    assert!(!body.contains("filename=") && !body.contains("name=\"meta\""));
+    let anonymous = form("Suggestion".into(), None).map_err(|_| "validation failed")?;
+    let (_, body) = sent(202, &anonymous).await?;
+    assert_eq!(body.matches("Content-Disposition:").count(), 1);
     Ok(())
 }
 
 #[tokio::test]
-async fn relay_statuses_are_typed_and_error_bodies_are_ignored(
-) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+async fn relay_statuses_are_typed_and_error_bodies_are_ignored() -> TestResult {
+    let input = form("Suggestion".into(), None).map_err(|_| "validation failed")?;
     for (status, expected) in [
         (202, Ok(())),
         (200, Err(FeedbackError::Failed)),
@@ -95,32 +137,7 @@ async fn relay_statuses_are_typed_and_error_bodies_are_ignored(
         (502, Err(FeedbackError::Failed)),
         (302, Err(FeedbackError::Failed)),
     ] {
-        let server = tiny_http::Server::http("127.0.0.1:0")?;
-        let url = format!("http://{}/v1/focusnook/feedback", server.server_addr());
-        let worker = std::thread::spawn(
-            move || -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-                let mut request = server
-                    .recv_timeout(Duration::from_secs(5))?
-                    .ok_or("no request")?;
-                assert_eq!(request.method(), &tiny_http::Method::Post);
-                let mut body = String::new();
-                request.as_reader().read_to_string(&mut body)?;
-                assert!(body.contains("name=\"message\""));
-                assert!(!body.contains("name=\"email\""));
-                assert!(request
-                    .headers()
-                    .iter()
-                    .all(|h| !h.field.equiv("authorization")));
-                request.respond(
-                    tiny_http::Response::from_string("Untrusted relay error text")
-                        .with_status_code(status),
-                )?;
-                Ok(())
-            },
-        );
-        let input = Submission::new("Suggestion".into(), None).map_err(|_| "validation failed")?;
-        assert_eq!(transport::send(&url, input).await, expected);
-        worker.join().map_err(|_| "mock worker failed")??;
+        assert_eq!(sent(status, &input).await?.0, expected, "{status}");
     }
     Ok(())
 }

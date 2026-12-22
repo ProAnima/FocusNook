@@ -1202,6 +1202,7 @@ dependencies = [
  "minisign-verify",
  "oauth2",
  "planner-sync",
+ "proanima-client",
  "reqwest 0.12.28",
  "rusqlite",
  "semver",
@@ -2996,6 +2997,16 @@ name = "precomputed-hash"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
+
+[[package]]
+name = "proanima-client"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "uuid",
+]
 
 [[package]]
 name = "proc-macro-crate"
