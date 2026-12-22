@@ -50,7 +50,10 @@ docs/                 планы, контракты, материалы для 
 результат commit для ручного восстановления. Ошибка загрузки профилей имеет отдельный экран повтора.
 
 Обратная связь: `settings/FeedbackSection` → `useFeedback` →
-`commands/feedback` → Rust `feedback/` (валидация, cooldown, HTTPS transport).
+`commands/feedback` → Rust `feedback/` (свои пределы, cooldown, HTTPS transport) →
+`src-tauri/client/` (пределы хаба, multipart, задача «отправляет человек», коды отказов):
+общее ядро студии, копия из ProAnima Brand. Его не правят, `client/check.mjs` сверяет файлы.
+Статистика этого ядра здесь не подключена.
 Почту доставляет отдельный ProAnima Hub; VDS-релей не получает открытый текст
 заметок. Обновления: `updates/UpdateProvider` монтируется один раз вне account
 gate; `useUpdates` → `commands/updates` → Rust `updates/` (подпись, манифест,

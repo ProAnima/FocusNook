@@ -1,15 +1,19 @@
 //! Voluntary, text-only feedback. This module has no access to profiles, sync,
 //! notes, tasks, account email, diagnostics or attachments. Never log its input
 //! or transport errors (SMTP/HTTP errors may contain private content).
+//!
+//! The form itself (hub limits, multipart, the hub's task, refusal codes) is the
+//! studio's client core in `client/`, a copy that is never edited here.
 #[cfg(test)]
 mod tests;
 mod transport;
 
+use proanima_client::feedback::{self, Form, Refused};
+use proanima_client::Hub;
 use serde::Serialize;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-const FEEDBACK_URL: &str = "https://hub.proanima.net/v1/focusnook/feedback";
 const MAX_MESSAGE_CHARS: usize = 4000;
 const COOLDOWN: Duration = Duration::from_secs(60);
 static LAST_ATTEMPT: Mutex<Option<Instant>> = Mutex::new(None);
@@ -24,55 +28,36 @@ pub(crate) enum FeedbackError {
     Failed,
 }
 
-pub(crate) struct Submission {
-    message: String,
-    reply_to: Option<String>,
-}
-
-impl Submission {
-    fn new(message: String, reply_to: Option<String>) -> Result<Self, FeedbackError> {
-        let message = message.trim().to_string();
-        if message.is_empty()
-            || message.chars().count() > MAX_MESSAGE_CHARS
-            || message
-                .chars()
-                .any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t'))
-        {
-            return Err(FeedbackError::InvalidMessage);
+impl From<Refused> for FeedbackError {
+    fn from(refused: Refused) -> Self {
+        match refused {
+            Refused::MessageRequired | Refused::MessageTooLong => Self::InvalidMessage,
+            Refused::EmailInvalid => Self::InvalidEmail,
+            Refused::RateLimited(_) => Self::RateLimited,
+            Refused::Unavailable => Self::Unavailable,
+            _ => Self::Failed,
         }
-        let reply_to = reply_to
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty());
-        if reply_to.as_deref().is_some_and(|s| !valid_email(s)) {
-            return Err(FeedbackError::InvalidEmail);
-        }
-        Ok(Self { message, reply_to })
     }
 }
 
-fn valid_email(value: &str) -> bool {
-    let Some((local, domain)) = value.split_once('@') else {
-        return false;
+/// Only what the person typed: `about` stays empty, because the form does not
+/// tell them about a version or a system going with the text.
+fn form(message: String, reply_to: Option<String>) -> Result<Form, FeedbackError> {
+    let form = Form {
+        message: message.trim().to_string(),
+        email: reply_to.unwrap_or_default().trim().to_string(),
+        ..Form::default()
     };
-    value.len() <= 254
-        && !local.is_empty()
-        && local.len() <= 64
-        && !local.starts_with('.')
-        && !local.ends_with('.')
-        && !local.contains("..")
-        && local
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || b".!#$%&'*+-/=?^_`{|}~".contains(&c))
-        && domain.contains('.')
-        && domain.split('.').all(|label| {
-            !label.is_empty()
-                && label.len() <= 63
-                && !label.starts_with('-')
-                && !label.ends_with('-')
-                && label
-                    .bytes()
-                    .all(|c| c.is_ascii_alphanumeric() || c == b'-')
-        })
+    if form.message.chars().count() > MAX_MESSAGE_CHARS
+        || form
+            .message
+            .chars()
+            .any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t'))
+    {
+        return Err(FeedbackError::InvalidMessage);
+    }
+    feedback::check(&form)?;
+    Ok(form)
 }
 
 fn reserve_attempt(limiter: &Mutex<Option<Instant>>, now: Instant) -> Result<(), FeedbackError> {
@@ -84,8 +69,14 @@ fn reserve_attempt(limiter: &Mutex<Option<Instant>>, now: Instant) -> Result<(),
     Ok(())
 }
 
+async fn send(hub: &Hub, form: &Form) -> Result<(), FeedbackError> {
+    let http = transport::Http::new()?;
+    feedback::send(hub, form, &http).await?;
+    Ok(())
+}
+
 pub(crate) async fn submit(message: String, reply_to: Option<String>) -> Result<(), FeedbackError> {
-    let submission = Submission::new(message, reply_to)?;
+    let form = form(message, reply_to)?;
     reserve_attempt(&LAST_ATTEMPT, Instant::now())?;
-    transport::send(FEEDBACK_URL, submission).await
+    send(&Hub::new("focusnook", env!("CARGO_PKG_VERSION")), &form).await
 }

@@ -118,6 +118,7 @@ if ($Only -contains "frontend") {
   $app = Join-Path $root "apps\desktop"
   Invoke-Step "frontend" "tsc --noEmit" $app { npx tsc --noEmit }
   Invoke-Step "frontend" "eslint" $app { npm run lint }
+  Invoke-Step "frontend" "client core copy" $app { node src-tauri/client/check.mjs }
   Invoke-Step "frontend" "vitest" $app { npm test }
   if ($Build) { Invoke-Step "frontend" "vite build" $app { npm run build } }
 }

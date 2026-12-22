@@ -1,0 +1,54 @@
+[
+  {
+    "text": "At: C:\\Users\\Ivan Petrov\\AppData\\x.rs:1 and C:\\users\\anna\\Videos\\a.mkv\n",
+    "clean": "At: C:\\Users\\<user>\\AppData\\x.rs:1 and C:\\users\\<user>\\Videos\\a.mkv\n"
+  },
+  {
+    "text": "home /home/olga/films and /Users/max/x",
+    "clean": "home /home/<user>/films and /Users/<user>/x"
+  },
+  {
+    "text": "home is /home/olga",
+    "clean": "home is /home/<user>"
+  },
+  {
+    "text": "папка C:\\Users\\Ян\\Музыка\\трек.mp3",
+    "clean": "папка C:\\Users\\<user>\\Музыка\\трек.mp3"
+  },
+  {
+    "text": "from ivan@example.com, twice",
+    "clean": "from …@…, twice"
+  },
+  {
+    "text": "GET https://user:pw@tracker.example/announce?passkey=abc123",
+    "clean": "GET https://tracker.example/…"
+  },
+  {
+    "text": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Film",
+    "clean": "magnet:…"
+  },
+  {
+    "text": "hash 0123456789abcdef0123456789abcdef01234567 done",
+    "clean": "hash … done"
+  },
+  {
+    "text": "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+    "clean": "Authorization: Bearer …"
+  },
+  {
+    "text": "password=hunter2 --token=abc mode=fast",
+    "clean": "password=… --token=… mode=fast"
+  },
+  {
+    "text": "{\"key\":\"AbCdEf0123456789AbCdEf0123\"}",
+    "clean": "{\"key\":\"…\"}"
+  },
+  {
+    "text": "At: src\\engine.rs:120\n   3: animadrop::engine::AppState::run_queue_with_a_long_name2\n",
+    "clean": "At: src\\engine.rs:120\n   3: animadrop::engine::AppState::run_queue_with_a_long_name2\n"
+  },
+  {
+    "text": "thread main panicked: index out of bounds: the len is 3 but the index is 7",
+    "clean": "thread main panicked: index out of bounds: the len is 3 but the index is 7"
+  }
+]

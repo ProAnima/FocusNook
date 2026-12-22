@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm run lint
+      - run: node src-tauri/client/check.mjs
       - run: npm test
       - run: npm run build
 
