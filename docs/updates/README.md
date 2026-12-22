@@ -160,6 +160,16 @@ the embedded key. Both packaging scripts use the same canonical fallback when
 the override is absent. Keep the same public key for subsequent releases. Key rotation requires
 a deliberately designed signed bridge release; it is not implemented here.
 
+**The key since 0.1.24** (2026-12-22): minisign key id `CBAC74EC8D132F29`, made at
+the owner's request with `tauri signer generate`. Its secret and password are on
+the release host beside the studio's other updater keys
+(`%USERPROFILE%\.tauri\focusnook-updater.key` and `focusnook-updater.password`),
+never in this repository; the owner keeps an offline copy. The key embedded up to
+0.1.23 (`CAD9CC1CCEE7F7AB`) had no secret anyone held, so no update was ever signed
+with it and no bridge release is possible: a copy of 0.1.23 or earlier moves to
+0.1.24 by one manual install (its updater refuses the new signature, as it must),
+and updates through Hub work from 0.1.24 on.
+
 Keep the matching secret in `TAURI_SIGNING_PRIVATE_KEY` or
 `TAURI_SIGNING_PRIVATE_KEY_PATH`, and its password in
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as needed. Tauri's signer reads these itself;
