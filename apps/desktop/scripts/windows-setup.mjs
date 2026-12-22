@@ -18,9 +18,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } f
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Brand 2.13.37: ProAnima Setup with the installer capabilities (manifest schema 2, components,
-// migration). Moving the pin is a change of its own (ADR 0020).
-const SETUP_COMMIT = "9f71eee6d53c5a2ccfec33f5a1d7dd285af13abd";
+// Brand 2.14.0: ProAnima Setup with the installer capabilities (manifest schema 2, components,
+// migration) and three window layouts. Moving the pin is a change of its own (ADR 0020).
+const SETUP_COMMIT = "9330e205cf64bfbcd7a63cc534cada35029dc1e1";
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);

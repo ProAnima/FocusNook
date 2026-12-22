@@ -14,6 +14,8 @@ main_exe = "focusnook-desktop.exe"
 languages = ["ru", "en", "es", "de", "fr", "pt-BR", "zh-Hans", "ja", "ko", "hi"]
 icon = "../../src-tauri/icons/icon.ico"
 tile = "../../src-tauri/icons/icon.png"
+# A folder and one switch: the narrow window in one column (inst-window).
+layout = "compact"
 
 # The brand gives FocusNook one palette, so the window offers none (inst-choices).
 [theme]
@@ -34,7 +36,7 @@ pt-BR = "Seu plano do dia, notas e lembretes em uma janela pequena sobre o seu t
 zh-Hans = "当天计划、笔记和提醒，都在工作界面上方的小窗口里。"
 ja = "一日の予定、メモ、リマインダーを作業画面の上の小さなウィンドウに。"
 ko = "하루 계획, 메모, 알림을 작업 화면 위 작은 창에서."
-hi = "दिन की योजना, नोट्स और रिमाइंडर — आपके काम के ऊपर एक छोटी विंडो में।"
+hi = "दिन की योजना, नोट्स और रिमाइंडर, आपके काम के ऊपर एक छोटी विंडो में।"
 
 [[point]]
 icon = "circle-check"
