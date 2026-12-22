@@ -26,12 +26,10 @@ and neither the installer nor the app is Authenticode-signed (`inst-sign`). Sinc
 2026-12-22 it is built from brand 2.13.37: manifest schema 2 (name, palette and
 publisher from the brand), a WebView2 check before installing (`inst-prereq`),
 and the leftover key of Tauri's NSIS removed on update (ADR 0020, addendum).
-CI job `windows-installer` builds it and installs/uninstalls it in the sandbox
-with the `PROANIMA_BRAND_TOKEN` secret (read access to `proanima-brand`). The
-secret was added on 2026-12-22, but GitHub refuses it with 403 when checking out
-`ProAnima/proanima-brand`, so the job fails until the token is replaced by one
-that can read that repository (a fine-grained token of the `ProAnima` account,
-that repository only, Contents: read-only).
+CI job `windows-installer` checks out the brand with the `PROANIMA_BRAND_TOKEN`
+secret (read access to `proanima-brand`, working since 2026-12-22), builds the
+installer and checks it in the sandbox: without WebView2 a silent install stops
+with exit code 4 and installs nothing; with it, install and uninstall succeed.
 
 ## Blockers (must close before v1 ships)
 
