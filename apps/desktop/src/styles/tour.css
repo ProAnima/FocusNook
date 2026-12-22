@@ -1,0 +1,49 @@
+/* First-run tour (brand rule set-first-run): a brand dialog card beside the part it describes. */
+
+.tour-card {
+  position: fixed;
+  left: var(--pa-space-2, 8px);
+  right: var(--pa-space-2, 8px);
+  z-index: 200;
+  width: auto;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 16px;
+  gap: 8px;
+}
+
+.tour-card--center {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tour-head,
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour-foot {
+  flex-wrap: wrap;
+}
+
+.tour-skip {
+  margin-right: -8px;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.tour-target {
+  outline: 2px solid var(--pa-accent);
+  outline-offset: 2px;
+  border-radius: var(--pa-radius-md);
+}
+
+.tour-foot .pa-dialog-actions {
+  margin-left: auto;
+}

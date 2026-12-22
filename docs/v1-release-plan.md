@@ -15,6 +15,9 @@ letting it drift the way the old Iteration 0-3 roadmap did.
 settings by the brand data rules, all ten languages complete, an error screen
 instead of a blank window. Record, checks and what is not verified:
 [releases/2026-12-20-0.1.23-v1-candidate.md](releases/2026-12-20-0.1.23-v1-candidate.md).
+Published 2026-12-21 as the GitHub pre-release
+[v0.1.23](https://github.com/ProAnima/FocusNook/releases/tag/v0.1.23)
+(Windows installer only; not offered through Hub or the in-app updater).
 It becomes 1.0.0 only after the blockers below close.
 
 The Windows installer is now ProAnima Setup, the brand's shared installer, in
@@ -26,12 +29,10 @@ and neither the installer nor the app is Authenticode-signed (`inst-sign`). Sinc
 2026-12-22 it is built from brand 2.13.37: manifest schema 2 (name, palette and
 publisher from the brand), a WebView2 check before installing (`inst-prereq`),
 and the leftover key of Tauri's NSIS removed on update (ADR 0020, addendum).
-CI job `windows-installer` builds it and installs/uninstalls it in the sandbox
-with the `PROANIMA_BRAND_TOKEN` secret (read access to `proanima-brand`). The
-secret was added on 2026-12-22, but GitHub refuses it with 403 when checking out
-`ProAnima/proanima-brand`, so the job fails until the token is replaced by one
-that can read that repository (a fine-grained token of the `ProAnima` account,
-that repository only, Contents: read-only).
+CI job `windows-installer` checks out the brand with the `PROANIMA_BRAND_TOKEN`
+secret (read access to `proanima-brand`, working since 2026-12-22), builds the
+installer and checks it in the sandbox: without WebView2 a silent install stops
+with exit code 4 and installs nothing; with it, install and uninstall succeed.
 
 ## Blockers (must close before v1 ships)
 
@@ -106,10 +107,22 @@ that repository only, Contents: read-only).
   checked** in a real `desktop.exe` run (export to the real Downloads folder,
   autostart off after reset) or on Android (Downloads may be unavailable; the
   export then falls back to the app data folder). Still open: no folder
-  picker, no local-data deletion in Privacy for a profile without a sync
-  account, and no first-run tour (`set-first-run`). The first-run language is
-  the system language (`set-defaults`, 0.1.23), unless the installer handed
-  over another one.
+  picker and no local-data deletion in Privacy for a profile without a sync
+  account. The first-run language is the system language (`set-defaults`,
+  0.1.23), unless the installer handed over another one.
+- First-run tour (`set-first-run`): opens once on first launch, with no sign-up
+  and no paywall in front of it. It walks the main parts of the window one step
+  each: the day, quick add, notes, reminders, Zen Mode, «on top», settings
+  (8 steps on the desktop; 6 on the phone, which has no Zen and no «on top»).
+  It ends on a privacy card: FocusNook collects no statistics, so there is no
+  consent question. «Пропустить» and Esc are always there. Skipping or
+  finishing marks the tour done (`tour.firstRunDone` in the settings store, kept
+  by «Сбросить настройки»), and General → «Показать тур» runs it again. One tour,
+  so there is no `tours` setting (as in Sketchover). Checked by Vitest and in the
+  Vite preview (desktop and phone layouts, ru/en, dark/light, 380 px).
+  **Not yet checked** in a real `desktop.exe` run or on Android. The texts other
+  than ru and en are machine translations and still need a review by native
+  speakers.
 - Quality gates are one command (`scripts/check.ps1`) and CI
   (`.github/workflows/ci.yml`, **not yet run on GitHub** — verify the first run).
   Desktop Rust uses leveled logging to a rotating file; the log file and the

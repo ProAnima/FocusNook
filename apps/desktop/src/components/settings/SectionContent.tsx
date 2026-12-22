@@ -17,6 +17,7 @@ import { FeedbackSection } from "./FeedbackSection";
 import { PrivacySection } from "./PrivacySection";
 import { AboutSection } from "./AboutSection";
 import { ResetSettingsRow } from "./ResetSettingsRow";
+import { TourRow } from "./TourRow";
 import type { SettingsSectionKey } from "./settingsSections";
 
 export type SectionContentProps = {
@@ -54,6 +55,7 @@ export function SectionContent({ section, shortcutInfo, isDesktop }: SectionCont
           <LanguageSection />
           {/* "Запускать вместе с Windows" не имеет смысла на телефоне. */}
           {isDesktop && <AutostartSection />}
+          <TourRow />
         </Group>
       );
     case "appearance":

@@ -15,5 +15,6 @@
 @import "./styles/mobile-polish.css";
 @import "./styles/accounts.css";
 @import "./styles/controls.css";
+@import "./styles/tour.css";
 
 @import "./components/settings/FeedbackSection.css";

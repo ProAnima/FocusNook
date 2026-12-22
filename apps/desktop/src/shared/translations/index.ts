@@ -8,22 +8,23 @@ import { ja } from "./ja";
 import { ko } from "./ko";
 import { pt } from "./pt";
 import { ru } from "./ru";
+import { TOUR_STRINGS } from "./tour";
 import type { TranslationKey } from "./types";
 import { zh } from "./zh";
 
 export type { TranslationKey } from "./types";
 
 const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = {
-  ru,
-  en,
-  es,
-  de,
-  fr,
-  pt,
-  zh,
-  ja,
-  ko,
-  hi,
+  ru: { ...ru, ...TOUR_STRINGS.ru },
+  en: { ...en, ...TOUR_STRINGS.en },
+  es: { ...es, ...TOUR_STRINGS.es },
+  de: { ...de, ...TOUR_STRINGS.de },
+  fr: { ...fr, ...TOUR_STRINGS.fr },
+  pt: { ...pt, ...TOUR_STRINGS.pt },
+  zh: { ...zh, ...TOUR_STRINGS.zh },
+  ja: { ...ja, ...TOUR_STRINGS.ja },
+  ko: { ...ko, ...TOUR_STRINGS.ko },
+  hi: { ...hi, ...TOUR_STRINGS.hi },
 };
 
 export const LOCALES: readonly Locale[] = ["ru", "en", "es", "de", "fr", "pt", "zh", "ja", "ko", "hi"];

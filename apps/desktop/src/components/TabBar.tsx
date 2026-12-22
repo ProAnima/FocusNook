@@ -27,6 +27,7 @@ export function TabBar<K extends string>({
           type="button"
           className={`tab ${active === key ? "tab-active" : ""}`}
           aria-current={active === key ? "page" : undefined}
+          data-tour={`tab-${key}`}
           aria-label={label}
           title={label}
           onClick={() => onSelect(key)}
