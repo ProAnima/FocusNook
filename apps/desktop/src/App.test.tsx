@@ -71,6 +71,9 @@ vi.mock("./shared/commands", () => {
         setMicrophoneDeviceId: reject,
         getNoteFolderSort: () => Promise.resolve("recent"),
         setNoteFolderSort: reject,
+        // The first-run tour is done: the layout snapshots show the window alone.
+        getTourDone: () => Promise.resolve(true),
+        setTourDone: reject,
       },
       diagnostics: { export: reject },
       updates: {

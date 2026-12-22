@@ -43,6 +43,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
             aria-label="Включить Zen Mode"
             aria-pressed="false"
             class="icon-button "
+            data-tour="zen"
             title="Включить Zen Mode"
           >
             <svg
@@ -81,6 +82,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
             aria-label="Убрать с переднего плана"
             aria-pressed="true"
             class="icon-button is-active"
+            data-tour="pin"
             title="Убрать с переднего плана"
           >
             <svg
@@ -108,6 +110,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
             aria-label="Настройки"
             aria-pressed="false"
             class="icon-button "
+            data-tour="settings"
             title="Настройки"
           >
             <svg
@@ -168,6 +171,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
           aria-current="page"
           aria-label="День"
           class="tab tab-active"
+          data-tour="tab-day"
           title="День"
           type="button"
         >
@@ -226,6 +230,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
         <button
           aria-label="Заметки"
           class="tab "
+          data-tour="tab-notes"
           title="Заметки"
           type="button"
         >
@@ -268,6 +273,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
         <button
           aria-label="Напоминания"
           class="tab "
+          data-tour="tab-reminders"
           title="Напоминания"
           type="button"
         >
@@ -310,6 +316,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
         >
           <div
             class="day-header"
+            data-tour="day"
           >
             <div
               class="day-date-block"
@@ -471,6 +478,7 @@ exports[`App layout snapshots > matches the desktop shell layout 1`] = `
           </div>
           <form
             class="quick-add"
+            data-tour="add"
           >
             <svg
               aria-hidden="true"
@@ -601,6 +609,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
       >
         <div
           class="day-header"
+          data-tour="day"
         >
           <div
             class="day-date-block"
@@ -762,6 +771,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
         </div>
         <form
           class="quick-add"
+          data-tour="add"
         >
           <svg
             aria-hidden="true"
@@ -797,6 +807,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
         aria-current="page"
         aria-label="День"
         class="tab tab-active"
+        data-tour="tab-day"
         title="День"
         type="button"
       >
@@ -855,6 +866,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
       <button
         aria-label="Заметки"
         class="tab "
+        data-tour="tab-notes"
         title="Заметки"
         type="button"
       >
@@ -897,6 +909,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
       <button
         aria-label="Напоминания"
         class="tab "
+        data-tour="tab-reminders"
         title="Напоминания"
         type="button"
       >
@@ -933,6 +946,7 @@ exports[`App layout snapshots > matches the mobile shell layout 1`] = `
       <button
         aria-label="Настройки"
         class="tab "
+        data-tour="tab-settings"
         title="Настройки"
         type="button"
       >

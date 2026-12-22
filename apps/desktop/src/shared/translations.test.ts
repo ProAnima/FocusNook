@@ -69,7 +69,7 @@ describe("locale completeness", () => {
   it.each(LOCALES)("%s keeps every placeholder and the typographic ellipsis", (locale) => {
     for (const [key, value] of Object.entries(DICTIONARIES[locale])) {
       expect(value.trim(), `${locale}:${key}`).not.toBe("");
-      expect(placeholders(value), `${locale}:${key}`).toEqual(placeholders(en[key as TranslationKey]));
+      expect(placeholders(value), `${locale}:${key}`).toEqual(placeholders(en[key as keyof typeof en]));
       expect(value, `${locale}:${key}`).not.toContain("...");
     }
   });

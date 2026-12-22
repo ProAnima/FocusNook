@@ -8,11 +8,14 @@ function HeaderButton({
   title,
   active,
   onClick,
+  tour,
 }: {
   icon: LucideIcon;
   title: string;
   active?: boolean;
   onClick: () => void;
+  /** The part of the window the first-run tour points at. */
+  tour?: string;
 }) {
   return (
     <button
@@ -21,6 +24,7 @@ function HeaderButton({
       title={title}
       aria-label={title}
       aria-pressed={active}
+      data-tour={tour}
     >
       <Icon size={14} />
     </button>
@@ -61,14 +65,15 @@ export function OverlayHeader({
         <span className="brand">FocusNook</span>
       </div>
       <div className="header-actions">
-        <HeaderButton icon={Focus} active={zenMode} onClick={onToggleZen} title={zenMode ? t("zen.exit") : t("zen.enter")} />
+        <HeaderButton icon={Focus} active={zenMode} onClick={onToggleZen} title={zenMode ? t("zen.exit") : t("zen.enter")} tour="zen" />
         <HeaderButton
           icon={front ? Pin : PinOff}
           active={front}
           onClick={onToggleLayer}
           title={front ? t("header.pinOff") : t("header.pinOn")}
+          tour="pin"
         />
-        <HeaderButton icon={SettingsIcon} active={showSettings} onClick={onToggleSettings} title={t("header.settings")} />
+        <HeaderButton icon={SettingsIcon} active={showSettings} onClick={onToggleSettings} title={t("header.settings")} tour="settings" />
         <HeaderButton icon={X} onClick={() => void commands.overlay.close()} title={t("header.close")} />
       </div>
     </header>

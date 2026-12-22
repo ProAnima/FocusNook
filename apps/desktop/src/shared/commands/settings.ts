@@ -21,6 +21,12 @@ export type SetupChoice = { locale: Locale; writtenAt: number };
  */
 const SETUP_HANDOFF_KEY = "setupHandoff";
 
+/**
+ * Whether the first-run tour was finished or skipped (brand rule
+ * set-first-run). Not a preference: a reset keeps it.
+ */
+const TOUR_DONE_KEY = "tour.firstRunDone";
+
 let storePromise: Promise<Store> | null = null;
 
 function settingsStore() {
@@ -79,6 +85,14 @@ export const settingsCommands = {
   async setSetupHandoff(writtenAt: number) {
     const store = await settingsStore();
     await store.set(SETUP_HANDOFF_KEY, writtenAt);
+  },
+  async getTourDone(): Promise<boolean> {
+    const store = await settingsStore();
+    return (await store.get<boolean>(TOUR_DONE_KEY)) === true;
+  },
+  async setTourDone(done: boolean) {
+    const store = await settingsStore();
+    await store.set(TOUR_DONE_KEY, done);
   },
   async getMicrophoneDeviceId(): Promise<string | null> {
     const store = await settingsStore();
