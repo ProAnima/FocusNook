@@ -67,11 +67,28 @@ fn limiter_is_atomic_and_reopens_at_the_boundary() -> Result<(), FeedbackError> 
     reserve_attempt(&limiter, now + COOLDOWN)
 }
 
+#[test]
+fn a_message_that_did_not_get_through_may_be_sent_again_at_once() -> Result<(), FeedbackError> {
+    let now = Instant::now();
+    for (result, again) in [
+        (Err(FeedbackError::Failed), true),
+        (Err(FeedbackError::Unavailable), true),
+        (Err(FeedbackError::RateLimited), false),
+        (Ok(()), false),
+    ] {
+        let limiter = Mutex::new(None);
+        reserve_attempt(&limiter, now)?;
+        release_attempt(&limiter, result);
+        assert_eq!(reserve_attempt(&limiter, now).is_ok(), again, "{result:?}");
+    }
+    Ok(())
+}
+
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 type FormBody = std::thread::JoinHandle<Option<String>>;
 
 /// Answers the task request with 404 and the form with `status`; returns the form's body.
-fn stand(status: u16) -> TestResult<(String, FormBody)> {
+fn stand(status: u16, answer: &'static str) -> TestResult<(String, FormBody)> {
     let server = tiny_http::Server::http("127.0.0.1:0")?;
     let base = format!("http://{}", server.server_addr());
     let worker = std::thread::spawn(move || {
@@ -88,18 +105,21 @@ fn stand(status: u16) -> TestResult<(String, FormBody)> {
         let mut body = String::new();
         request.as_reader().read_to_string(&mut body).ok()?;
         request
-            .respond(
-                tiny_http::Response::from_string("Untrusted relay error text")
-                    .with_status_code(status),
-            )
+            .respond(tiny_http::Response::from_string(answer).with_status_code(status))
             .ok()?;
         Some(body)
     });
     Ok((base, worker))
 }
 
-async fn sent(status: u16, form: &Form) -> TestResult<(Result<(), FeedbackError>, String)> {
-    let (base, worker) = stand(status)?;
+type Sent = Result<Option<String>, FeedbackError>;
+
+async fn sent(status: u16, form: &Form) -> TestResult<(Sent, String)> {
+    sent_with(status, "Untrusted relay error text", form).await
+}
+
+async fn sent_with(status: u16, answer: &'static str, form: &Form) -> TestResult<(Sent, String)> {
+    let (base, worker) = stand(status, answer)?;
     let hub = Hub::new("focusnook", "0").local(&base).ok_or("not local")?;
     let result = send(&hub, form).await;
     let body = worker.join().map_err(|_| "mock worker failed")?;
@@ -128,7 +148,7 @@ async fn the_body_is_text_only_and_contains_no_automatic_metadata() -> TestResul
 async fn relay_statuses_are_typed_and_error_bodies_are_ignored() -> TestResult {
     let input = form("Suggestion".into(), None).map_err(|_| "validation failed")?;
     for (status, expected) in [
-        (202, Ok(())),
+        (202, Ok(None)),
         (200, Err(FeedbackError::Failed)),
         (403, Err(FeedbackError::Unavailable)),
         (404, Err(FeedbackError::Unavailable)),
@@ -139,5 +159,7 @@ async fn relay_statuses_are_typed_and_error_bodies_are_ignored() -> TestResult {
     ] {
         assert_eq!(sent(status, &input).await?.0, expected, "{status}");
     }
+    let (result, _) = sent_with(202, r#"{"id":"f-12"}"#, &input).await?;
+    assert_eq!(result, Ok(Some("f-12".into())), "the number to show");
     Ok(())
 }

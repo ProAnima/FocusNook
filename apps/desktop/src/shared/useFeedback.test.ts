@@ -5,7 +5,7 @@ import { useFeedback } from "./useFeedback";
 const { submit } = vi.hoisted(() => ({ submit: vi.fn() }));
 vi.mock("./commands/feedback", () => ({ feedbackCommands: { submit } }));
 
-beforeEach(() => { submit.mockReset().mockResolvedValue(undefined); });
+beforeEach(() => { submit.mockReset().mockResolvedValue("f-12"); });
 
 describe("useFeedback", () => {
   it("submits only the typed fields, trims them and clears after acceptance", async () => {
@@ -16,6 +16,7 @@ describe("useFeedback", () => {
     expect(result.current.message).toBe("");
     expect(result.current.replyTo).toBe("");
     expect(result.current.status).toBe("sent");
+    expect(result.current.reference).toBe("f-12");
   });
 
   it("counts Unicode scalar values and refuses blank or over-limit messages", async () => {

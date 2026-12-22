@@ -8,7 +8,8 @@ export type FeedbackError =
   | "failed";
 
 export const feedbackCommands = {
-  async submit(message: string, replyTo: string | null): Promise<void> {
-    await invoke("submit_feedback", { message, replyTo });
+  /** The message's number, when the hub gave one. */
+  async submit(message: string, replyTo: string | null): Promise<string | null> {
+    return invoke<string | null>("submit_feedback", { message, replyTo });
   },
 };

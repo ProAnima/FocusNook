@@ -18,6 +18,7 @@ export function useFeedback() {
   const [replyTo, setReplyTo] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<FeedbackError | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
   const busy = useRef(false);
   useUpdateDraftGuard(message.length > 0 || replyTo.length > 0 || status === "sending");
   const count = Array.from(message).length;
@@ -30,7 +31,8 @@ export function useFeedback() {
     busy.current = true;
     setStatus("sending");
     try {
-      await runWithUpdateDraftGuard(() => feedbackCommands.submit(message.trim(), replyTo.trim() || null));
+      const id = await runWithUpdateDraftGuard(() => feedbackCommands.submit(message.trim(), replyTo.trim() || null));
+      setReference(id ?? null);
       setMessage("");
       setReplyTo("");
       setStatus("sent");
@@ -42,5 +44,5 @@ export function useFeedback() {
     }
   }
 
-  return { message, setMessage, replyTo, setReplyTo, status, error, count, valid, submit };
+  return { message, setMessage, replyTo, setReplyTo, status, reference, error, count, valid, submit };
 }

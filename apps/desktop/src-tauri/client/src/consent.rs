@@ -24,7 +24,7 @@ impl Consent {
     /// The answer to the question, or the switch in the settings. Turning statistics off gives
     /// the install a new number: the hub cannot join what comes later with what came before.
     pub fn answer(&mut self, yes: bool) {
-        if self.asked && self.enabled && !yes {
+        if (self.asked && self.enabled && !yes) || !is_install_id(&self.install_id) {
             self.install_id = new_install_id();
         }
         self.enabled = yes;
@@ -50,10 +50,11 @@ pub fn new_install_id() -> String {
     Uuid::new_v4().to_string()
 }
 
-/// The nil UUID is refused: every broken install would share it.
+/// The nil UUID is refused: every broken install would share it. So are `{…}` and `urn:uuid:…`,
+/// which the hub does not take.
 #[must_use]
 pub fn is_install_id(text: &str) -> bool {
-    Uuid::parse_str(text).is_ok_and(|id| !id.is_nil())
+    matches!(text.len(), 32 | 36) && Uuid::parse_str(text).is_ok_and(|id| !id.is_nil())
 }
 
 #[cfg(test)]
@@ -77,7 +78,27 @@ mod tests {
         let consent = fresh();
         assert!(!consent.enabled && !consent.is_on());
         assert!(is_install_id(&consent.install_id));
-        assert!(!is_install_id("00000000-0000-0000-0000-000000000000"));
+        for refused in [
+            "00000000-0000-0000-0000-000000000000",
+            "{550e8400-e29b-41d4-a716-446655440000}",
+            "urn:uuid:550e8400-e29b-41d4-a716-446655440000",
+        ] {
+            assert!(!is_install_id(refused), "{refused}");
+        }
+        assert!(is_install_id("550e8400-e29b-41d4-a716-446655440000"));
+        assert!(is_install_id("550e8400e29b41d4a716446655440000"));
+    }
+
+    #[test]
+    fn a_yes_without_a_number_gets_one() {
+        let mut consent = Consent {
+            enabled: false,
+            asked: false,
+            install_id: String::new(),
+            channel: "stable".into(),
+        };
+        consent.answer(true);
+        assert!(consent.is_on());
     }
 
     #[test]

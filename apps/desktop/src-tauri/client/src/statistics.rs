@@ -4,14 +4,14 @@
 use std::io;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 
 use crate::consent::Consent;
 use crate::hub::{arch, os, Hub, Transport};
-use crate::queue::{Event, Kind, Queue, MAX_AGE};
+use crate::queue::{Batch, Event, Kind, Queue, MAX_AGE};
 
 /// How often [`Statistics::beat`] is due.
 pub const BEAT: Duration = Duration::from_secs(5 * 60);
@@ -22,23 +22,47 @@ const LONGEST_WAIT: u64 = 6 * 3_600;
 ///
 /// The product calls [`beat`](Self::beat) at its start, after every answer of the person and then
 /// each time the returned pause is over; [`erase`](Self::erase) as soon as statistics are turned
-/// off; [`finish`](Self::finish) when it closes. `consent` is read again around every request, so
-/// a "no" stops a queue half sent.
+/// off and the "no" is in the settings; [`finish`](Self::finish) when it closes. `consent` is read
+/// again around every request, so a "no" stops a queue half sent.
+///
+/// One process owns the file: two would send the same events twice.
 pub struct Statistics {
     hub: Hub,
     source: Option<&'static str>,
     state: Mutex<State>,
     sending: AtomicBool,
+    /// Unix seconds, for the events.
     clock: fn() -> i64,
+    /// Seconds that only go forward, for lengths: the clock may be put right during a run.
+    uptime: fn() -> i64,
 }
 
 struct State {
     queue: Queue,
     /// This run was counted under the queue's owner.
     launched: bool,
-    /// When the counted run began.
+    /// When the counted run began, in `uptime`.
     since: i64,
     finished: bool,
+    /// How many times [`Statistics::erase`] was called. An answer read before the last one is out
+    /// of date, whatever it says.
+    erased: u64,
+}
+
+impl State {
+    /// Whether statistics are on under `install_id`. If not, everything recorded goes; under a new
+    /// number the run is counted from its beginning again.
+    fn stands(&mut self, consent: &Consent, install_id: &str) -> bool {
+        let on = consent.is_on() && consent.install_id == install_id;
+        if !on || self.queue.owner != install_id {
+            let _ = self.queue.erase();
+            self.launched = false;
+            if on {
+                self.queue.owner = install_id.into();
+            }
+        }
+        on
+    }
 }
 
 #[derive(Serialize)]
@@ -67,14 +91,20 @@ fn now() -> i64 {
         .map_or(0, |time| i64::try_from(time.as_secs()).unwrap_or(i64::MAX))
 }
 
+fn uptime() -> i64 {
+    static START: OnceLock<Instant> = OnceLock::new();
+    let seconds = START.get_or_init(Instant::now).elapsed().as_secs();
+    i64::try_from(seconds).unwrap_or(i64::MAX)
+}
+
 impl Statistics {
     /// `file` belongs to this crate alone; it exists only while statistics are on.
     #[must_use]
     pub fn open(hub: Hub, file: &Path) -> Self {
-        Self::with_clock(hub, file, now)
+        Self::with_clock(hub, file, now, uptime)
     }
 
-    fn with_clock(hub: Hub, file: &Path, clock: fn() -> i64) -> Self {
+    fn with_clock(hub: Hub, file: &Path, clock: fn() -> i64, uptime: fn() -> i64) -> Self {
         Self {
             hub,
             source: None,
@@ -83,9 +113,11 @@ impl Statistics {
                 launched: false,
                 since: 0,
                 finished: false,
+                erased: 0,
             }),
             sending: AtomicBool::new(false),
             clock,
+            uptime,
         }
     }
 
@@ -111,25 +143,32 @@ impl Statistics {
             return BEAT;
         }
         let _sending = Sending(&self.sending);
-        let Some(answer) = self.record(&consent()) else {
+        // Counted before the answer is read: a "no" between the two is seen.
+        let erased = self.state().erased;
+        let Some(answer) = self.record(erased, &consent()) else {
             return BEAT;
         };
         loop {
             let batch = self.state().queue.batch((self.clock)());
-            let Some((last, events)) = batch else {
+            let Some(batch) = batch else {
                 return BEAT;
             };
-            let Some(request) = self.request(&answer, &events) else {
+            let Some(request) = self.request(&answer, &batch) else {
                 return BEAT;
             };
             let reply = transport.send(request).await;
-            // The answer may have changed while the request was out.
-            let stands = self.stands(&consent(), &answer.install_id);
             let status = reply.as_ref().map_or(0, |reply| reply.status);
+            // The answer may have changed while the request was out.
+            let erased = self.state().erased;
+            let consent = consent();
+            let mut state = self.state();
+            let stands = state.erased == erased && state.stands(&consent, &answer.install_id);
             if stands && is_final(status) {
-                let mut state = self.state();
-                state.queue.sent(last);
-                let _ = state.queue.save();
+                state.queue.sent(batch.last);
+                if state.queue.save().is_err() {
+                    // The old file still holds what was just sent: better none than twice.
+                    let _ = state.queue.remove_file();
+                }
             } else {
                 let asked = reply.ok().and_then(|reply| reply.retry_after).unwrap_or(0);
                 return BEAT.max(Duration::from_secs(asked.min(LONGEST_WAIT)));
@@ -137,32 +176,29 @@ impl Statistics {
         }
     }
 
-    fn request(&self, answer: &Consent, events: &[Event]) -> Option<crate::hub::Request> {
+    fn request(&self, answer: &Consent, batch: &Batch) -> Option<crate::hub::Request> {
         let mut request = self.hub.request("POST", "events", 20);
         request
             .headers
             .push(("Content-Type", "application/json".into()));
         request.body = serde_json::to_vec(&Body {
             install_id: &answer.install_id,
-            version: self.hub.version(),
+            version: &batch.version,
             os: os(),
             arch: arch(),
             channel: &answer.channel,
             source: self.source,
-            events,
+            events: &batch.events,
         })
         .ok()?;
         Some(request)
     }
 
     /// Adds this beat's events; `None` when nothing may be sent.
-    fn record(&self, consent: &Consent) -> Option<Consent> {
+    fn record(&self, erased: u64, consent: &Consent) -> Option<Consent> {
         let now = (self.clock)();
-        if !self.stands(consent, &consent.install_id) {
-            return None;
-        }
         let mut state = self.state();
-        if state.finished {
+        if state.erased != erased || !state.stands(consent, &consent.install_id) || state.finished {
             return None;
         }
         if state.launched {
@@ -174,35 +210,21 @@ impl Statistics {
                 state.queue.push(Event::new(Kind::Updated, now), now);
             }
             state.launched = true;
-            state.since = now;
+            state.since = (self.uptime)();
         }
         let _ = state.queue.save();
         Some(consent.clone())
     }
 
-    /// Whether statistics are on under `install_id`. If not, everything recorded goes; under a new
-    /// number the run is counted from its beginning again.
-    fn stands(&self, consent: &Consent, install_id: &str) -> bool {
-        let mut state = self.state();
-        let on = consent.is_on() && consent.install_id == install_id;
-        if !on || state.queue.owner != install_id {
-            let _ = state.queue.erase();
-            state.launched = false;
-            if on {
-                state.queue.owner = install_id.into();
-            }
-        }
-        on
-    }
-
-    /// Statistics were turned off, or the person deletes their data: what waits goes at once,
-    /// with its file.
+    /// Statistics were turned off: what waits goes at once, with its file. Save the "no" first;
+    /// with a "yes" still in the settings the run would be counted again from its launch.
     ///
     /// # Errors
     /// The file could not be removed. Its events are not sent all the same: they are another
     /// number's.
     pub fn erase(&self) -> io::Result<()> {
         let mut state = self.state();
+        state.erased += 1;
         state.launched = false;
         state.queue.erase()
     }
@@ -211,11 +233,11 @@ impl Statistics {
     /// touch the network, so closing takes no longer. After it nothing more is recorded.
     pub fn finish(&self, consent: &Consent) {
         let now = (self.clock)();
-        let on = self.stands(consent, &consent.install_id);
         let mut state = self.state();
+        let on = state.stands(consent, &consent.install_id);
         if on && state.launched && !state.finished {
             let session = Event {
-                duration_s: Some((now - state.since).clamp(0, MAX_AGE)),
+                duration_s: Some(((self.uptime)() - state.since).clamp(0, MAX_AGE)),
                 ..Event::new(Kind::Session, now)
             };
             state.queue.push(session, now);
@@ -223,13 +245,23 @@ impl Statistics {
         }
         state.finished = true;
     }
+
+    /// The product did not close after all, as when an update's installer could not be started:
+    /// what follows is a new session of the same run.
+    pub fn resume(&self) {
+        let mut state = self.state();
+        if std::mem::take(&mut state.finished) {
+            state.since = (self.uptime)();
+        }
+    }
 }
 
-/// The hub has the events, or will never take them: 400, 413 and 422 are about the events
-/// themselves, and sending them again would hold back all the others. Any other refusal may
-/// come from a proxy on the way, so the events wait, as they do without a network.
+/// The hub has the events (202, or 204 when the project keeps none), or will never take them:
+/// 400, 413 and 422 are about the events themselves, and sending them again would hold back all
+/// the others. Any other answer, a 200 included, may come from a proxy on the way, so the events
+/// wait, as they do without a network.
 fn is_final(status: u16) -> bool {
-    matches!(status, 200..=299 | 400 | 413 | 422)
+    matches!(status, 202 | 204 | 400 | 413 | 422)
 }
 
 #[cfg(test)]
@@ -242,11 +274,20 @@ mod tests {
     use super::*;
     use crate::hub::{Reply, Request, Unreachable};
     use crate::new_install_id;
+    use crate::tests::run;
 
     const NOW: i64 = 1_800_000_000;
-    thread_local!(static CLOCK: Cell<i64> = const { Cell::new(NOW) });
+    thread_local! {
+        static CLOCK: Cell<i64> = const { Cell::new(NOW) };
+        /// How far the computer's clock is off.
+        static WRONG: Cell<i64> = const { Cell::new(0) };
+    }
 
     fn clock() -> i64 {
+        CLOCK.get() + WRONG.get()
+    }
+
+    fn uptime() -> i64 {
         CLOCK.get()
     }
 
@@ -297,28 +338,19 @@ mod tests {
         }
     }
 
-    /// The fake hub never waits, so one poll is the whole future.
-    fn run<O>(future: impl std::future::Future<Output = O>) -> O {
-        let mut future = std::pin::pin!(future);
-        let mut context = std::task::Context::from_waker(std::task::Waker::noop());
-        match future.as_mut().poll(&mut context) {
-            std::task::Poll::Ready(output) => output,
-            std::task::Poll::Pending => panic!("pending"),
-        }
-    }
-
     struct Folder(PathBuf);
 
     impl Folder {
         fn new() -> Self {
             CLOCK.set(NOW);
+            WRONG.set(0);
             Self(std::env::temp_dir().join(format!("proanima-client-{}", new_install_id())))
         }
         fn file(&self) -> PathBuf {
             self.0.join("statistics.json")
         }
         fn start(&self, version: &str) -> Statistics {
-            Statistics::with_clock(Hub::new("demo", version), &self.file(), clock)
+            Statistics::with_clock(Hub::new("demo", version), &self.file(), clock, uptime)
         }
     }
 
@@ -413,8 +445,8 @@ mod tests {
         let folder = Folder::new();
         let consent = yes();
         let hub = hub(0);
-        // No network, busy, a proxy's sign-in page: each run leaves its launch.
-        for status in [0, 503, 302, 404, 429] {
+        // No network, busy, a proxy's page in place of the hub: each run leaves its launch.
+        for status in [0, 503, 302, 404, 200] {
             *hub.status.lock().unwrap() = status;
             run(folder.start("1.0.0").beat(&hub, || consent.clone()));
         }
@@ -531,5 +563,120 @@ mod tests {
             ["launch", "session"],
             "the launch once, the session kept"
         );
+    }
+
+    #[test]
+    fn a_no_between_reading_the_answer_and_recording_is_seen() {
+        let folder = Folder::new();
+        let statistics = folder.start("1.0.0");
+        let consent = yes();
+        let hub = hub(202);
+        // The answer was read as "yes"; before it is used, the person says no.
+        let late = || {
+            statistics.erase().unwrap();
+            consent.clone()
+        };
+        run(statistics.beat(&hub, late));
+        assert!(hub.kinds().is_empty() && !folder.file().exists());
+
+        // The same while a request is out: nothing is written back under the old number.
+        let calls = Cell::new(0);
+        let late = || {
+            calls.set(calls.get() + 1);
+            if calls.get() == 2 {
+                statistics.erase().unwrap();
+            }
+            consent.clone()
+        };
+        run(statistics.beat(&hub, late));
+        assert_eq!(hub.kinds(), ["launch"]);
+        assert!(!folder.file().exists());
+    }
+
+    #[test]
+    fn events_leave_with_the_version_that_made_them() {
+        let folder = Folder::new();
+        let consent = yes();
+        let hub = hub(202);
+        let old = folder.start("1.0.0");
+        run(old.beat(&hub, || consent.clone()));
+        CLOCK.set(NOW + 60);
+        old.finish(&consent);
+        hub.kinds();
+        run(folder.start("2.0.0").beat(&hub, || consent.clone()));
+        let seen = std::mem::take(&mut *hub.seen.lock().unwrap());
+        let told: Vec<_> = seen
+            .iter()
+            .map(|body| (body["version"].clone(), body["events"].clone()))
+            .collect();
+        let at = NOW + 60;
+        assert_eq!(
+            told,
+            [
+                (
+                    json!("1.0.0"),
+                    json!([{ "kind": "session", "at": at, "duration_s": 60 }])
+                ),
+                (
+                    json!("2.0.0"),
+                    json!([{ "kind": "launch", "at": at }, { "kind": "updated", "at": at }])
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_clock_put_right_is_not_a_long_session() {
+        let folder = Folder::new();
+        let consent = yes();
+        let statistics = folder.start("1.0.0");
+        let hub = hub(202);
+        WRONG.set(-5 * 86_400);
+        run(statistics.beat(&hub, || consent.clone()));
+        WRONG.set(0);
+        CLOCK.set(NOW + 60);
+        statistics.finish(&consent);
+        hub.seen.lock().unwrap().clear();
+        run(folder.start("1.0.0").beat(&hub, || consent.clone()));
+        let seen = hub.seen.lock().unwrap()[0]["events"][0].clone();
+        assert_eq!(
+            seen,
+            json!({ "kind": "session", "at": NOW + 60, "duration_s": 60 })
+        );
+    }
+
+    #[test]
+    fn a_product_that_did_not_close_goes_on() {
+        let folder = Folder::new();
+        let consent = yes();
+        let statistics = folder.start("1.0.0");
+        let hub = hub(202);
+        run(statistics.beat(&hub, || consent.clone()));
+        CLOCK.set(NOW + 100);
+        statistics.finish(&consent);
+        statistics.resume();
+        CLOCK.set(NOW + 400);
+        run(statistics.beat(&hub, || consent.clone()));
+        assert_eq!(hub.kinds(), ["launch", "session", "heartbeat"]);
+        CLOCK.set(NOW + 500);
+        statistics.finish(&consent);
+        run(folder.start("1.0.0").beat(&hub, || consent.clone()));
+        let seen = hub.seen.lock().unwrap()[0]["events"][0].clone();
+        assert_eq!(seen["duration_s"], 400, "from where it went on");
+    }
+
+    #[test]
+    fn what_was_sent_does_not_come_back_from_a_file_that_cannot_be_written() {
+        let folder = Folder::new();
+        let consent = yes();
+        run(folder.start("1.0.0").beat(&hub(0), || consent.clone()));
+        let hub = hub(202);
+        let statistics = folder.start("1.0.0");
+        // A folder in the place of the temporary file: writing fails, as on a full disk.
+        let blocked = folder.file().with_extension("tmp");
+        std::fs::create_dir_all(&blocked).unwrap();
+        run(statistics.beat(&hub, || consent.clone()));
+        assert_eq!(hub.kinds(), ["launch", "launch"]);
+        assert!(!folder.file().exists());
     }
 }

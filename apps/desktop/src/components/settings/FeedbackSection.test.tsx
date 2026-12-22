@@ -22,6 +22,15 @@ describe("FeedbackSection", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("feedback.sent");
   });
 
+  it("shows the number of the message when there is one", async () => {
+    submit.mockResolvedValue("f-12");
+    const user = userEvent.setup();
+    render(<FeedbackSection t={t} />);
+    await user.type(screen.getByLabelText("feedback.message"), "Suggestion");
+    await user.click(screen.getByRole("button", { name: "feedback.send" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("f-12");
+  });
+
   it("retains entered text and reports a localized actionable failure", async () => {
     submit.mockRejectedValue("unavailable");
     const user = userEvent.setup();

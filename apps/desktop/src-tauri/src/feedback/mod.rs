@@ -69,14 +69,31 @@ fn reserve_attempt(limiter: &Mutex<Option<Instant>>, now: Instant) -> Result<(),
     Ok(())
 }
 
-async fn send(hub: &Hub, form: &Form) -> Result<(), FeedbackError> {
-    let http = transport::Http::new()?;
-    feedback::send(hub, form, &http).await?;
-    Ok(())
+/// The message did not get through: the person may try again at once.
+fn release_attempt(limiter: &Mutex<Option<Instant>>, result: Result<(), FeedbackError>) {
+    if matches!(
+        result,
+        Err(FeedbackError::Failed | FeedbackError::Unavailable)
+    ) {
+        if let Ok(mut last) = limiter.lock() {
+            *last = None;
+        }
+    }
 }
 
-pub(crate) async fn submit(message: String, reply_to: Option<String>) -> Result<(), FeedbackError> {
+/// The number of the message (`fb-result`), when the hub's answer carried one.
+async fn send(hub: &Hub, form: &Form) -> Result<Option<String>, FeedbackError> {
+    let http = transport::Http::new()?;
+    Ok(feedback::send(hub, form, &http).await?.id)
+}
+
+pub(crate) async fn submit(
+    message: String,
+    reply_to: Option<String>,
+) -> Result<Option<String>, FeedbackError> {
     let form = form(message, reply_to)?;
     reserve_attempt(&LAST_ATTEMPT, Instant::now())?;
-    send(&Hub::new("focusnook", env!("CARGO_PKG_VERSION")), &form).await
+    let sent = send(&Hub::new("focusnook", env!("CARGO_PKG_VERSION")), &form).await;
+    release_attempt(&LAST_ATTEMPT, sent.as_ref().map(|_| ()).map_err(|e| *e));
+    sent
 }

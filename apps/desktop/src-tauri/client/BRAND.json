@@ -1,20 +1,20 @@
 {
   "note": "A copy of client/ of ProAnima Brand. Do not edit: check.mjs compares it with these hashes",
-  "brand": "2.16.0",
+  "brand": "2.17.0",
   "files": {
     "Cargo.toml": "ff946589f04397cbd9c001cfbda60dcddd8faaf21343b7e6b0540251f64fd037",
-    "check.mjs": "f9bfd2b575e89328c81df9d0a25a5986c1ecdff3582648dc71efd09864167262",
-    "README.md": "121d5998192357949927dd3362181ebb79288e85d1919b2b1364333790885a1c",
-    "src/consent.rs": "55a7e290d5d40979461fc8e7c6d5ae1fae7757bc4878473bb375e175eebe8b66",
-    "src/feedback.rs": "a47bebfd697584d872ddaaadf2224e024da6261e07958b9bec090518fedbc54f",
+    "check.mjs": "fbeed87b77f1d017fcc6af74be54bdfe738d7b0b56e6b445cfea4155c6c9ac33",
+    "README.md": "5bf528c9db51c60fd08ff6b054670cb36cad6e3531cf374e5fcc90d4c41a1bd7",
+    "src/consent.rs": "661cd8fcf3422c35b2c822f716980ac23496fe6ecfe0dea493ed662cc409a4bd",
+    "src/feedback.rs": "cce8bb8ada693efeae5bc0677a94bf0044db3d766a7377c442fc1cd87476bbe4",
     "src/hub.rs": "0774b21284ddcb421981bff58b9a0b4a716d2752bb4966e2e80648b153ad50d5",
-    "src/human.rs": "9298eb89dd4c8aca35e29c3e1893f6e006aeb1e05baab88ad92ac6a74b12b802",
-    "src/lib.rs": "5e77b7573c4fe5903b10d013e4c6088fbe38861b3231e53b594b99231307ac01",
-    "src/queue.rs": "b7b0ca2f88176b69b12542c2a8473a903e8ffda732deff52cd10c33c13db32c6",
-    "src/redact.rs": "d1330ba915700d41fcd92ceebaaa5aa6fbd52622c119a1747d9f0e654139f7c0",
-    "src/statistics.rs": "f188ecb94815073fd768f6ee0d05621367f3965a13bdcda0fb31bfbd4c3429eb",
+    "src/human.rs": "a1d2bfbb99a760713deb625049d59f62e1b8ece1876d3d5da7e02f57894d4f3c",
+    "src/lib.rs": "b02a79cb59b4a41d682d3c429a2ffdff0688ed80e6b4e973af147f90264f3783",
+    "src/queue.rs": "c28597caebc7e3de3a4f508369135b5f9909bb8f79faef720ed989e8c0b39b4e",
+    "src/redact.rs": "929a31bb35cd548240628cf361506117baed5debcc30c58f799e4036889ebf6c",
+    "src/statistics.rs": "ae4c8076d41a6ea5c0b8806999e1cd234d76e6efcfa5a734c82491b40034116e",
     "vectors/feedback.json": "7b2d4abcd9a19ef5b4af77193c34eaab5019a2ed06827b6b9af6211c1f7632b2",
     "vectors/human.json": "25597bfc8521732cfa31dccf2e6696fa770541f5869f9eba6617a61f763b6e78",
-    "vectors/redact.json": "c04dc7f429e22d1307a800f895f0fde587841336ef52ef94761b7ab536b0f2aa"
+    "vectors/redact.json": "83175149bb06c46e90a2768743adbd30e7c3e50e19309abb5c835c4ed64bbb59"
   }
 }
