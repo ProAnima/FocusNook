@@ -15,6 +15,9 @@ letting it drift the way the old Iteration 0-3 roadmap did.
 settings by the brand data rules, all ten languages complete, an error screen
 instead of a blank window. Record, checks and what is not verified:
 [releases/2026-12-20-0.1.23-v1-candidate.md](releases/2026-12-20-0.1.23-v1-candidate.md).
+Published 2026-12-21 as the GitHub pre-release
+[v0.1.23](https://github.com/ProAnima/FocusNook/releases/tag/v0.1.23)
+(Windows installer only; not offered through Hub or the in-app updater).
 It becomes 1.0.0 only after the blockers below close.
 
 The Windows installer is now ProAnima Setup, the brand's shared installer, in
