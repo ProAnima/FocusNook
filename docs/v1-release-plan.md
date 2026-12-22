@@ -22,10 +22,16 @@ place of Tauri's NSIS ([ADR 0020](adr/0020-windows-installer-proanima-setup.md))
 one branded window, per-user, an update of a 0.1.x copy in place, the language
 handed to the app, data kept on uninstall by default. Checked in the installer's
 sandbox and by window shots; **not yet checked** live over the owner's 0.1.22,
-and neither the installer nor the app is Authenticode-signed (`inst-sign`). CI
-job `windows-installer` builds it and installs/uninstalls it in the sandbox once
-the repository has the `PROANIMA_BRAND_TOKEN` secret (read access to
-`proanima-brand`); until then it only warns.
+and neither the installer nor the app is Authenticode-signed (`inst-sign`). Since
+2026-12-22 it is built from brand 2.13.37: manifest schema 2 (name, palette and
+publisher from the brand), a WebView2 check before installing (`inst-prereq`),
+and the leftover key of Tauri's NSIS removed on update (ADR 0020, addendum).
+CI job `windows-installer` builds it and installs/uninstalls it in the sandbox
+with the `PROANIMA_BRAND_TOKEN` secret (read access to `proanima-brand`). The
+secret was added on 2026-12-22, but GitHub refuses it with 403 when checking out
+`ProAnima/proanima-brand`, so the job fails until the token is replaced by one
+that can read that repository (a fine-grained token of the `ProAnima` account,
+that repository only, Contents: read-only).
 
 ## Blockers (must close before v1 ships)
 
