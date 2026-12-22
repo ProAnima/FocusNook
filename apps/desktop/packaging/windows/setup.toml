@@ -2,9 +2,10 @@
 # (proanima-brand/setup; its README describes every field). scripts/windows-setup.mjs bakes this
 # file into the installer and packs the app into it (ADR 0020).
 
-schema = 1
+# Schema 2: the name, the palette, the publisher and the copyright come from the brand by the id
+# (inst-brand).
+schema = 2
 id = "focusnook"
-name = "FocusNook"
 # No service, driver or firewall rule: per user, no administrator rights (inst-scope).
 scope = "user"
 # The name the Tauri NSIS installer used: the autostart value and the updater point at it.
@@ -14,9 +15,14 @@ languages = ["ru", "en", "es", "de", "fr", "pt-BR", "zh-Hans", "ja", "ko", "hi"]
 icon = "../../src-tauri/icons/icon.ico"
 tile = "../../src-tauri/icons/icon.png"
 
+# The brand gives FocusNook one palette, so the window offers none (inst-choices).
 [theme]
-palette = "proanima"
 mode = "system"
+
+# The app's window is WebView2: checked before anything starts, installed from Microsoft after
+# a signature check; a silent run without it exits with 4 (inst-prereq).
+[[prereq]]
+id = "webview2"
 
 [tagline]
 ru = "План на день, заметки и напоминания в маленьком окне поверх работы."
@@ -130,8 +136,15 @@ name = "FocusNook"
 target = '{dir}\focusnook-desktop.exe'
 toggle = "desktop"
 
-# Same key as the Tauri NSIS installer of 0.1.x: ProAnima Setup finds that copy as its own,
-# says "Update" and keeps its folder (%LOCALAPPDATA%\FocusNook) and the data (inst-migrate).
+# The Tauri NSIS installer of 0.1.x also kept its folder and language under the maker's key
+# (Software\<maker>\<product>). Nothing reads it now; the maker's key itself may be another
+# product's and stays.
+[cleanup]
+registry = [{ root = "HKCU", key = 'Software\proanima\FocusNook', tree = true }]
+
+# Same key as the Tauri NSIS installer of 0.1.x, as Nearspan does: ProAnima Setup finds that
+# copy as its own, says "Update" and keeps its folder (%LOCALAPPDATA%\FocusNook) and the data
+# (inst-migrate).
 [uninstall]
 key = "FocusNook"
 exe = "uninstall.exe"

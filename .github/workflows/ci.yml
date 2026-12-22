@@ -211,15 +211,30 @@ jobs:
           node scripts/windows-setup.mjs --brand ../../proanima-brand
           if ($LASTEXITCODE) { throw "Packing the installer failed." }
       # A silent install and uninstall in the installer's sandbox: files go to a folder of the
-      # runner, registry writes to a test key, nothing is started.
+      # runner, registry reads and writes to a test key, nothing is started. The sandbox's
+      # registry starts empty, so WebView2 (inst-prereq) is missing until the step adds it.
       - name: Install and uninstall in the sandbox
         if: env.HAS_BRAND_TOKEN == 'true'
         run: |
           $setup = @(Get-ChildItem src-tauri/target/release/bundle/setup -File -Filter "FocusNook-Setup-*.exe")
           if ($setup.Count -ne 1) { throw "Expected exactly one installer." }
           if ((Get-AuthenticodeSignature -LiteralPath $setup[0].FullName).Status -ne 'NotSigned') { throw "CI installers must be unsigned." }
-          $env:PROANIMA_SETUP_SANDBOX = Join-Path $env:RUNNER_TEMP "setup-sandbox"
+          $sandbox = Join-Path $env:RUNNER_TEMP "setup-sandbox"
+          $env:PROANIMA_SETUP_SANDBOX = $sandbox
           $dir = Join-Path $env:RUNNER_TEMP "FocusNook"
+          # Without WebView2 a silent run installs nothing and exits with 4.
+          & $setup[0].FullName --silent --dir $dir | Out-Host
+          if ($LASTEXITCODE -ne 4 -or (Test-Path -LiteralPath $dir)) { throw "Without WebView2 the install must stop with 4 (got $LASTEXITCODE)." }
+          # The sandbox's key: HKCU\Software\ProAnimaSetupTest\<folder>-<FNV-1a of the lowercased
+          # path, low 32 bits> (proanima-brand setup/src/sys.rs).
+          [uint64]$hash = 14695981039346656037
+          foreach ($byte in [Text.Encoding]::UTF8.GetBytes($sandbox.ToLowerInvariant())) {
+            $hash = [uint64](([System.Numerics.BigInteger]($hash -bxor [uint64]$byte) * 1099511628211) % [System.Numerics.BigInteger]::Pow(2, 64))
+          }
+          $root = "HKCU:\Software\ProAnimaSetupTest\setup-sandbox-{0:x8}" -f ($hash -band [uint64]4294967295)
+          $webview = "$root\HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+          New-Item -Force $webview | Out-Null
+          New-ItemProperty -Path $webview -Name pv -Value "131.0.2903.70" | Out-Null
           & $setup[0].FullName --silent --dir $dir | Out-Host
           if ($LASTEXITCODE) { throw "The silent install failed." }
           foreach ($file in "focusnook-desktop.exe", "uninstall.exe") {
