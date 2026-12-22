@@ -37,6 +37,10 @@ pub struct Event {
     /// A session's length, and only a session's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_s: Option<i64>,
+    /// The version it happened in, set by the queue. Only for the file: a request names the
+    /// version once, for all its events.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub version: String,
 }
 
 impl Event {
@@ -45,6 +49,7 @@ impl Event {
             kind,
             at,
             duration_s: None,
+            version: String::new(),
         }
     }
 
@@ -66,6 +71,14 @@ struct Stored {
     /// The version that ran last, to tell an update.
     version: String,
     events: Vec<Event>,
+}
+
+/// One request's events, all of one version.
+pub struct Batch {
+    /// To give back to [`Queue::sent`].
+    pub last: u64,
+    pub version: String,
+    pub events: Vec<Event>,
 }
 
 pub struct Queue {
@@ -91,7 +104,10 @@ impl Queue {
         if let Some(stored) = stored {
             queue.owner = stored.owner;
             queue.version = stored.version;
-            for event in stored.events {
+            for mut event in stored.events {
+                if event.version.is_empty() {
+                    event.version.clone_from(&queue.version);
+                }
                 queue.add(event);
             }
         }
@@ -103,7 +119,9 @@ impl Queue {
         self.next += 1;
     }
 
-    pub fn push(&mut self, event: Event, now: i64) {
+    /// Adds an event of the version that runs now.
+    pub fn push(&mut self, mut event: Event, now: i64) {
+        event.version.clone_from(&self.version);
         if event.kind == Kind::Heartbeat {
             // A later mark of the same hour takes the place of the one still waiting.
             self.waiting.retain(|(_, e)| {
@@ -120,15 +138,24 @@ impl Queue {
         self.waiting.drain(..extra);
     }
 
-    /// The oldest events, at most one request's, and the number to give back to [`Self::sent`].
-    pub fn batch(&mut self, now: i64) -> Option<(u64, Vec<Event>)> {
+    /// The oldest events, at most one request's.
+    pub fn batch(&mut self, now: i64) -> Option<Batch> {
         self.trim(now);
-        let batch = &self.waiting[..self.waiting.len().min(BATCH)];
-        let (last, _) = batch.last()?;
-        Some((
-            *last,
-            batch.iter().map(|(_, event)| event.clone()).collect(),
-        ))
+        let version = self.waiting.first()?.1.version.clone();
+        let mut batch = Batch {
+            last: 0,
+            version,
+            events: Vec::new(),
+        };
+        let same = |(_, event): &&(u64, Event)| event.version == batch.version;
+        for (number, event) in self.waiting.iter().take(BATCH).take_while(same) {
+            batch.last = *number;
+            batch.events.push(Event {
+                version: String::new(),
+                ..event.clone()
+            });
+        }
+        Some(batch)
     }
 
     /// The hub has everything up to `last`.
@@ -148,6 +175,11 @@ impl Queue {
             }
         }
         Ok(())
+    }
+
+    /// The file alone goes; what waits in memory stays.
+    pub fn remove_file(&self) -> io::Result<()> {
+        fs::remove_file(&self.path)
     }
 
     fn temporary(&self) -> PathBuf {
@@ -219,9 +251,10 @@ mod tests {
             (again.owner.as_str(), again.version.as_str()),
             ("me", "1.0.0")
         );
-        let (last, batch) = again.batch(NOW + 30).unwrap();
-        assert_eq!(batch, [Event::new(Kind::Launch, NOW), session]);
-        again.sent(last);
+        let batch = again.batch(NOW + 30).unwrap();
+        assert_eq!(batch.version, "1.0.0");
+        assert_eq!(batch.events, [Event::new(Kind::Launch, NOW), session]);
+        again.sent(batch.last);
         assert!(again.batch(NOW + 30).is_none());
         again.erase().unwrap();
         assert!(!folder.join("statistics.json").exists());
@@ -239,11 +272,11 @@ mod tests {
             queue.push(Event::new(Kind::Launch, NOW + i), NOW + i);
         }
         assert_eq!(count(&mut queue), MAX_WAITING);
-        let (last, batch) = queue.batch(NOW + 600).unwrap();
-        assert_eq!((batch.len(), batch[0].at), (BATCH, NOW + 10));
+        let batch = queue.batch(NOW + 600).unwrap();
+        assert_eq!((batch.events.len(), batch.events[0].at), (BATCH, NOW + 10));
         queue.push(Event::new(Kind::Session, NOW), NOW);
-        queue.sent(last);
-        assert_eq!(queue.batch(NOW + 600).unwrap().1[0].at, NOW + 60);
+        queue.sent(batch.last);
+        assert_eq!(queue.batch(NOW + 600).unwrap().events[0].at, NOW + 60);
     }
 
     #[test]

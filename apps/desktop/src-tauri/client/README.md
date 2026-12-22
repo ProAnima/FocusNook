@@ -43,7 +43,7 @@ loop {                                                    // a background task
     let pause = statistics.beat(&http, || settings.consent()).await;
     wait(pause);                                          // or until the person answers
 }
-statistics.erase();                                       // the moment they turn it off
+statistics.erase();                                       // turned off: after the "no" is saved
 statistics.finish(&settings.consent());                   // when the product closes
 ```
 
@@ -53,9 +53,13 @@ statistics.finish(&settings.consent());                   // when the product cl
   under one number are never sent under another.
 - Offline, events wait in the file: at most 500, none older than seven days, one heartbeat an
   hour. The file exists only while statistics are on.
-- 400, 413 and 422 drop the events they are about; anything else, a redirect included, leaves
-  them waiting. `Retry-After` lengthens the pause.
-- The session's length leaves with the next start: closing never waits for the network.
+- 202 and 204 are the hub's "taken"; 400, 413 and 422 drop the events they are about; anything
+  else, a redirect or a proxy's 200 included, leaves them waiting. `Retry-After` lengthens the pause.
+- The session's length leaves with the next start: closing never waits for the network. If the
+  product did not close after all (an update's installer that could not be started), call
+  `resume`.
+- An event leaves with the version it happened in, also after an update.
+- One process owns the file: a product that can run twice opens it in one copy only.
 
 ## Feedback
 
@@ -72,7 +76,8 @@ match feedback::send(&hub, &form, &http).await {
 - The hub's task is always asked for and answered, so the check for a person can be turned on in
   the console for any product at any time.
 - A form that may have arrived is not sent again by itself: that would mail it twice.
-- `redact` goes over a log or a report before the person sees it.
+- `redact` goes over a log or a report before the person sees it. It cannot know the names of the
+  computer and the account; give them to `redact_names`, which cuts them too.
 
 ## The transport
 
@@ -100,8 +105,8 @@ impl Transport for Http {
 }
 ```
 
-The client must not follow redirects (`redirect::Policy::none()`), and its `User-Agent` names the
-product. Do not log its errors with the address or the body.
+The client must not follow redirects (`redirect::Policy::none()`). A `User-Agent`, if it sends one,
+names the product and nothing about the computer. Do not log its errors with the address or the body.
 
 ## Other languages
 
@@ -117,6 +122,9 @@ cd client
 cargo test --locked
 cargo clippy --locked --all-targets
 ```
+
+These run in the brand. A copy has no `Cargo.lock` (the product's own rules there), so there the
+crate is tested as a part of the product.
 
 ## Dependencies
 

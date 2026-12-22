@@ -2,9 +2,9 @@
 //   node <the copy's folder>/check.mjs
 // A copy is never edited in a product: a change is made in the brand's client/ and copied again.
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 export const STAMP = 'BRAND.json';
 const SKIP = new Set([STAMP, 'target', '.gitignore', 'Cargo.lock']);
@@ -29,7 +29,9 @@ export function differences(root) {
   return [...new Set([...Object.keys(files), ...Object.keys(here)])].filter((path) => files[path] !== here[path]).sort();
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Node gives this file's real path and the one that was typed: through a link they differ, and the
+// check would pass without running.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const root = dirname(fileURLToPath(import.meta.url));
   const changed = differences(root);
   if (changed.length) {

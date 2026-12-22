@@ -26,5 +26,22 @@ mod statistics;
 
 pub use consent::{is_install_id, new_install_id, Consent};
 pub use hub::{Hub, Reply, Request, Transport, Unreachable, MAX_REPLY_BYTES};
-pub use redact::redact;
+pub use redact::{redact, redact_names};
 pub use statistics::{Statistics, BEAT};
+
+#[cfg(test)]
+mod tests {
+    use std::future::Future;
+    use std::task::{Context, Poll, Waker};
+
+    /// The fakes never wait for anything outside, so asking again is enough.
+    pub fn run<O>(future: impl Future<Output = O>) -> O {
+        let mut future = std::pin::pin!(future);
+        let mut context = Context::from_waker(Waker::noop());
+        loop {
+            if let Poll::Ready(output) = future.as_mut().poll(&mut context) {
+                return output;
+            }
+        }
+    }
+}

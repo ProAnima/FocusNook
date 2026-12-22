@@ -1,5 +1,6 @@
 import { useId, type FormEvent } from "react";
 import { FEEDBACK_MAX_CHARS, useFeedback } from "../../shared/useFeedback";
+import { useBrandText } from "../../shared/useBrandText";
 import type { FeedbackError } from "../../shared/commands/feedback";
 import type { FeedbackTranslate, FeedbackTranslationKey } from "./FeedbackSection.strings";
 
@@ -15,6 +16,7 @@ const ERROR_KEYS: Record<FeedbackError, FeedbackTranslationKey> = {
 export function FeedbackSection({ t }: { t: FeedbackTranslate }) {
   const id = useId();
   const feedback = useFeedback();
+  const b = useBrandText();
   const sending = feedback.status === "sending";
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -50,7 +52,11 @@ export function FeedbackSection({ t }: { t: FeedbackTranslate }) {
           {t(sending ? "feedback.sending" : "feedback.send")}
         </button>
         {feedback.error && <p className="pa-help pa-help--err" role="alert">{t(ERROR_KEYS[feedback.error])}</p>}
-        {feedback.status === "sent" && <p className="pa-help feedback-result" role="status">{t("feedback.sent")}</p>}
+        {feedback.status === "sent" && (
+          <p className="pa-help feedback-result" role="status">
+            {feedback.reference ? b("feedback.sent", { id: feedback.reference }) : t("feedback.sent")}
+          </p>
+        )}
       </form>
     </section>
   );

@@ -17,6 +17,8 @@ pub const MAX_PICTURE_BYTES: usize = 8 << 20;
 pub const MAX_LOGS: usize = 4;
 pub const MAX_LOG_BYTES: usize = 2 << 20;
 pub const MAX_TOTAL_BYTES: usize = 15 << 20;
+/// What the hub takes of each of [`About`]'s values; a longer one is cut.
+const MAX_ABOUT_CHARS: usize = 100;
 
 /// The form as the person filled it.
 #[derive(Clone, Debug, Default)]
@@ -230,6 +232,12 @@ fn request(hub: &Hub, form: &Form) -> Request {
         parts.part("email", None, email.as_bytes());
     }
     if let Some(about) = &form.about {
+        let cut = |text: &str| text.chars().take(MAX_ABOUT_CHARS).collect();
+        let about = &About {
+            lang: cut(&about.lang),
+            screen: cut(&about.screen),
+            mode: about.mode.as_deref().map(cut),
+        };
         let meta = Meta {
             version: hub.version(),
             os: os(),
@@ -255,7 +263,9 @@ fn request(hub: &Hub, form: &Form) -> Request {
     }
     let Multipart { boundary, mut body } = parts;
     body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
-    let mut request = hub.request("POST", "feedback", 60);
+    // A minute, and a second more for every 64 KB: the largest form still goes over a slow line.
+    let seconds = 60 + (body.len() as u64 >> 16);
+    let mut request = hub.request("POST", "feedback", seconds);
     request.headers.push((
         "Content-Type",
         format!("multipart/form-data; boundary={boundary}"),
@@ -281,11 +291,10 @@ pub async fn send<T: Transport>(
         let mut request = form.clone();
         // Asked every time: a form refused for the lack of an answer may be cut off half sent,
         // and then the refusal itself is lost.
-        if let Ok(task) = transport.send(hub.request("GET", "challenge", 20)).await {
-            if let Some(answer) = (task.status == 200)
-                .then(|| human::answer(&task.body))
-                .flatten()
-            {
+        let task = transport.send(hub.request("GET", "challenge", 20)).await;
+        let task = task.unwrap_or_default();
+        if task.status == 200 {
+            if let Some(answer) = human::answer(&task.body).await {
                 request.headers.push(("X-Human", answer));
             }
         }
@@ -303,6 +312,13 @@ pub async fn send<T: Transport>(
         let code = body["error"]["code"].as_str().unwrap_or_default();
         if code == "human.invalid" && std::mem::take(&mut again) {
             continue;
+        }
+        // The hub wants an answer and gave no task: that is about the task, not the studio.
+        if code == "human.required" && task.status != 200 {
+            return Err(match task.status {
+                429 => Refused::RateLimited(task.retry_after),
+                _ => Refused::Failed,
+            });
         }
         return Err(refusal(reply.status, code, reply.retry_after));
     }
@@ -430,6 +446,28 @@ mod tests {
         assert!(full.contains("filename=\"screenshot-1.png\"\r\nContent-Type: image/png\r\n\r\n"));
         assert!(full.contains("filename=\"app.log\""));
         assert!(full.ends_with("--\r\n"));
+        let long = text(&Form {
+            about: Some(About {
+                screen: "щ".repeat(20_000),
+                ..About::default()
+            }),
+            ..form("x")
+        });
+        assert_eq!(long.matches('щ').count(), MAX_ABOUT_CHARS);
+    }
+
+    #[test]
+    fn a_large_form_has_the_time_to_leave() {
+        let hub = Hub::new("demo", "1");
+        assert_eq!(request(&hub, &form("x")).timeout.as_secs(), 60);
+        let mut picture = png();
+        picture.resize(MAX_PICTURE_BYTES, 0);
+        let form = Form {
+            pictures: vec![picture],
+            ..form("x")
+        };
+        // 8 MiB over a line of 1 Mbit/s take 67 seconds.
+        assert!(request(&hub, &form).timeout.as_secs() > 120);
     }
 
     /// Answers the task and then each form in turn.
@@ -450,12 +488,7 @@ mod tests {
         }
         fn send(&self) -> Result<Accepted, Refused> {
             let (hub, form) = (Hub::new("demo", "1"), form("x"));
-            let mut sending = std::pin::pin!(send(&hub, &form, self));
-            let mut context = std::task::Context::from_waker(std::task::Waker::noop());
-            match std::future::Future::poll(sending.as_mut(), &mut context) {
-                std::task::Poll::Ready(result) => result,
-                std::task::Poll::Pending => panic!("pending"),
-            }
+            crate::tests::run(send(&hub, &form, self))
         }
     }
 
@@ -510,6 +543,16 @@ mod tests {
         let hub = FakeHub::new(200, &[late.clone(), late.clone(), late]);
         assert_eq!(hub.send(), Err(Refused::Unavailable));
         assert_eq!(hub.human.lock().unwrap().len(), 2, "and no more than one");
+        // No task to be had: too many forms from this address, or the network.
+        let required = (403, error("human.required"));
+        for (task, refused) in [
+            (429, Refused::RateLimited(None)),
+            (503, Refused::Failed),
+            (200, Refused::Unavailable),
+        ] {
+            let hub = FakeHub::new(task, std::slice::from_ref(&required));
+            assert_eq!(hub.send(), Err(refused), "{task}");
+        }
     }
 
     #[test]
