@@ -13,8 +13,10 @@ letting it drift the way the old Iteration 0-3 roadmap did.
 
 **0.1.24** (2026-12-22): the first-run tour, the installer on brand 2.14.0 and a
 new updater key (copies of 0.1.23 and earlier move to it by one manual
-install); the first version meant for Hub and the in-app updater. Record,
-checks, artifacts and the publishing steps:
+install). Published 2026-12-22 as the GitHub release
+[v0.1.24](https://github.com/ProAnima/FocusNook/releases/tag/v0.1.24) and offered
+through Hub's stable channel: the first version delivered by the in-app updater
+from here on. Record, checks and artifacts:
 [releases/2026-12-22-0.1.24.md](releases/2026-12-22-0.1.24.md).
 
 **0.1.23** (2026-12-20) was the first v1 release candidate: brand polish,
